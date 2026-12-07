@@ -32,14 +32,15 @@ function dfH(){const D=dkS(),eq=eqItems(),eqId=new Set(eq.map(i=>i.id)),rest=S.i
   h+=`<div class="it pbi" style="--gc:${GRD[g].c}"><span class="g" style="color:${it.dark?'#b06aff':GRD[g].c}">${SLOT[it.s].g}</span><div><b style="color:${GRD[g].c}">${eqId.has(it.id)?'✓ ':''}${it.n} +${it.lv||0}</b> <small style="color:${GRD[g].c}">ระดับ${GRD[g].n}</small><small>${itStat(it)}</small>${g<10?`<small>เลื่อนเป็นระดับ${GRD[g+1].n}: ${matH('o',g+1,n)} ${costH(dkUpCost(it))} · โอกาส ${ch}%</small>`:''}</div>
   <div class="bs"><button class="sbtn ${!it.dark&&D.sh>0?'hot':'dis'}" data-a="dfdk:${it.id}">${it.dark?'ทมิฬแล้ว':'ติดทมิฬ'}</button>${g<10?`<button class="sbtn ${okUp?'hot':'dis'}" data-a="dfup:${it.id}">เลื่อนระดับ ${ch}%</button>`:''}</div></div>`}
  return h}
-function openDF(){modal(headH('黑','เตาหลอมทมิฬ','ติดสถานะทมิฬ · เลื่อนระดับอุปกรณ์','#4a1a6a')+`<div id="dfp">${dfH()}</div>`)}
+function openDF(){if(!dkOpen()){toast('เตาหลอมทมิฬจะเปิดหลังปราบบอสดาวบอสตัวแรก','war');return}modal(headH('黑','เตาหลอมทมิฬ','ติดสถานะทมิฬ · เลื่อนระดับอุปกรณ์','#4a1a6a')+`<div id="dfp">${dfH()}</div>`)}
 const dfDraw=()=>{const el=$('#dfp');if(el)el.innerHTML=dfH()};
 {const _ax=actX;actX=function(k,v,x){switch(k){
  case'df':openDF();return true;
  case'dfso':DF.so=Math.min(+v,dkS().so);dfDraw();return true;
  case'dfdk':{const it=S.inv.find(i=>i.id===+v),D=dkS();if(!it||it.dark)return true;if(D.sh<1){toast('ไม่มีเศษเสี้ยวผลึกมืด','war');return true}D.sh--;dkApply(it);PS=pst();sparks(PL.x,PL.y,'#b06aff',60,1,4);shock(PL.x,PL.y,'#b06aff',4,.6,0,8);banner('ทมิฬ',`${it.n} ติดสถานะทมิฬ · สเตตัส +50%`,'#b06aff',3);log(`หลอม ${it.n} ด้วยผลึกมืด ติดสถานะทมิฬ`,'gold');dirty=1;save();dfDraw();return true}
  case'dfup':{const it=S.inv.find(i=>i.id===+v);if(it)dkUp(it,DF.so);return true}}return _ax.apply(this,arguments)}}
-{const _m=modal;modal=function(h,w){if(typeof h==='string'&&h.includes('<h3>หลอมเสริมของที่สวมใส่</h3>'))h=h.replace('<h3>หลอมเสริมของที่สวมใส่</h3>',`<button class="act hot" data-a="df" style="width:100%;margin:8px 0;border-color:#b06aff"><span class="g" style="color:#b06aff">黑</span><span><b>เตาหลอมทมิฬ</b><small>ผลึกมืด ${dkS().sh} · วิญญาณต้นกำเนิด ${dkS().so} · ติดทมิฬ / เลื่อนระดับอุปกรณ์</small></span></button><h3>หลอมเสริมของที่สวมใส่</h3>`);return _m(h,w)}}
+const dkOpen=()=>Object.values(S.bsx||{}).some(x=>x&&x.kills>0);
+{const _m=modal;modal=function(h,w){if(typeof h==='string'&&dkOpen()&&h.includes('<h3>หลอมเสริมของที่สวมใส่</h3>'))h=h.replace('<h3>หลอมเสริมของที่สวมใส่</h3>',`<button class="act hot" data-a="df" style="width:100%;margin:8px 0;border-color:#b06aff"><span class="g" style="color:#b06aff">黑</span><span><b>เตาหลอมทมิฬ</b><small>ผลึกมืด ${dkS().sh} · วิญญาณต้นกำเนิด ${dkS().so} · ติดทมิฬ / เลื่อนระดับอุปกรณ์</small></span></button><h3>หลอมเสริมของที่สวมใส่</h3>`);return _m(h,w)}}
 // ── foes beyond มหาวิถีเต๋า wear ทมิฬ gear
 {const _mk=mkFoe;mkFoe=function(L,w,x,y,o){const e=_mk(L,w,x,y,o);if(e&&!e.civ&&e.r>=DK_R&&!e.dark){e.dark=1;e.atk*=DKM;e.def*=DKM;e.hp*=DKM;e.mhp*=DKM;if(e.name&&!/ทมิฬ/.test(e.name))e.name+=' ·ทมิฬ'}return e}}
 // ── tribulation into realms past มหาวิถีเต๋า: +30%
