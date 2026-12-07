@@ -5899,6 +5899,16 @@ function loadFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{const e
 {const _oe=openExport;openExport=function(){_oe.apply(this,arguments);const box=$('#exp');if(!box||$('#svf'))return;const w=document.createElement('div');w.innerHTML=`<p class="note" style="margin:6px 0">รหัสยาวเกินจะก๊อปบนมือถือ? ใช้ไฟล์แทน: บันทึกไฟล์แล้วส่งไปอีกเครื่อง (AirDrop, LINE, Files) แล้วกดโหลดจากไฟล์</p><div class="grid2" style="margin-bottom:8px"><button class="go" id="svf" type="button">💾 บันทึกเป็นไฟล์</button><button class="go" id="ldf" type="button" style="background:var(--tablet-2);color:var(--text)">📂 โหลดจากไฟล์</button></div><input type="file" id="ldfi" accept=".txt,text/plain,*/*" style="display:none">`;
  box.parentNode.insertBefore(w,box);$('#svf').onclick=()=>saveFile();$('#ldf').onclick=()=>$('#ldfi').click();$('#ldfi').onchange=e=>loadFile(e.target.files&&e.target.files[0])}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{saveFile,expCode})},0);
+// ═════════════ v139: batch brewing/forging no longer floods the screen with banners and floating texts (each heaven/god-quality pill used to add its own
+// full-screen banner, ~1700 at once on a big batch, which dragged the frame rate down for seconds). Banners during a batch are counted
+// and one summary banner shows after; outside batches at most 3 banners play at once.
+const BNQ={n:0,last:null,t:[]};
+{const _b=banner;banner=function(t,s,c,T,small,bad){if(FQ){BNQ.n++;BNQ.last=[t,s,c,T,small,bad];if(!BNQ.k){BNQ.k=1;setTimeout(bnFlush,0)}return}
+ const now=performance.now();BNQ.t=BNQ.t.filter(x=>now-x<1800);if(BNQ.t.length>=3)return;BNQ.t.push(now);return _b.apply(this,arguments)}
+ function bnFlush(){if(FQ){setTimeout(bnFlush,60);return}BNQ.k=0;const L=BNQ.last,n=BNQ.n;BNQ.n=0;BNQ.last=null;if(!L)return;_b(L[0],n>1?`${L[1]} · และอีก ${n-1} ครั้งในรอบนี้`:L[1],L[2],Math.min(3,L[3]||2.5),L[4],L[5])}}
+// the crafting scriptures (คัมภีร์โอสถ/หลอมศัสตราวิญญาณเทพ) float a "+1 เม็ด"/potential text per pill/piece: during a batch that was 1700+ texts at once
+{const _f=floatTxt;floatTxt=function(){if(FQ||SC&&SC.fx&&SC.fx.length>400)return;return _f.apply(this,arguments)}}
+{const _n=num;num=function(){if(FQ||SC&&SC.fx&&SC.fx.length>400)return;return _n.apply(this,arguments)}}
 // ═════════════ HUD & panel
 function updTop(){const p=S.p;$('#h-realm').innerHTML=`<span style="color:${rCol(p.r)}">${rName(p.r,p.s)}</span>${p.inj>S.t?' <small style="color:#ff8a78;font:11px var(--f-body)">บาดเจ็บ</small>':''}`;
  $('#h-hp').style.width=clamp(p.hp/PS.mhp*100,0,100)+'%';$('#h-hpt').textContent=`${nf(Math.max(0,p.hp))}/${nf(PS.mhp)}`;
