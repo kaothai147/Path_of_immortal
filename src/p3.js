@@ -218,7 +218,7 @@ function bakeInterior(sc){const W=sc.W,H=sc.H,S8=TS,c=document.createElement('ca
   const rc=B.roof;for(let j=0;j<roofH;j++){const inset=Math.max(0,4-j)*1,lw=bw+4-inset*2;x2.fillStyle=j%3===2?shade(rc,.75):j<2?shade(rc,1.25):rc;x2.fillRect(bx-2+inset,by+j,lw,1)}
   x2.fillStyle=shade(rc,1.5);x2.fillRect(bx-3,by+roofH-2,3,2);x2.fillRect(bx+bw,by+roofH-2,3,2);
   x2.fillStyle='#2a1a10';x2.fillRect(bx+bw/2-8,by+roofH-1,16,7);x2.fillStyle='#e6bd63';x2.fillRect(bx+bw/2-7,by+roofH,14,5)}
- const items=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=t[y*W+x];if(v===6)items.push([sc.kind==='arena'?'stone':hash2(x,y)<.3?'bloss':hash2(x,y)<.6?'tree':'pine',x*S8+4,y*S8+7]);else if(v===1&&hash2(x*3,y*7)<.06)items.push(['flower',x*S8+4,y*S8+7])}
+ const items=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=t[y*W+x];if(v===6)items.push([sc.treeK?sc.treeK[(hash2(x,y)*sc.treeK.length)|0]:sc.kind==='arena'?'stone':hash2(x,y)<.3?'bloss':hash2(x,y)<.6?'tree':'pine',x*S8+4,y*S8+7]);else if(v===1&&hash2(x*3,y*7)<.06)items.push(['flower',x*S8+4,y*S8+7])}
  for(const[k,x,y]of sc.deco)items.push([k,x*S8+4,y*S8+7]);
  items.sort((a,b)=>a[2]-b[2]);for(const[k,x,y]of items){const s=deco(k);x2.drawImage(s,Math.round(x-s.width/2),Math.round(y-s.height+1))}
  sc.cv=c}

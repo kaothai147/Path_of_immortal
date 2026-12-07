@@ -276,7 +276,7 @@ function siteClear(e){const s=SC.site;s.until=S.day+ri(3,5);for(const it of SC.i
 function siteGather(it){if(it.locked){if(!(SC.lockT>S.t)){SC.lockT=S.t+1.5;floatTxt(it.x,it.y-.8,'ต้องสังหารผู้เฝ้าก่อน','#ff8a78')}return}
  SC.items=SC.items.filter(x=>x!==it);const g=clamp(matTier(it.L)+(R()<.12?1:0),1,8),k=it.k==='ore'?'o':'h',n=ri(2,4)*RMd();addMat(k,g,n);let t=`+${matName(k,g)} ×${n}`;
  if(it.stone){const st=Math.round(6*V(rsOf(it.L)[0])*(.8+R()*.5));S.res.s+=st;t+=` · หินวิญญาณ ${nf(st)}`}floatTxt(it.x,it.y-.6,t,GRD[g].c);sparks(it.x,it.y,k==='o'?'#ffd27a':'#9fffd0',8,1,2);
- if(k==='h')for(const q of S.q)if(q.k==='herb'&&q.w===SC.w)qProg(q,1);if(!SC.items.some(i=>i.site))toast(`เก็บทรัพยากรใน${SC.site.name}หมดแล้ว`,'gold')}
+ if(k==='h')for(const q of S.q)if(q.k==='herb'&&q.w===SC.w)qProg(q,1);if(!SC.items.some(i=>i.site))toast(`เก็บทรัพยากรใน${(SC.site||SC.ref||{}).name||"ที่นี่"}หมดแล้ว`,'gold')}
 function drawSite(o,t){const s=o.ref,K=SITE[s.kind],dead=S.day<s.until;if(s.kind==='herb'){drawSpr(deco('herb'),o.x-.5,o.y+.4,1.4);drawSpr(deco('herb'),o.x+.5,o.y+.5,1.2);drawSpr(deco('bloss'),o.x,o.y,1)}else drawSpr(caveIcon('cave'),o.x,o.y+.5,1.1);
  if(!dead){ctx.save();ctx.globalCompositeOperation='lighter';glowDot(sx(o.x),sy(o.y)-2*cam.z,10*cam.z,K.c,.35+.15*Math.sin(t*3+o.x));ctx.restore()}
  label(dead?`${s.name} · ฟื้นตัววันที่ ${s.until}`:`${K.g} ${s.name} · ${GRD[matTier(s.L)].n}`,o.x,o.y-1.3,dead?'#8a9a90':K.c,11,1)}
