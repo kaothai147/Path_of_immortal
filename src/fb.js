@@ -18,10 +18,13 @@ function joinRoom(F,name){const ref=F.rt.ref('rooms/'+key(name)),pid=F.uid+'_'+t
  me.onDisconnect().remove();me.set({uid:F.uid,p:null,t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});
  const cb=snap=>{const L=[];snap.forEach(c=>{const v=c.val()||{};L.push({peer:c.key,isMe:v.uid===F.uid,sameTab:c.key===pid,kind:'viewer',presence:v.p||null})});list=L;for(const f of fns)try{f(L)}catch(e){}};
  ref.on('value',cb);
+ // presence is rate-limited to keep bandwidth inside the free plan: 4/s with company, one per 3s alone, nothing when unchanged
+ let last='',lastT=0,pend=null,timer=0;const send=j=>{last=j;lastT=Date.now();pend=null;return me.set({uid:F.uid,p:JSON.parse(j),t:firebase.database.ServerValue.TIMESTAMP})},flush=()=>{timer=0;if(pend&&alive)send(pend).catch(()=>{})};
  return{peers:()=>list,
-  presence:o=>alive?me.set({uid:F.uid,p:o==null?null:JSON.parse(JSON.stringify(o)),t:firebase.database.ServerValue.TIMESTAMP}):Promise.resolve(),
+  presence:o=>{if(!alive)return Promise.resolve();const j=JSON.stringify(o==null?null:o);if(j===last)return Promise.resolve();const gap=list.some(p=>!p.isMe)?250:3000,dt=Date.now()-lastT;
+   if(dt<gap){pend=j;if(!timer)timer=setTimeout(flush,gap-dt);return Promise.resolve()}return send(j)},
   onPeers:f=>{fns.add(f);try{f(list)}catch(e){}return()=>fns.delete(f)},
-  leave:async()=>{if(!alive)return;alive=false;ref.off('value',cb);fns.clear();try{await me.onDisconnect().cancel();await me.remove()}catch(e){}}}}
+  leave:async()=>{if(!alive)return;alive=false;clearTimeout(timer);ref.off('value',cb);fns.clear();try{await me.onDisconnect().cancel();await me.remove()}catch(e){}}}}
 const api={
  db:F=>F.fs,
  user:F=>({id:async()=>F.uid}),

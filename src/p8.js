@@ -126,7 +126,7 @@ function readBak(){try{const s=localStorage.getItem(BKEY);return s?JSON.parse(s)
 let CL=null,clT=0,clBusy=false,clLast=null;
 async function packSave(str){if(window.CompressionStream){const cs=new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'));const u=new Uint8Array(await new Response(cs).arrayBuffer());let b='';for(let i=0;i<u.length;i+=32768)b+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return{enc:'gz',z:btoa(b)}}return{enc:'raw',z:str}}
 async function unpackSave(d){if(d.enc==='gz'){const bin=atob(d.z),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const s=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(s).text())}return JSON.parse(d.z)}
-async function cloudSave(force,str){if(!CL||!S||clBusy)return;const now=Date.now();if(!force&&now-clT<60000)return;clBusy=true;clT=now;
+async function cloudSave(force,str){if(!CL||!S||clBusy)return;const now=Date.now();if(!force&&now-clT<180000)return;clBusy=true;clT=now;
  try{const p=await packSave(str||saveStr()),CH=200000,n=Math.ceil(p.z.length/CH);const doc={enc:p.enc,ts:S.ts||now,name:S.name,r:S.p.r,s:S.p.s,day:S.day};
   const put=async(ref,d)=>{try{await ref.set(d)}catch(e){if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,1500+Math.random()*1500));await ref.set(d)}else throw e}};
   if(n<=1)doc.z=p.z;else{doc.parts=n;for(let i=0;i<n;i++)await put(CL.db.doc(CL.base+'/save_c'+i),{z:p.z.slice(i*CH,(i+1)*CH),ts:doc.ts})}

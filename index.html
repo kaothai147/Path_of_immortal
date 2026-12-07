@@ -291,10 +291,13 @@ function joinRoom(F,name){const ref=F.rt.ref('rooms/'+key(name)),pid=F.uid+'_'+t
  me.onDisconnect().remove();me.set({uid:F.uid,p:null,t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});
  const cb=snap=>{const L=[];snap.forEach(c=>{const v=c.val()||{};L.push({peer:c.key,isMe:v.uid===F.uid,sameTab:c.key===pid,kind:'viewer',presence:v.p||null})});list=L;for(const f of fns)try{f(L)}catch(e){}};
  ref.on('value',cb);
+ // presence is rate-limited to keep bandwidth inside the free plan: 4/s with company, one per 3s alone, nothing when unchanged
+ let last='',lastT=0,pend=null,timer=0;const send=j=>{last=j;lastT=Date.now();pend=null;return me.set({uid:F.uid,p:JSON.parse(j),t:firebase.database.ServerValue.TIMESTAMP})},flush=()=>{timer=0;if(pend&&alive)send(pend).catch(()=>{})};
  return{peers:()=>list,
-  presence:o=>alive?me.set({uid:F.uid,p:o==null?null:JSON.parse(JSON.stringify(o)),t:firebase.database.ServerValue.TIMESTAMP}):Promise.resolve(),
+  presence:o=>{if(!alive)return Promise.resolve();const j=JSON.stringify(o==null?null:o);if(j===last)return Promise.resolve();const gap=list.some(p=>!p.isMe)?250:3000,dt=Date.now()-lastT;
+   if(dt<gap){pend=j;if(!timer)timer=setTimeout(flush,gap-dt);return Promise.resolve()}return send(j)},
   onPeers:f=>{fns.add(f);try{f(list)}catch(e){}return()=>fns.delete(f)},
-  leave:async()=>{if(!alive)return;alive=false;ref.off('value',cb);fns.clear();try{await me.onDisconnect().cancel();await me.remove()}catch(e){}}}}
+  leave:async()=>{if(!alive)return;alive=false;clearTimeout(timer);ref.off('value',cb);fns.clear();try{await me.onDisconnect().cancel();await me.remove()}catch(e){}}}}
 const api={
  db:F=>F.fs,
  user:F=>({id:async()=>F.uid}),
@@ -4868,7 +4871,7 @@ function readBak(){try{const s=localStorage.getItem(BKEY);return s?JSON.parse(s)
 let CL=null,clT=0,clBusy=false,clLast=null;
 async function packSave(str){if(window.CompressionStream){const cs=new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'));const u=new Uint8Array(await new Response(cs).arrayBuffer());let b='';for(let i=0;i<u.length;i+=32768)b+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return{enc:'gz',z:btoa(b)}}return{enc:'raw',z:str}}
 async function unpackSave(d){if(d.enc==='gz'){const bin=atob(d.z),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const s=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(s).text())}return JSON.parse(d.z)}
-async function cloudSave(force,str){if(!CL||!S||clBusy)return;const now=Date.now();if(!force&&now-clT<60000)return;clBusy=true;clT=now;
+async function cloudSave(force,str){if(!CL||!S||clBusy)return;const now=Date.now();if(!force&&now-clT<180000)return;clBusy=true;clT=now;
  try{const p=await packSave(str||saveStr()),CH=200000,n=Math.ceil(p.z.length/CH);const doc={enc:p.enc,ts:S.ts||now,name:S.name,r:S.p.r,s:S.p.s,day:S.day};
   const put=async(ref,d)=>{try{await ref.set(d)}catch(e){if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,1500+Math.random()*1500));await ref.set(d)}else throw e}};
   if(n<=1)doc.z=p.z;else{doc.parts=n;for(let i=0;i<n;i++)await put(CL.db.doc(CL.base+'/save_c'+i),{z:p.z.slice(i*CH,(i+1)*CH),ts:doc.ts})}
