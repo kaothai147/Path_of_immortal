@@ -11,3 +11,11 @@
 
 ## เซฟ
 เกมเซฟไว้ในเบราว์เซอร์ของผู้เล่นเอง (localStorage) และส่งออก/นำเข้ารหัสเซฟได้จากเมนู
+
+## ระบบออนไลน์ (Firebase)
+ไฟล์ `src/fb.js` เชื่อมเกมกับ Firebase เมื่อเปิดนอก claude.ai (เช่น GitHub Pages) ใช้
+- Firestore: เซฟออนไลน์ ร่างเงา และการครองเมือง/สำนักร่วมกัน (กฎใน `firestore.rules`)
+- Realtime Database: ห้องเล่นด้วยกัน ล็อบบี้ และเห็นผู้เล่นคนอื่น (กฎใน `database.rules.json`)
+- Authentication แบบ Anonymous: ไอดีผู้เล่นหนึ่งไอดีต่อหนึ่งเบราว์เซอร์
+
+ถ้า `FBCFG.apiKey` ใน `src/fb.js` ว่าง เกมจะเล่นแบบออฟไลน์ตามปกติ
