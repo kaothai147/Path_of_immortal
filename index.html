@@ -279,7 +279,7 @@ body.mob .lookw{grid-template-columns:1fr}body.mob .lookw canvas{margin:0 auto;p
 // room→ Realtime Database presence rooms (join/peers/presence/onPeers/leave)
 // user→ Firebase anonymous sign-in (one id per browser)
 (()=>{
-const FBCFG={apiKey:'',authDomain:'',databaseURL:'',projectId:'',storageBucket:'',messagingSenderId:'',appId:''};
+const FBCFG={apiKey:'AIzaSyAE_ZrjInkc9l0PUUsWgQTgl5X46tHMxgk',authDomain:'path-of-immortal.firebaseapp.com',databaseURL:'https://path-of-immortal-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'path-of-immortal',storageBucket:'path-of-immortal.firebasestorage.app',messagingSenderId:'959374431450',appId:'1:959374431450:web:4dcafe7dae46aff63bc1e3'};
 if(!FBCFG.apiKey||(window.claude&&window.claude.use))return;
 const V='10.12.2',libs=['app','auth','firestore','database'].map(n=>`https://www.gstatic.com/firebasejs/${V}/firebase-${n}-compat.js`);
 const load=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
