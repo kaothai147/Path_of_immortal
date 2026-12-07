@@ -35,7 +35,7 @@ const PROFN={alch:'นักปรุงยา',forge:'ช่างหลอม�
 const profCap=lv=>lv>=20?10:lv>=19?9:Math.min(8,Math.ceil((lv+1)/2.5));
 function profReq(g){for(let lv=1;lv<=20;lv++)if(profCap(lv)>=g)return lv;return 20}
 const profNeed=lv=>Math.round(40*Math.pow(1.4,lv-1));
-const profChance=(lv,g)=>clamp(.62+.07*(lv-profReq(g)),.35,.97);
+let profChance=(lv,g)=>clamp(.62+.07*(lv-profReq(g)),.35,.97);
 function profGain(k,g,ok){const P=S.prof[k];if(P.lv>=20)return;P.xp+=(ok?15:7)*g*g*RMx();while(P.lv<20&&P.xp>=profNeed(P.lv)){P.xp-=profNeed(P.lv);P.lv++;toast(`${PROFN[k]}ขั้น ${P.lv}!`,'gold');log(`ความชำนาญ${PROFN[k]}เพิ่มเป็นขั้น ${P.lv}${profCap(P.lv)>profCap(P.lv-1)?` · ใช้วัตถุดิบระดับ${GRD[profCap(P.lv)].n}ได้แล้ว`:''}`,'gold')}dirty=1}
 function profH(k){const P=S.prof[k];return`<div class="card"><div class="row"><span><b>${PROFN[k]}ขั้น ${P.lv}</b>/20</span><span class="k">ใช้วัตถุดิบได้ถึงระดับ <b style="color:${GRD[profCap(P.lv)].c}">${GRD[profCap(P.lv)].n}</b></span></div>${P.lv<20?`<div class="bar" style="grid-template-columns:1fr auto"><div class="t"><i style="width:${P.xp/profNeed(P.lv)*100}%;background:var(--jade)"></i></div><b>${nf(P.xp)}/${nf(profNeed(P.lv))}</b></div>`:''}</div>`}
 // ── arts: three slots. Each art has 9 levels (ชั้น); levels 3, 6 and 9 unlock a special power
