@@ -114,23 +114,30 @@ function saveStr(){const cur=SC&&SC.w,av=new Set((S.av||[]).map(a=>a.sid).filter
 function setMeta(gz){try{localStorage.setItem(SMETA,JSON.stringify({ts:S.ts,name:S.name,r:S.p.r,s:S.p.s,day:S.day,gz}))}catch(e){}}
 function localSave(str,manual){const ok=()=>{if(manual)toast('บันทึกเกมแล้ว','gold')},bad=()=>{if(manual||!svWarn){svWarn=1;toast('เซฟในเบราว์เซอร์เต็ม ใช้เซฟออนไลน์หรือ "ส่งออกรหัสเซฟ" สำรองไว้','war')}};
  if(str.length<1.2e6){try{localStorage.setItem(SKEY,str);try{localStorage.removeItem(SGZ)}catch(e){}setMeta(0);ok();return}catch(e){}}
- const ts=S.ts;packSave(str).then(p=>{if(!S||S.ts!==ts)return;if(p.enc!=='gz'){bad();return}const put=()=>{localStorage.setItem(SGZ,p.z);setMeta(1)};try{put();try{localStorage.removeItem(SKEY)}catch(e){}ok()}catch(e){try{localStorage.removeItem(SKEY);localStorage.removeItem(BKEY);put();ok()}catch(e2){bad()}}}).catch(bad)}
+ const ts=S.ts;packSave(str).then(async p=>{if(!S||S.ts!==ts)return;if(p.enc!=='gz'){bad();return}
+  // very large saves skip localStorage (about 5 MB per site) and go to IndexedDB, which allows far more
+  const toIdb=async()=>{await idbPut(SGZ,p.z);setMeta(2);try{localStorage.removeItem(SKEY);localStorage.removeItem(SGZ)}catch(e){}ok()};
+  if(p.z.length>3.5e6){try{await toIdb()}catch(e){bad()}return}
+  const put=()=>{localStorage.setItem(SGZ,p.z);setMeta(1)};try{put();try{localStorage.removeItem(SKEY)}catch(e){}ok()}catch(e){try{await toIdb()}catch(e2){try{localStorage.removeItem(SKEY);localStorage.removeItem(BKEY);put();ok()}catch(e3){bad()}}}}).catch(bad)}
+function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('ptp-save',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbPut(k,v){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>{db.close();res()};tx.onerror=()=>{db.close();rej(tx.error)}})}
+async function idbGet(k){const db=await idbOpen();return new Promise((res,rej)=>{const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>{db.close();res(r.result)};r.onerror=()=>{db.close();rej(r.error)}})}
 function readMeta(){try{const m=localStorage.getItem(SMETA);if(m)return JSON.parse(m)}catch(e){}return null}
-function hasLocal(){try{return !!(localStorage.getItem(SKEY)||localStorage.getItem(SGZ))}catch(e){return false}}
-async function readSaveA(){const m=readMeta();try{if(m&&m.gz){const z=localStorage.getItem(SGZ);if(z)return await unpackSave({enc:'gz',z})}}catch(e){}return readSave()}
+function hasLocal(){try{const m=readMeta();return !!(localStorage.getItem(SKEY)||localStorage.getItem(SGZ)||(m&&m.gz===2))}catch(e){return false}}
+async function readSaveA(){const m=readMeta();try{if(m&&m.gz===2){const z=await idbGet(SGZ);if(z)return await unpackSave({enc:'gz',z})}if(m&&m.gz===1){const z=localStorage.getItem(SGZ);if(z)return await unpackSave({enc:'gz',z})}}catch(e){}return readSave()}
 function readSave(){try{const s=localStorage.getItem(SKEY);return s?JSON.parse(s):null}catch(e){return null}}
 // ── saves: localStorage (fast, but the browser may wipe it) + a backup slot + a cloud copy in the artifact's private per-viewer store
 const BKEY=SKEY+'-bak';
 function backupLocal(){try{const s=localStorage.getItem(SKEY);if(s)localStorage.setItem(BKEY,s)}catch(e){}}
 function readBak(){try{const s=localStorage.getItem(BKEY);return s?JSON.parse(s):null}catch(e){return null}}
-let CL=null,clT=0,clBusy=false,clLast=null;
+let CL=null,clT=0,clBusy=false,clLast=null,clZ='';
 async function packSave(str){if(window.CompressionStream){const cs=new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'));const u=new Uint8Array(await new Response(cs).arrayBuffer());let b='';for(let i=0;i<u.length;i+=32768)b+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return{enc:'gz',z:btoa(b)}}return{enc:'raw',z:str}}
 async function unpackSave(d){if(d.enc==='gz'){const bin=atob(d.z),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const s=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(s).text())}return JSON.parse(d.z)}
 async function cloudSave(force,str){if(!CL||!S||clBusy)return;const now=Date.now();if(!force&&now-clT<180000)return;clBusy=true;clT=now;
- try{const p=await packSave(str||saveStr()),CH=200000,n=Math.ceil(p.z.length/CH);const doc={enc:p.enc,ts:S.ts||now,name:S.name,r:S.p.r,s:S.p.s,day:S.day};
+ try{const p=await packSave(str||saveStr());if(!force&&p.z===clZ){clBusy=false;return}const CH=window.__FB?900000:200000,n=Math.ceil(p.z.length/CH);const doc={enc:p.enc,ts:S.ts||now,name:S.name,r:S.p.r,s:S.p.s,day:S.day};
   const put=async(ref,d)=>{try{await ref.set(d)}catch(e){if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,1500+Math.random()*1500));await ref.set(d)}else throw e}};
   if(n<=1)doc.z=p.z;else{doc.parts=n;for(let i=0;i<n;i++)await put(CL.db.doc(CL.base+'/save_c'+i),{z:p.z.slice(i*CH,(i+1)*CH),ts:doc.ts})}
-  await put(CL.ref,doc);clLast=doc;if(force===2)toast('บันทึกเซฟออนไลน์แล้ว','gold')}
+  await put(CL.ref,doc);clLast=doc;clZ=p.z;if(force===2)toast('บันทึกเซฟออนไลน์แล้ว','gold')}
  catch(e){if(force===2||!svWarn){svWarn=1;toast('บันทึกออนไลน์ไม่สำเร็จ ใช้ "ส่งออกรหัสเซฟ" สำรองไว้ด้วย','war')}}clBusy=false}
 async function cloudRead(){if(!CL)return null;try{const g=await CL.ref.get();if(!g.exists)return null;const d=g.data();if(d.parts){let z='';for(let i=0;i<d.parts;i++){const c=await CL.db.doc(CL.base+'/save_c'+i).get();if(!c.exists||c.data().ts!==d.ts)return null;z+=c.data().z}d.z=z}return d}catch(e){return null}}
 (async()=>{try{const c=window.claude;if(!c||!c.use)return;const[db,u]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!u)return;const id=await u.id();if(!id)return;
@@ -147,8 +154,8 @@ function boot(st){S=st;UID=Math.max(S.uid||1,1000);S.raids=S.raids||[];S.pill.wa
  regStars();const wh=S.p.where||{k:'city',id:S.W.m.cities[0].id};
  if(wh.k==='space')goSpace({x:wh.x,y:wh.y});else if(wh.k==='star'){const s=findStar(wh.id);if(s)goStar(s);else goSpace()}else if(wh.k==='ispace'&&S.iw)goInner(1,wh);else if(galBoot(wh)){}else if(wh.k==='world')goWorld(wh.w,{x:wh.x,y:wh.y});else{const st=findSt(wh.id)||S.W.m.cities[0];goSettle(st)}}
 async function loadGame(){const s=await readSaveA();if(s)boot(s);else toast('อ่านเซฟในเครื่องไม่ได้','war')}
-function openExport(){let code='';try{code=btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){}modal(headH('存','รหัสเซฟ','คัดลอกเก็บไว้ แล้ววางเพื่อโหลดบนเครื่องอื่น')+`<textarea id="exp" readonly>${code}</textarea><label>วางรหัสเซฟเพื่อโหลด</label><textarea id="imp"></textarea><button class="go" data-a="import">โหลดจากรหัส</button>`)}
-function doImport(){try{const s=JSON.parse(decodeURIComponent(escape(atob($('#imp').value.trim()))));if(!s||!s.p)throw 0;boot(s);toast('โหลดเซฟสำเร็จ','gold')}catch(e){toast('รหัสเซฟไม่ถูกต้อง','war')}}
+function openExport(){let code='';const str=JSON.stringify(S);if(window.CompressionStream)packSave(str).then(p=>{const el=$('#exp');if(el&&p.enc==='gz')el.value='GZ1:'+p.z}).catch(()=>{});else try{code=btoa(unescape(encodeURIComponent(str)))}catch(e){}modal(headH('存','รหัสเซฟ','คัดลอกเก็บไว้ แล้ววางเพื่อโหลดบนเครื่องอื่น')+`<textarea id="exp" readonly>${code}</textarea><label>วางรหัสเซฟเพื่อโหลด</label><textarea id="imp"></textarea><button class="go" data-a="import">โหลดจากรหัส</button>`)}
+async function doImport(){try{const v=$('#imp').value.trim().replace(/\s+/g,'');const s=v.startsWith('GZ1:')?await unpackSave({enc:'gz',z:v.slice(4)}):JSON.parse(decodeURIComponent(escape(atob(v))));if(!s||!s.p)throw 0;boot(s);toast('โหลดเซฟสำเร็จ','gold')}catch(e){toast('รหัสเซฟไม่ถูกต้อง','war')}}
 function confirmNew(){modal(headH('新','เริ่มใหม่?','ความก้าวหน้าเดิมจะหายไป')+`<p>หากต้องการเก็บไว้ ให้ส่งออกรหัสเซฟก่อน</p><div class="grid2"><button class="go" style="background:var(--cinnabar)" data-a="reallynew">เริ่มใหม่</button><button class="go" style="background:var(--tablet-2);color:var(--text)" data-a="close">ยกเลิก</button></div>`)}
 function openMenu(){if(!S)return;modal(headH('仙','เมนู',`${esc(S.name)} · ${rName(S.p.r,S.p.s)}`)+`<div class="acts" style="margin-top:12px"><button class="act" data-a="close"><span class="g">▶</span><span><b>เล่นต่อ</b><small>Esc</small></span></button><button class="act" data-a="help"><span class="g">?</span><span><b>วิธีเล่น</b><small>ปุ่มควบคุมและระบบ</small></span></button>
  <button class="act" data-a="save"><span class="g">存</span><span><b>บันทึกเกม</b><small>บันทึกอัตโนมัติทุก 20 วินาที</small></span></button><button class="act" data-a="export"><span class="g">碼</span><span><b>ส่งออก / นำเข้ารหัสเซฟ</b><small>ย้ายเครื่องได้</small></span></button>
