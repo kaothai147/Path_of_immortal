@@ -7978,6 +7978,19 @@ const MXFO=4;
   const A=(1+.16*ge*eq*P5)/(1+.16*og*eq*op),H=(1+.14*ge*eq*P5)/(1+.14*og*eq*op);e.atk*=A;e.def*=A;e.hp*=H;e.mhp*=H;e.gg=ng;e.holy=true;
   if(!e.oroot){e.oroot=1;e.atk*=1.5;e.def*=1.25;e.hp*=1.25;e.mhp*=1.25;e.dr=.1}e.cr=Math.min(.35,(e.cr||.05)+.02)}}catch(x){}return e}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{mkFoeD:(...a)=>mkFoe(...a),setMXFT:v=>{MXFT=v}})},0);
+// v166 (Kao): MX smith — the new grades sit in the same tier row as 1-10 (11-15) instead of a separate section below.
+let MXFGM=0;
+{const _fh=forgeH;forgeH=function(st){let h=_fh.apply(this,arguments);try{if(!st||st.w!=='MX')return h;const i=h.indexOf('<h3>หลอมศาสตราขั้นใหม่</h3>');if(i<0)return h;
+ let base=h.slice(0,i);const nx=h.slice(i),cap=mxFgCap(st),on=MXFGM&&cap;
+ let bt='';for(let k=11;k<=15;k++)bt+=`<button class="sbtn ${on&&k===MXFG?'hot':''} ${!cap||k>cap?'dis':''}" data-a="mxfgs:${k}" title="${MXGN[k-11]}" style="color:${on&&k===MXFG?'':'rgb('+mxCol(k)+')'}">${k}</button>`;
+ const t0=base.indexOf('<div class="tsel">'),t1=t0<0?-1:base.indexOf('</div>',t0);if(t1<0)return h;
+ let row=base.slice(t0,t1);if(on)row=row.replace(/class="sbtn hot /g,'class="sbtn ');base=base.slice(0,t0)+row+bt+base.slice(t1);if(cap)base=base.replace(/ระดับ 10( · )/,`ระดับ ${cap} (${MXGN[cap-11]})$1`);
+ if(!on){if(!cap){const n=nx.match(/<p class="note">[\s\S]*?<\/p>/);base+=n?n[0]:''}return base}
+ const p0=base.indexOf('<p>วัตถุดิบระดับ'),a0=base.indexOf('<div class="acts">',p0),a1=a0<0?-1:base.indexOf('</div>',a0);if(p0<0||a1<0)return h;
+ const note=(nx.match(/<p class="note">[\s\S]*?<\/p>/)||[''])[0],acts=nx.slice(nx.indexOf('<div class="acts">'));
+ return base.slice(0,p0)+`<p>ขั้น <b style="color:rgb(${mxCol(MXFG)})">${MXGN[MXFG-11]}</b> · หลอมสำเร็จทุกครั้ง</p>`+note+acts+base.slice(a1+6)}catch(e){console.error(e);return h}}}
+{const _ax=actX;actX=function(k,v,x){if(k==='mxfgs')MXFGM=1;else if(k==='fsel')MXFGM=0;return _ax.apply(this,arguments)}}
+setTimeout(()=>{if(window.__G)Object.assign(window.__G,{forgeHD:st=>forgeH(st),setMXFGM:v=>{MXFGM=v},modalD:h=>modal(h)})},0);
 // ═════════════ HUD & panel
 function updTop(){const p=S.p;$('#h-realm').innerHTML=`<span style="color:${rCol(p.r)}">${rName(p.r,p.s)}</span>${p.inj>S.t?' <small style="color:#ff8a78;font:11px var(--f-body)">บาดเจ็บ</small>':''}`;
  $('#h-hp').style.width=clamp(p.hp/PS.mhp*100,0,100)+'%';$('#h-hpt').textContent=`${nf(Math.max(0,p.hp))}/${nf(PS.mhp)}`;
