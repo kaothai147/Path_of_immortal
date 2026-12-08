@@ -70,7 +70,7 @@ function innTopics(st){const D=S.W[SC.w]||S.W[st.w],w=st.w,o=[],d=(x,y)=>`ทา
 // built once per visit and day: the strange-rift rumour appears by chance, and rebuilding the list between opening a patron and asking
 // shifted the topics, so a question about the strange rift was answered with the blood rift
 function innT(st){if(!SC.innT||SC.innTd!==S.day){SC.innT=innTopics(st);SC.innTd=S.day;SC.said={}}return SC.innT}
-const knows=(p,i,T)=>{const h=hash2((p.patron+1)*97+i*31,S.day*13+(SC.ref.cs&1023));return h<(T.rare?.28+.25*p.cul:.55+.2*p.cul)};
+const knows=(p,i,T)=>{if(T&&T.sure)return true;const h=hash2((p.patron+1)*97+i*31,S.day*13+(SC.ref.cs&1023));return h<(T.rare?.28+.25*p.cul:.55+.2*p.cul)};
 function openPatron(p){const st=SC.ref,T=innT(st),f=newsFee(),said=SC.said||(SC.said={});
  modal(headH('酒',p.name,`แขกในโรงเตี๊ยม${p.cul?' · ผู้ฝึกตน':''}`,'#7a4a2a')+`<p>“${pick(p.cul?['เจ้ามาถามข้าก็ถูกคนแล้ว ข้าท่องไปทั่วแดน','สุราที่นี่ไม่เลวเลย นั่งก่อนสิ']:['เรื่องบ้านเมืองข้ารู้นิดหน่อย','อยากรู้อะไรล่ะ เลี้ยงข้าสักจอกสิ'])}”</p>
  <p class="note">ค่าสุราแลกข่าว ${costH({s:f})} ต่อเรื่อง · ถ้าเขาไม่รู้จะไม่เสียเงิน</p><div class="acts">${T.map((q,i)=>{const k=p.patron+':'+i;return`<button class="act" data-a="iask:${p.patron}:${i}"><span class="g">${said[k]?'✔':'問'}</span><span><b>ถามเรื่อง${q.q}</b><small>${said[k]?'ถามแล้ว · ฟังอีกครั้งฟรี':q.rare?'เรื่องลับ คนรู้น้อย':'ข่าวทั่วไป'}</small></span></button>`}).join('')}</div><div id="iask"></div>`)}

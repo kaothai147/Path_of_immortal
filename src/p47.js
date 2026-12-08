@@ -126,9 +126,9 @@ setTimeout(()=>{if(window.__G)Object.assign(window.__G,{dsGive:()=>dsGive(),dsbS
 // it names galaxy + star (+ nearest city). Common knowledge (rare 0) so most patrons know it.
 galRumor=function(st){if(!S||!S.GX||!S.GX.oh)return null;const oh=S.GX.oh;if(oh.fused||mxOnOrigin())return null;const cs=SC&&(SC.star||(typeof isSW==='function'&&isSW(SC.w)?swStar(SC.w):null))||curStar();
  if(cs&&cs.id===oh.star&&!cs.inner){const D=S.W[SC.w],o=D&&D.orc;const wh=o&&st?`ทาง${dirTH(o.x-st.x,o.y-st.y)} ห่างไปราว ${Math.round(hyp(o.x-st.x,o.y-st.y))} ลี้`:'ไม่ไกลจากที่นี่';
-  return pick([`ชาวบ้านเตือนกันว่า${wh} มีรอยแยกประหลาดลอยอยู่กลางอากาศ ใครเข้าใกล้ล้วนไม่ได้กลับมา`,`นักล่าอสูรเล่าว่าเห็นแสงสีขาวทองวูบวาบ${wh} แรงกดดันจากรอยแยกนั้นทำให้เขาขาสั่นจนเดินไม่ได้`,`มีรอยแยกมิติอันตรายยิ่งอยู่${wh} เบื้องหลังคือดาวต้นกำเนิด แม้แต่ผู้อาวุโสยังไม่กล้าเข้าใกล้`])}
- if(S.p.r<GAL_R)return null;const g=galById(oh.gal),s=galFind(oh.star);if(!g||!s)return null;
- return pick([`เคยได้ยินตำนานว่าใน${g.name} มีดาวดวงหนึ่งชื่อ${s.name} ซ่อนรอยแยกมิติที่นำไปสู่ดาวต้นกำเนิด ไปถึงดาวนั้นแล้วถามคนในโรงเตี๊ยมดู`,`นักเดินทางคนหนึ่งเมาแล้วพูดว่า บน${s.name}แห่ง${g.name}${oh.city?` ไม่ไกลจาก${oh.city}`:''} มีแสงประหลาดวูบวาบในอากาศ`,`ว่ากันว่าผู้ใดเจอรอยแยกบน${s.name}แห่ง${g.name} จะได้พบของระดับสรรสร้าง`])};
+  return `มีรอยแยกมิติประหลาดลอยอยู่กลางอากาศ${wh} เบื้องหลังคือดาวต้นกำเนิด ใครเข้าใกล้ล้วนรู้สึกถึงแรงกดดันมหาศาล`}
+ if(S.p.r<GAL_R||!cs||(cs.t|0)<4)return null;const g=galById(oh.gal),s=galFind(oh.star);if(!g||!s)return null;
+ return `ในดาราจักร${g.name.replace(/^ดาราจักร/,'')} มีดาวชื่อ${s.name}${oh.city?` ใกล้${oh.city}`:''} ซ่อนรอยแยกมิติที่นำไปสู่ดาวต้นกำเนิด ไปถึงดาวนั้นแล้วถามที่โรงเตี๊ยมจะรู้ทิศทาง`};
 {const _it=innTopics;innTopics=function(st){const o=_it.apply(this,arguments);try{const t=o.find(x=>x.q==='รอยแยกประหลาด');if(t){t.rare=0;o.splice(o.indexOf(t),1);o.unshift(t)}}catch(e){}return o}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{genGX,galRumor:st=>galRumor(st)})},0);
 // ═════════════ v155 แผนที่ดาราจักร (Kao): one map of every galaxy; tap a galaxy → its stars; tap a star → travel straight there.
