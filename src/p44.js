@@ -46,12 +46,11 @@ function mxFight(s,bl,hp,msg){const B=mxBoss(s);loading(s.name,`มิติแ�
  openSite=function(s){if(s.kind!=='mxp')return _os(s);const B=mxBoss(s),T=MXT[s.tier],[r,ss]=rsOf(clamp(s.L+3,1,wcap(s.w)));
   if(S.day<s.until){modal(headH('碑',s.name,'แท่งหินว่างเปล่า',T.c)+`<p>เทพโบราณในแท่งหินนี้ถูกปราบแล้ว รอยร้าวกำลังประสานกลับ จะมีเทพตนใหม่ถูกผนึกอีกครั้งในวันที่ <b>${s.until}</b></p>`);return}
   modal(headH('碑',s.name,`ขั้น${T.n} · ${B.n}`,T.c)+`<p>แท่งหินสลักอักษรโบราณเรืองแสง ภายในมี<b style="color:${T.c}">${B.n}</b> ถูกผนึกอยู่ ระดับ <b style="color:${rCol(r)}">${rName(r,ss)}</b> · ${dangerH(r,ss)}</p>`+
-   `<p>${s.tier>=1?'<b style="color:#9fe8ff">มีจิตวิญญาณเทพ</b> ปราบแล้วจะได้รับจิตวิญญาณ':'<span style="color:#9a9aa8">แท่งหินขั้นตื่นรู้ไม่มีจิตวิญญาณ</span>'}</p>`+
-   `<p class="note">ลิงก์ทดสอบ: ระบบจิตวิญญาณและขอบเขตใหม่ยังไม่เปิด บอสใช้ท่าโจมตีแบบเดิมของเกม</p><button class="go" style="background:#4a3a80;color:#fff" data-a="site:${s.id}">ทุบผนึกแท่งหิน</button>`)};
+   `<p><b style="color:#9fe8ff">มีจิตวิญญาณเทพ</b> ปราบแล้วจะได้รับวิญญาณของ${B.n} ใช้เสริมพลังและเรียกมาช่วยสู้</p>`+
+   `<button class="go" style="background:#4a3a80;color:#fff" data-a="site:${s.id}">ทุบผนึกแท่งหิน</button>`)};
  goSite=function(s){if(s.kind!=='mxp')return _go(s);if(S.day<s.until)return;mxFight(s,clamp(s.L+3,1,wcap(s.w)),3.2,`ข้ามเกาะหินลอยขึ้นไปยังลานเทพทางเหนือ แล้ว${mxBoss(s).n}จะตื่นขึ้น`)};
  siteClear=function(e){const s=SC.site;if(!s||s.kind!=='mxp')return _sc(e);const B=mxBoss(s);s.until=S.day+3;SC.objs.push({k:'exit',...nearWalk(SC,e.x+1.5,e.y),r:1.3,portal:1});
   for(let i=0;i<2;i++){const c=nearWalk(SC,e.x+(i?-1.2:1.2),e.y+.8);SC.items.push({k:'chest',x:c.x,y:c.y})}
-  if(s.tier>=1){S.mxSoul=(S.mxSoul||0)+1;setTimeout(()=>toast(`ได้รับจิตวิญญาณเทพขั้น${MXT[s.tier].n} (มี ${S.mxSoul}) · ระบบวิญญาณยังไม่เปิดในลิงก์ทดสอบ`,'gold'),1800)}
   banner(`ปราบ${B.n}`,`แท่งหินขั้น${MXT[s.tier].n} แตกสลาย`,MXT[s.tier].c,3,1);log(`ปราบ${B.n} ณ ${s.name}`,'gold');sparks(e.x,e.y,MXT[s.tier].c,40,1,5);shake(.8);dirty=1;save()};
  drawSite=function(o,t){const s=o.ref;if(s.kind!=='mxp')return _ds(o,t);const tf=ctx.getTransform();try{mxDrawP(o,t,s)}catch(err){mxErr(err)}finally{ctx.setTransform(tf);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}};
  function mxDrawP(o,t,s){const z=TZ(),dead=S.day<s.until,T=MXT[s.tier];MXV.set(ctx);MXV.setGA(1);ctx.save();

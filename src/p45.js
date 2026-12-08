@@ -9,8 +9,8 @@ glTick=function(dt){if(!NET.room||!S)return;GL.t-=dt;if(GL.t>0)return;GL.t=1.5;
  for(const p of glOthers()){const P=p.presence;if(GL.seen[p.peer])continue;GL.seen[p.peer]=1;const nm=String(P.nm||'ผู้เล่น').slice(0,16);
   if((P.seed|0)!==(S.seed|0))toast(`${nm} ออนไลน์อยู่ แต่อยู่คนละโลก · กด 🏠 แล้วกด "ไปเล่นด้วย"`,'gold');else toast(`${nm} ออนไลน์อยู่ในโลกเดียวกัน · ดูตำแหน่งได้ที่แผนที่ (M)`,'gold')}};
 // friends in my world: [{nm,x,y,r,s,ins,peer}]
-function friendsHere(w){if(!S||!NET.room)return[];const out=[];for(const p of glOthers()){const P=p.presence,m=P.mp;if((P.seed|0)!==(S.seed|0)||!Array.isArray(m)||String(m[0])!==String(w))continue;const x=+m[1],y=+m[2];if(!isFinite(x)||!isFinite(y))continue;
-  out.push({peer:p.peer,nm:String(P.nm||'ผู้เล่น').slice(0,16),x,y,r:clamp(+P.r||0,0,MAXR),s:clamp(+P.s||1,1,9),ins:!!P.ins,wn:String(P.wn||'').slice(0,24)})}
+function friendsHere(w,all){if(!S||!NET.room)return[];const out=[];for(const p of glOthers()){const P=p.presence,m=P.mp,far=(P.seed|0)!==(S.seed|0);if((far&&!all)||!Array.isArray(m)||String(m[0])!==String(w))continue;const x=+m[1],y=+m[2];if(!isFinite(x)||!isFinite(y))continue;
+  out.push({peer:p.peer,nm:String(P.nm||'ผู้เล่น').slice(0,16),x,y,r:clamp(+P.r||0,0,MAXR),s:clamp(+P.s||1,1,9),ins:!!P.ins,wn:String(P.wn||'').slice(0,24),far})}
  // smoother live spot for those walking the same overworld room as me
  if(SC&&SC.kind==='world'&&SC.w===w)for(const p of netOthers()){const q=NET.pos.get(p.peer);if(!q)continue;const nm=String(p.presence.nm||'').slice(0,16),f=out.find(o=>o.nm===nm&&!o.live);if(f){f.x=q.x;f.y=q.y;f.live=1}}
  return out}
@@ -21,13 +21,14 @@ function frMark(g,X,Y,rr,nm,sub,k2,lab){g.save();const t=performance.now()/1000,
   if(sub){g.font=`${Math.round(8.5*k2)}px Anuphan, sans-serif`;g.textBaseline='top';g.strokeText(sub,X,Y+rr+2*k2);g.fillStyle='#d8f8ff';g.fillText(sub,X,Y+rr+2*k2)}}g.restore()}
 // big map: draw on top after the base dots (xMapDots runs mid-draw; defer to the end of the frame's draw via a microtask)
 {const _x=xMapDots;xMapDots=function(D){const r=_x.apply(this,arguments);try{if(SC&&MAPV&&SC.kind==='world'){const c=document.getElementById('bigmap');if(c)Promise.resolve().then(()=>frBig(c))}}catch(e){}return r}}
-function frBig(c){if(!document.body.contains(c)||!SC||!MAPV)return;const L=friendsHere(SC.w);if(!L.length)return;const g=c.getContext('2d'),V=MAPV,sw=SC.W/V.z,sh=SC.H/V.z,x0=V.cx-sw/2,y0=V.cy-sh/2,s=c.width/sw,k2=c.width/560;
- g.setTransform(1,0,0,1,0,0);for(const f of L){const X=(f.x-x0)*s,Y=(f.y-y0)*s;if(X<-30||Y<-30||X>c.width+30||Y>c.height+30)continue;frMark(g,X,Y,4*k2,f.nm,rShort(f.r,f.s)+(f.ins&&f.wn?' · '+f.wn:''),k2,1)}}
+function frBig(c){if(!document.body.contains(c)||!SC||!MAPV)return;const L=friendsHere(SC.w,1);if(!L.length)return;const g=c.getContext('2d'),V=MAPV,sw=SC.W/V.z,sh=SC.H/V.z,x0=V.cx-sw/2,y0=V.cy-sh/2,s=c.width/sw,k2=c.width/560;
+ g.setTransform(1,0,0,1,0,0);for(const f of L){const X=(f.x-x0)*s,Y=(f.y-y0)*s;if(X<-30||Y<-30||X>c.width+30||Y>c.height+30)continue;if(f.far){g.save();g.globalAlpha=.45;frMark(g,X,Y,3.4*k2,f.nm,'คนละโลก · '+rShort(f.r,f.s),k2,1);g.restore()}else frMark(g,X,Y,4*k2,f.nm,rShort(f.r,f.s)+(f.ins&&f.wn?' · '+f.wn:''),k2,1)}}
 // keep the open map fresh so friends move on it (a zero wheel = redraw without changing the view)
-setInterval(()=>{const c=document.getElementById('bigmap');if(!c||!SC||!NET.room||!friendsHere(SC.w).length)return;const b=c.getBoundingClientRect();try{c.dispatchEvent(new WheelEvent('wheel',{deltaY:0,clientX:b.left+b.width/2,clientY:b.top+b.height/2,cancelable:true}))}catch(e){}},1000);
+setInterval(()=>{const c=document.getElementById('bigmap');if(!c||!SC||!NET.room||!friendsHere(SC.w,1).length)return;const b=c.getBoundingClientRect();try{c.dispatchEvent(new WheelEvent('wheel',{deltaY:0,clientX:b.left+b.width/2,clientY:b.top+b.height/2,cancelable:true}))}catch(e){}},1000);
 // big map legend + list of friends in this land (tap → travel there)
-{const _om=openMap;openMap=function(){const r=_om.apply(this,arguments);try{if(!SC||SC.kind!=='world'||!NET.room)return r;const L=friendsHere(SC.w),c=$('#bigmap');if(!c)return r;
+{const _om=openMap;openMap=function(){const r=_om.apply(this,arguments);try{if(!SC||SC.kind!=='world'||!NET.room)return r;const L=friendsHere(SC.w),F=friendsHere(SC.w,1).filter(f=>f.far),c=$('#bigmap');if(!c)return r;
   const box=document.createElement('div');box.id='frl';box.style.cssText='margin:6px 0';box.innerHTML=`<p class="note"><span style="color:${FRC}">●</span> เพื่อนที่ออนไลน์ในดินแดนนี้ ${L.length} คน${L.length?' · แตะชื่อเพื่อเดินทางไปหา':''}</p>`+(L.length?`<div style="display:flex;flex-wrap:wrap;gap:6px">${L.map(f=>`<button class="sbtn" data-a="frgo:${escH(f.peer)}">${escH(f.nm)} <small>${escH(rShort(f.r,f.s))}</small></button>`).join('')}</div>`:'');
+  if(F.length)box.innerHTML+=`<p class="note" style="margin-top:6px"><span style="color:${FRC};opacity:.5">●</span> เพื่อนที่อยู่คนละโลก ${F.length} คน (จุดจาง ตำแหน่งเป็นของโลกเพื่อน) · กดเพื่อย้ายไปเล่นด้วย</p><div style="display:flex;flex-wrap:wrap;gap:6px">${F.map(f=>`<button class="sbtn" style="opacity:.75" data-a="glgo:${escH(f.peer)}">${escH(f.nm)} <small>คนละโลก</small></button>`).join('')}</div>`;
   c.parentNode.insertAdjacentElement('afterend',box)}catch(e){}return r}}
 {const _ax=actX;actX=function(k,v,x){if(k==='frgo'){const f=SC&&friendsHere(SC.w).find(o=>o.peer===v);if(!f){toast('เพื่อนออฟไลน์หรือย้ายไปแล้ว','war');return true}closeModal();
   if(SC.kind!=='world'){toast('ออกสู่แผนที่โลกก่อน','war');return true}let tx=f.x,ty=f.y;if(!walkable(SC,tx,ty)){const st=SC.objs.find(o=>(o.k==='city'||o.k==='sect')&&hyp(o.x-tx,o.y-ty)<3);if(st){tx=st.x;ty=st.y+(st.k==='city'?2.6:2.2)}}
