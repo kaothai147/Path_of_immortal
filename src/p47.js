@@ -349,3 +349,7 @@ dsTitle=function(k){fxAdd({layer:'s',T:2.4,x:PL.x,y:PL.y,draw(f,p){const e=p<.12
 {const _ax=actX;actX=function(k,v,x){if(k==='soulEq'){soulEquip(+v);dirty=1;return true}return _ax.apply(this,arguments)}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{soulD,soulXp,soulEquip,soulH:()=>soulH(),soulPG})},0);
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{rName,rShort})},0);
+// v177 (Kao): the hidden blood-eye tribulation used to come only once (S.eyeSeen set when it first appeared), so players who failed it
+// never met it again even holding seals. Now once it has appeared it returns at every major breakthrough until passed (root ALLR).
+{const _er=eyeRoll;eyeRoll=function(r){if(!S)return 0;if(S.p&&S.p.root&&S.p.root.t===ALLR)return 0;if(S.eyeSeen){log('เนตรโลหิตสวรรค์ยังจ้องมองอยู่ · ทัณฑ์จะตามมาจนกว่าจะผ่าน','war');return 1}return _er.apply(this,arguments)}}
+setTimeout(()=>{if(window.__G)Object.assign(window.__G,{eyeRollD:r=>eyeRoll(r)})},0);
