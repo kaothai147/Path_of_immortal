@@ -59,15 +59,17 @@ const dsbSlot2=i=>{const t=techOf(S.p.on[i]);return t&&t.t==='dst1'?t:null};
 function dsbStart(){const B=DSB;if(S.p.sp<10){toast('พลังปราณไม่พอ','war');DSB=null;return}B.on=1;floatTxt(PL.x,PL.y-2.4,'✦ ดาราทมิฬสลายสวรรค์ · ลำแสงต่อเนื่อง','#d8c0ff');
  const keep=f=>{if(DSB&&DSB.fx===B.fx)f.T=f.t+1;else if(!f.e2){f.e2=1;f.T=f.t+.3}};
  B.fx=fxAdd({layer:'a',T:9999,x:PL.x,y:PL.y,upd(f){if(DSB&&DSB.fx===f)f.T=f.t+1;else if(!f.e2){f.e2=1;f.T=f.t+.3}},draw(f,p,t){dsbBeamDraw(f,t)}});
+ B.lfx=fxAdd({layer:'a',T:9999,x:0,y:0,src:B.fx,upd(f){if(!(DSB&&DSB.fx===f.src))f.T=f.t},draw(f,p,t){dsbLockDraw(f,t)}});
  B.gfx=fxAdd({layer:'g',T:9999,x:PL.x,y:PL.y,upd:keep,draw(f,p,t){dsbGround(f,t)}});
  B.sfx=fxAdd({layer:'s',T:9999,x:0,y:0,upd:keep,draw(f){const live=DSB&&DSB.fx===B.fx,a=live?Math.min(1,f.t*3):Math.max(0,(f.T-f.t)/.3);const W=cw,H=ch,g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.65,`rgba(20,8,60,${.3*a})`);g.addColorStop(1,`rgba(4,0,16,${.7*a})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}})}
 function dsbRelease(){if(!DSB)return;const B=DSB;DSB=null;if(!B.on){cast(B.i);return}const ex=PL.x+Math.cos(B.ang)*15,ey=PL.y-.5+Math.sin(B.ang)*15;shock(ex,ey+.4,'#d8c0ff',3,.5,0,8);sparks(ex,ey,'#e8d8ff',30,1,6);toast('หยุดลำแสงดาราทมิฬ','')}
 {const _a=bmhAim;bmhAim=function(mx,my,dt){const B=DSB;if(!B)return _a.apply(this,arguments);if(!B.on){if(performance.now()-B.t0<260)return false;dsbStart()}if(!DSB)return false;
- const a0=B.ang;if(mx||my){const ta=Math.atan2(my,mx);let d=ta-B.ang;d=Math.atan2(Math.sin(d),Math.cos(d));B.ang+=clamp(d,-dt*4,dt*4)}PL.face=[Math.cos(B.ang),Math.sin(B.ang)];
+ const a0=B.ang;if(!B.tg||B.tg.dead||!SC.foes.includes(B.tg)||hyp(B.tg.x-PL.x,B.tg.y-PL.y)>16.5)B.tg=nearestFoe(15)||null;
+ if(B.tg){const ta=Math.atan2(B.tg.y-.4-(PL.y-.5),B.tg.x-PL.x);let d=ta-B.ang;d=Math.atan2(Math.sin(d),Math.cos(d));B.ang+=clamp(d,-dt*12,dt*12)}else if(mx||my){const ta=Math.atan2(my,mx);let d=ta-B.ang;d=Math.atan2(Math.sin(d),Math.cos(d));B.ang+=clamp(d,-dt*4,dt*4)}PL.face=[Math.cos(B.ang),Math.sin(B.ang)];
  const cost=Math.max(10,PS.msp*.1)*dt;if(S.p.sp<cost){S.p.sp=0;toast('พลังปราณหมด','war');dsbRelease();return true}S.p.sp-=cost;PL.med=false;
  const ox=PL.x,oy=PL.y-.5,L=15,da=Math.atan2(Math.sin(B.ang-a0),Math.cos(B.ang-a0));
  for(const e of SC.foes){if(e.dead||e.civ&&!e.aggro)continue;const vx=e.x-ox,vy=e.y-.4-oy,dd=hyp(vx,vy);if(dd>L+1)continue;const w=Math.atan2(1.5,Math.max(dd,.5)),ea=Math.atan2(vy,vx);const q=Math.atan2(Math.sin(ea-a0),Math.cos(ea-a0));if(q>=Math.min(0,da)-w&&q<=Math.max(0,da)+w||dd<1.5)B.hitL.add(e)}
- B.tick-=dt;if(B.tick<=0){B.tick=.12;const m=techM(B.t)*(1+PS.A.skm)*.2;for(const e of B.hitL){if(e.dead)continue;hurtFoe(e,m,B.t.el);if(R()<.4)sparks(e.x,e.y-.5,'#d8c0ff',4,1,4);if(!e.dsbF||S.t-e.dsbF>.5){e.dsbF=S.t;shock(e.x,e.y-.4,'#b48cff',1.2,.3,0,3)}}
+ B.tick-=dt;if(B.tick<=0){B.tick=.12;const m=techM(B.t)*(1+PS.A.skm)*.2;for(const e of B.hitL){if(e.dead)continue;hurtFoe(e,m,B.t.el);if(e===B.tg&&R()<.5){shock(e.x,e.y-.4,'#ff9ad8',1.6,.25,0,4);sparks(e.x,e.y-.6,'#ffffff',6,1,5)}if(R()<.4)sparks(e.x,e.y-.5,'#d8c0ff',4,1,4);if(!e.dsbF||S.t-e.dsbF>.5){e.dsbF=S.t;shock(e.x,e.y-.4,'#b48cff',1.2,.3,0,3)}}
   B.hitL.clear();sparks(ox+Math.cos(B.ang)*L,oy+Math.sin(B.ang)*L,'#e8d8ff',3,1,3)}
  SHAKE=Math.max(SHAKE,1.4);return true}}
 addEventListener('keyup',e=>{if(DSB&&DSB.pid==null&&(e.key===String(DSB.i+1)||e.code==='Digit'+(DSB.i+1)))dsbRelease()});
@@ -88,7 +90,20 @@ function dsbBeamDraw(f,t){const live=DSB&&DSB.fx===f,ang=live?DSB.ang:(f.la||0);
  // impact bloom at the end
  const EX=X0+c*L,EY=Y0+s*L,ge=ctx.createRadialGradient(EX,EY,0,EX,EY,z*2.4);ge.addColorStop(0,`rgba(255,255,255,${.8*fade})`);ge.addColorStop(.35,`rgba(180,140,255,${.5*fade})`);ge.addColorStop(1,'rgba(60,20,160,0)');ctx.globalAlpha=1;ctx.fillStyle=ge;ctx.beginPath();ctx.arc(EX,EY,z*2.4,0,6.283);ctx.fill();
  ctx.strokeStyle=`rgba(216,192,255,${.6*fade})`;ctx.lineWidth=z*.1;const rr=z*(1.2+.6*((t*2)%1));ctx.beginPath();ctx.ellipse(EX,EY,rr,rr*.45,0,0,6.283);ctx.stroke();
+ dsbFx2(X0,Y0,c,s,nx,ny,L,W,z,t,fade);
  ctx.restore();ctx.globalAlpha=1}
+// v157 extra effects: jagged violet lightning around the beam, 5 dark stars orbiting the caster feeding it, star rings sliding along the beam
+function dsbFx2(X0,Y0,c,s,nx,ny,L,W,z,t,fade){const sd=Math.floor(t*14);let k=sd*9301+49297;const rn=()=>{k=(k*9301+49297)%233280;return k/233280};
+ for(let b=0;b<3;b++){ctx.strokeStyle=b?`rgba(170,120,255,${.75*fade})`:`rgba(240,230,255,${.9*fade})`;ctx.lineWidth=z*(b?.07:.05);ctx.beginPath();const side=b===1?-1:1;for(let i=0;i<=14;i++){const q=i/14,d=q*L,o=side*W*(.9+rn()*1.3)*(i%2?1:.4);const x=X0+c*d+nx*o,y=Y0+s*d+ny*o;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+ for(let i=0;i<5;i++){const an=t*3.2+i*1.2566,ox=Math.cos(an)*z*1.9,oy=Math.sin(an)*z*.8-z*.2,x=X0+ox,y=Y0+oy,rd=z*.32;const g=ctx.createRadialGradient(x,y,0,x,y,rd*2.4);g.addColorStop(0,`rgba(255,255,255,${fade})`);g.addColorStop(.3,`rgba(160,110,255,${.8*fade})`);g.addColorStop(1,'rgba(40,10,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,rd*2.4,0,6.283);ctx.fill();
+  ctx.strokeStyle=`rgba(190,150,255,${.45*fade})`;ctx.lineWidth=z*.05;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo((x+X0)/2+nx*z*.4,(y+Y0)/2+ny*z*.4,X0,Y0);ctx.stroke()}
+ for(let i=0;i<4;i++){const q=((t*.9+i/4)%1),d=q*L,x=X0+c*d,y=Y0+s*d,r=W*(1.2+q*.8);ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(s,c));ctx.globalAlpha=fade*(1-q)*.8;ctx.strokeStyle='#d8c0ff';ctx.lineWidth=z*.07;ctx.beginPath();ctx.ellipse(0,0,r*.35,r,0,0,6.283);ctx.stroke();
+  for(let j=0;j<6;j++){const a=j/6*6.283+t*4;ctx.fillStyle='#fff';ctx.fillRect(Math.cos(a)*r*.35-z*.04,Math.sin(a)*r-z*.04,z*.08,z*.08)}ctx.restore()}}
+// lock-on reticle on the beam's target
+function dsbLockDraw(f,t){const B=DSB,e=B&&B.fx===f.src&&B.tg;if(!e||e.dead)return;const z=TZ(),X=sx(e.x),Y=sy(e.y)-z*.5,r=z*(1.5+.15*Math.sin(t*8));ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(X,Y);
+ ctx.strokeStyle='#ff9ad8';ctx.lineWidth=z*.08;ctx.rotate(t*2);for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(0,0,r,i*1.5708+.25,i*1.5708+1.3);ctx.stroke()}ctx.rotate(-t*4);ctx.strokeStyle='#d8c0ff';ctx.beginPath();for(let i=0;i<6;i++){const a=i/6*6.283;ctx[i?'lineTo':'moveTo'](Math.cos(a)*r*.7,Math.sin(a)*r*.7)}ctx.closePath();ctx.stroke();
+ ctx.rotate(t*2);for(let i=0;i<4;i++){const a=i*1.5708;ctx.beginPath();ctx.moveTo(Math.cos(a)*r*1.15,Math.sin(a)*r*1.15);ctx.lineTo(Math.cos(a)*r*.8,Math.sin(a)*r*.8);ctx.stroke()}
+ ctx.font=`700 ${Math.round(z*.7)}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffd8f0';ctx.globalAlpha=.8+.2*Math.sin(t*10);ctx.fillText('鎖',0,-r*1.45);ctx.restore()}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{dsGive:()=>dsGive(),dsbState:()=>DSB&&{on:DSB.on,ang:DSB.ang}})},0);
 // ═════════════ v154 (Kao: "รอยแยกประหลาด" rumour never showed): the topic is now always in every tavern once you can travel
 // the galaxy (r>=GAL_R) until the origin star is fused; on the rift's own star it always gives direction + distance; elsewhere
@@ -137,3 +152,13 @@ addEventListener('keydown',e=>{if(!S||(typeof ovlOpen!=='undefined'&&ovlOpen))re
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{openGalMap,gmGo,oriftClear:e=>oriftClear(e)})},0);
 // v156 (Kao): the galaxy map must be found: 10% per star boss cleared (any star rift boss: core/boss/farm/treasure), kept in S.gmap.
 {const _oc=oriftClear;oriftClear=function(e){const rf=SC&&SC.orift;const r=_oc.apply(this,arguments);try{if(S&&!S.gmap&&rf&&rf.kind!=='gfuse'&&rf.kind!=='ofuse'&&Math.random()<.1){S.gmap=1;banner('แผนที่ดาราจักร','ได้รับจากบอสดาว · กดปุ่ม 図 หรือคีย์ N','#b9a8ff',3,1);log('ได้รับแผนที่ดาราจักร! เดินทางไปดวงดาวใดก็ได้ในพริบตา','gold');save()}}catch(x){}return r}}
+// v158 (Kao: scripture outgrew the realm): grades above สรรสร้าง need the matching new realm — grade g ≥ 11 needs realm g+16
+// (11 ตื่นรู้ r27 … 15 r31). Saves already past the cap keep their extra grades banked in S.dst.gb and get them back as the realm rises.
+Object.assign(DSR,{11:27,12:28,13:29,14:30,15:31});
+function dsCapG(){let g=DS_G0;while(g<DS_MAX&&S.p.r>=DSR[g+1])g++;return g}
+function dsCapTick(){const D=S&&S.dst;if(!D||!D.g)return;const cap=dsCapG();
+ if(D.g>cap){D.gb=Math.max(D.gb||0,D.g);D.g=cap;D.xp=Math.min(D.xp||0,dsNeed(cap));dsSync();PS=pst();log(`คัมภีร์ดาราทมิฬถูกผนึกไว้ที่ขั้น${dsGN(cap)} จนกว่าขอบเขตจะสูงพอ (ขั้นที่เคยถึงจะกลับมาเอง)`,'war')}
+ else if(D.gb&&D.gb>D.g&&cap>D.g){D.g=Math.min(D.gb,cap);if(D.g>=D.gb)D.gb=0;dsSync();PS=pst();banner('คัมภีร์ดาราทมิฬ',`ผนึกคลาย · กลับสู่ขั้น${dsGN(D.g)}`,dsGC(D.g),3,1)}}
+setInterval(()=>{try{if(S&&SC)dsCapTick()}catch(e){}},1000);
+{const _c=cast;cast=function(slot){try{const t=S&&techOf(S.p.on[slot]);if(t&&DSU[t.t]&&S.dst&&S.dst.g<DSU[t.t]){toast(`ต้องให้คัมภีร์ดาราทมิฬถึงขั้น${dsGN(DSU[t.t])}ก่อน`,'war');return}}catch(e){}return _c.apply(this,arguments)}}
+setTimeout(()=>{if(window.__G)Object.assign(window.__G,{dsCapTick})},0);
