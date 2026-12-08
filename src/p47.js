@@ -282,3 +282,14 @@ function mxFbGo(){const g=MXFG,mx=mxFbMax(g),n=MXFB.n===-1?mx:Math.min(MXFB.n,mx
 // put the batch section in place of the hidden normal one while a new grade is picked
 {const _fh=forgeH;forgeH=function(st){let h=_fh.apply(this,arguments);try{if(st&&st.w==='MX'&&MXFGM&&mxFgCap(st))h=h.replace(/<p class="note">หลอมรวดและวัตถุดิบดาราใช้กับขั้น 1-10[^<]*<\/p>/,mxFbH(MXFG)+'<p class="note">วัตถุดิบดาราใช้กับขั้น 1-10 เท่านั้น</p>').replace('หลอมสำเร็จทุกครั้ง</p>',`หลอมสำเร็จทุกครั้ง · ได้ศักยภาพตามฝีมือช่าง${gsS().f?'และคัมภีร์':''} · มีโอกาสได้ของสูงกว่าขั้นที่เลือก ${Math.round((.1+((gsS().f&&gsS().f.g>11)?.01*gsS().f.g:0))*100)}%</p>`)}catch(e){console.error(e)}return h}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{mxForgeOne,mxFbGo,MXFB,gsCard:k=>gsCard(k),gsXpD:(k,v)=>gsXp(k,v)})},0);
+// v170 (Kao): MX markets sell ผลึกทมิฬต้นกำเนิด (D.osh) used by the new-grade forge, and buy them back at 40%.
+const mxOshP=()=>matPrice(11)*5;
+{const _ms=matShopH;matShopH=function(st){const h=_ms.apply(this,arguments);if(!(st&&st.w==='MX'))return h;const D=dkS(),p=mxOshP(),c='#c9a2ff';
+ const row=`<h3>ผลึกทมิฬต้นกำเนิด</h3><div class="shop"><div class="it" style="--gc:${c}"><span class="g" style="color:${c}">晶</span><div><b style="color:${c}">ผลึกทมิฬต้นกำเนิด</b><small>ใช้หลอมของขั้นใหม่และสถานะทมิฬต้นกำเนิด · มีอยู่ ${nf(D.osh|0)}</small></div><div class="bs"><button class="sbtn hot" data-a="mxob:1">ซื้อ ${costH({s:p})}</button><button class="sbtn" data-a="mxob:5">×5</button><button class="sbtn" data-a="mxob:20">×20</button>${(D.osh|0)>0?`<button class="sbtn" data-a="mxos:1">ขาย 1 (${nf(Math.round(p*.4))})</button>`:''}</div></div></div>`;
+ return row+h}}
+{const _ax=actX;actX=function(k,v,x){
+ if(k==='mxob'||k==='mxos'){const st=here();if(!(st&&st.w==='MX'))return true;const D=dkS(),n=Math.max(1,+v|0),p=mxOshP();
+  if(k==='mxob'){if(!pay({s:p*n}))return true;D.osh=(D.osh|0)+n;toast(`ซื้อผลึกทมิฬต้นกำเนิด ×${n}`,'')}
+  else{if((D.osh|0)<n)return true;D.osh-=n;S.res.s+=Math.round(p*.4)*n;toast(`ขายผลึกทมิฬต้นกำเนิด ×${n}`,'')}
+  openBld('market');return true}
+ return _ax.apply(this,arguments)}}
