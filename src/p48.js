@@ -49,7 +49,7 @@ function oaScene(from){const{W,H,C,R:RR,ST}=OAG,sc=mkScene('dun',W,H);sc.ref={w:
  sc.objs.push({k:'exit',x:ST.x,y:ST.y+4,r:1.3,portal:1});
  for(let i=0;i<12;i++){const a=i/12*6.283+.13;sc.objs.push({k:'oacol',x:C.x+Math.cos(a)*(RR-1.2),y:C.y+Math.sin(a)*(RR-1.2),r:.7,i,h:6+3*hash2(i,7),draw:oaColDraw})}
  MXFT=4;const e=mkFoe(Lof(31,9),'MX',sc.bossAt.x,sc.bossAt.y,{boss:1,T:{n:OAN,sp:'man',hum:1,pal:['#0a0814','#fff1d0'],hp:4,at:1.8,df:1.7,oa:1},name:OAN});MXFT=null;
- e.oaB=1;e.oaW=0;e.stun=1e9;e.fsk=1e9;e.mxtg=15;e.dark=2;if(e.spd)e.spd*=.3;e.oaS=3;e.oaI=-1;sc.foes.push(e);return sc}
+ e.oaB=1;e.mhp*=100;e.hp=e.mhp;e.oaW=0;e.stun=1e9;e.fsk=1e9;e.mxtg=15;e.dark=2;if(e.spd)e.spd*=.3;e.oaS=3;e.oaI=-1;sc.foes.push(e);return sc}
 function oaPaint(sc){const{W,H,C,R:RR}=OAG,c=sc.cv.getContext('2d'),S8=TS,X=C.x*S8,Y=C.y*S8,t=sc.t;c.save();
  // void: nebula + stars
  c.globalCompositeOperation='lighter';for(const[x,y,r,col]of[[.2,.25,.35,'110,60,200'],[.8,.3,.3,'60,80,210'],[.5,.85,.4,'150,70,190'],[.15,.75,.25,'70,110,220'],[.85,.8,.3,'120,60,180']]){const g=c.createRadialGradient(x*W*S8,y*H*S8,0,x*W*S8,y*H*S8,r*W*S8);g.addColorStop(0,`rgba(${col},.32)`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(0,0,W*S8,H*S8)}
