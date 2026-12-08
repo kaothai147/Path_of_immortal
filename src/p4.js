@@ -1,5 +1,5 @@
 // ═════════════ player stats
-const gOf=r=>r>=26?10:r>=23?9:clamp(1+Math.floor((r-1)/2),1,8);
+const gOf=r=>r>=27?Math.min(15,r-16):r>=26?10:r>=23?9:clamp(1+Math.floor((r-1)/2),1,8);
 function matchEl(el){return!!(S&&S.p.root.el.includes(el))}
 function eqItems(){return['wpn','arm','acc'].map(s=>S.inv.find(i=>i.id===S.p.eq[s])).filter(Boolean)}
 function eqB(k){let v=0;for(const it of eqItems())v+=(it[k]||0)*itMul(it)*(matchEl(it.el)?1.5:1);return v}
@@ -71,13 +71,13 @@ function foeBuff(e,o,w){if(e.civ)return e;const big=o.boss||o.lord||o.king||o.ch
  let gg=clamp(gOf(Math.max(1,r))+(big?1:0)+(R()<.25?1:0),1,10);if(r>=22&&R()<(big?.3:.1))gg=10;if(w==='m'&&r<5)gg=1; // in the mortal realm only แปรเทพ and above wear real gear; the rest carry starter gear
  
  const tg=clamp(gg+(R()<.3?1:0)-(R()<.3?1:0),1,10),eq=1.6;
- const holy=r>=MAXR&&e.s>=7&&(big||R()<.25);if(holy)gg=10;const pm=holy?POT[5].m:1;
+ const holy=r>=GMAXR&&e.s>=7&&(big||R()<.25);if(holy)gg=10;const pm=holy?POT[5].m:1;
  let A=(1+.16*gg*eq*pm)*(1+.12*tg),D=1+.16*gg*eq*pm,Hh=(1+.14*gg*eq*pm)*(1+.09*tg);
  // foes' laws and daos grow with realm: a few levels at แก่นทอง, full 100 from ผู้ข้ามแดน (r16)
  const flv=r>=DAO_R?(r===DAO_R?5:Math.max(1,Math.round(DAO_MAX*Math.min(1,(r-2)/14)))):0,dao=flv?1+DAO_EL.length*flv*.003:1;A*=dao;D*=dao;Hh*=dao;e.flv=flv;
  if(flv){A*=1+flv*.015;if(w!=='m'){A*=1+flv*.008;Hh*=1+flv*.01;e.cr+=flv*.0015;e.spd*=1+flv*.006*.5}}
  const top=WD[w]&&e.L>=(WD[w].L1||999)-6;const orr=top&&(big||R()<.3);if(orr){A*=1.5;D*=1.25;Hh*=1.25}
- const fgd=typeof GD_R!=='undefined'&&r>=GD_R,fhw=typeof HW_R!=='undefined'&&r>=HW_R?(r>=MAXR?(e.s<=2?5:e.s<=5?7:e.s<=7?8:9):Math.min(9,1+2*(r-HW_R))):0;if(fgd){A*=4;D*=4;Hh*=4}if(fhw){const m=1+.35*fhw,hb=big?2.5+.25*fhw:1;A*=m*hb;D*=m*hb;Hh*=m*hb}
+ const fgd=typeof GD_R!=='undefined'&&r>=GD_R,fhw=typeof HW_R!=='undefined'&&r>=HW_R?(r>GMAXR?9:r>=GMAXR?(e.s<=2?5:e.s<=5?7:e.s<=7?8:9):Math.min(9,1+2*(r-HW_R))):0;if(fgd){A*=4;D*=4;Hh*=4}if(fhw){const m=1+.35*fhw,hb=big?2.5+.25*fhw:1;A*=m*hb;D*=m*hb;Hh*=m*hb}
  if(r>1){A*=2;D*=2;Hh*=2}else{const k=1/(1+.16*gg*eq);A*=k;D*=k;Hh*=k}e.atk*=A;e.def*=D;e.hp*=Hh;e.mhp*=Hh;e.gg=gg;e.holy=holy;e.tg=tg;e.fdao=dao>1;e.fgd=fgd;e.fhw=fhw;e.oroot=orr;if(orr)e.dr=.1;e.cr=Math.min(.35,e.cr+.012*gg);return e}
 function killFoe(e){e.dead=true;galKill(e);S.p.kills++;const gap=PS.L-e.L,eff=gap>12?.05:gap>6?.35:1,DM=RMd();
  if(!e.lord)gainQi(7*QF(e.r)*Math.pow(1.18,e.s-1)*(e.boss?10:e.king?15:e.chief?3:1)*eff*(1+PS.A.qik));if(gap<=6)artXp('cmb',e.boss||e.king?40:e.chief?10:3);

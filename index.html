@@ -350,8 +350,9 @@ const REALM=[
  {n:'เซียนปฐพี',c:'#b6f0a0'},{n:'เซียนสวรรค์',c:'#9fe0ff'},{n:'เซียนทองต้าหลัว',c:'#ffc04d'},{n:'จักรพรรดิเซียน',c:'#ff7a6b'},
  {n:'เทพแท้',c:'#ffd6f0'},{n:'เทพสวรรค์',c:'#ffb0e6'},{n:'เทพจักรพรรดิ',c:'#ff7ad8'},{n:'เทพบรรพกาล',c:'#fff7a8'},{n:'ผู้ข้ามแดน',c:'#d8f6ff'},
  {n:'จ้าวดารา',c:'#9ad8ff'},{n:'จักรพรรดิดารา',c:'#7aa8ff'},{n:'ผู้หลอมจักรวาล',c:'#b48cff'},{n:'บรรพชนโกลาหล',c:'#ff8ad0'},{n:'ผู้อยู่เหนือนิรันดร์',c:'#ffffff'},
- {n:'ผสานเต๋า',c:'#c8ffe8'},{n:'มหาวิถีเต๋า',c:'#ffe27a'},{n:'สรรสร้างวิถีแท้จริง',c:'#ffb36a'},{n:'ผสานวิถีสวรรค์',c:'#fff1b8'},{n:'สรรสร้าง',c:'#fffdf2'}];
-const MAXR=26,STG=9,THNUM=['','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'];
+ {n:'ผสานเต๋า',c:'#c8ffe8'},{n:'มหาวิถีเต๋า',c:'#ffe27a'},{n:'สรรสร้างวิถีแท้จริง',c:'#ffb36a'},{n:'ผสานวิถีสวรรค์',c:'#fff1b8'},{n:'สรรสร้าง',c:'#fffdf2'},
+ {n:'ตื่นรู้',c:'#e4e4f4'},{n:'ก่อเกิดจิตวิญญาณเทพ',c:'#7ab8ff'},{n:'แปรเปลี่ยน',c:'#b48aff'},{n:'เหนือสรรพสิ่ง',c:'#ffc860'},{n:'มหาจักรพรรดิผู้เหนือเส้นทางสวรรค์',c:'#ff6a6a'}];
+const MAXR=31,GMAXR=26,STG=9,THNUM=['','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'];
 const POW=(r,s)=>r<=0?.35:Math.pow(30,r-1)*Math.pow(1.22,s-1);
 const QF=r=>r<=0?1:Math.pow(5,r-1);
 const V=r=>Math.pow(6,Math.max(0,r-1));       // price/loot unit for a realm
@@ -807,7 +808,7 @@ function bakeInterior(sc){const W=sc.W,H=sc.H,S8=TS,c=document.createElement('ca
  sc.cv=c}
 function shade(c,f){const n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return`rgb(${clamp(r*f|0,0,255)},${clamp(g*f|0,0,255)},${clamp(b*f|0,0,255)})`}
 // ═════════════ player stats
-const gOf=r=>r>=26?10:r>=23?9:clamp(1+Math.floor((r-1)/2),1,8);
+const gOf=r=>r>=27?Math.min(15,r-16):r>=26?10:r>=23?9:clamp(1+Math.floor((r-1)/2),1,8);
 function matchEl(el){return!!(S&&S.p.root.el.includes(el))}
 function eqItems(){return['wpn','arm','acc'].map(s=>S.inv.find(i=>i.id===S.p.eq[s])).filter(Boolean)}
 function eqB(k){let v=0;for(const it of eqItems())v+=(it[k]||0)*itMul(it)*(matchEl(it.el)?1.5:1);return v}
@@ -879,13 +880,13 @@ function foeBuff(e,o,w){if(e.civ)return e;const big=o.boss||o.lord||o.king||o.ch
  let gg=clamp(gOf(Math.max(1,r))+(big?1:0)+(R()<.25?1:0),1,10);if(r>=22&&R()<(big?.3:.1))gg=10;if(w==='m'&&r<5)gg=1; // in the mortal realm only แปรเทพ and above wear real gear; the rest carry starter gear
  
  const tg=clamp(gg+(R()<.3?1:0)-(R()<.3?1:0),1,10),eq=1.6;
- const holy=r>=MAXR&&e.s>=7&&(big||R()<.25);if(holy)gg=10;const pm=holy?POT[5].m:1;
+ const holy=r>=GMAXR&&e.s>=7&&(big||R()<.25);if(holy)gg=10;const pm=holy?POT[5].m:1;
  let A=(1+.16*gg*eq*pm)*(1+.12*tg),D=1+.16*gg*eq*pm,Hh=(1+.14*gg*eq*pm)*(1+.09*tg);
  // foes' laws and daos grow with realm: a few levels at แก่นทอง, full 100 from ผู้ข้ามแดน (r16)
  const flv=r>=DAO_R?(r===DAO_R?5:Math.max(1,Math.round(DAO_MAX*Math.min(1,(r-2)/14)))):0,dao=flv?1+DAO_EL.length*flv*.003:1;A*=dao;D*=dao;Hh*=dao;e.flv=flv;
  if(flv){A*=1+flv*.015;if(w!=='m'){A*=1+flv*.008;Hh*=1+flv*.01;e.cr+=flv*.0015;e.spd*=1+flv*.006*.5}}
  const top=WD[w]&&e.L>=(WD[w].L1||999)-6;const orr=top&&(big||R()<.3);if(orr){A*=1.5;D*=1.25;Hh*=1.25}
- const fgd=typeof GD_R!=='undefined'&&r>=GD_R,fhw=typeof HW_R!=='undefined'&&r>=HW_R?(r>=MAXR?(e.s<=2?5:e.s<=5?7:e.s<=7?8:9):Math.min(9,1+2*(r-HW_R))):0;if(fgd){A*=4;D*=4;Hh*=4}if(fhw){const m=1+.35*fhw,hb=big?2.5+.25*fhw:1;A*=m*hb;D*=m*hb;Hh*=m*hb}
+ const fgd=typeof GD_R!=='undefined'&&r>=GD_R,fhw=typeof HW_R!=='undefined'&&r>=HW_R?(r>GMAXR?9:r>=GMAXR?(e.s<=2?5:e.s<=5?7:e.s<=7?8:9):Math.min(9,1+2*(r-HW_R))):0;if(fgd){A*=4;D*=4;Hh*=4}if(fhw){const m=1+.35*fhw,hb=big?2.5+.25*fhw:1;A*=m*hb;D*=m*hb;Hh*=m*hb}
  if(r>1){A*=2;D*=2;Hh*=2}else{const k=1/(1+.16*gg*eq);A*=k;D*=k;Hh*=k}e.atk*=A;e.def*=D;e.hp*=Hh;e.mhp*=Hh;e.gg=gg;e.holy=holy;e.tg=tg;e.fdao=dao>1;e.fgd=fgd;e.fhw=fhw;e.oroot=orr;if(orr)e.dr=.1;e.cr=Math.min(.35,e.cr+.012*gg);return e}
 function killFoe(e){e.dead=true;galKill(e);S.p.kills++;const gap=PS.L-e.L,eff=gap>12?.05:gap>6?.35:1,DM=RMd();
  if(!e.lord)gainQi(7*QF(e.r)*Math.pow(1.18,e.s-1)*(e.boss?10:e.king?15:e.chief?3:1)*eff*(1+PS.A.qik));if(gap<=6)artXp('cmb',e.boss||e.king?40:e.chief?10:3);
@@ -6622,19 +6623,19 @@ return {gCast,gTick,gClear,ON,get nFX(){return FX.length},GL,SPR,set(c){X=c},set
 // ═════════════ แดนต้นกำเนิดเส้นทางสวรรค์ (test build): world 'MX', 5 continents, ancient-god monsters, stone boss pillars
 const MXT=[{n:'ตื่นรู้',c:'#d8d8e8',g:'220,220,235'},{n:'ก่อเกิดจิตวิญญาณเทพ',c:'#7ab8ff',g:'120,180,255'},{n:'แปรเปลี่ยน',c:'#b48aff',g:'180,130,255'},{n:'เหนือสรรพสิ่ง',c:'#ffc860',g:'255,200,90'},{n:'มหาจักรพรรดิผู้เหนือเส้นทางสวรรค์',c:'#ff6a6a',g:'255,100,100'}];
 const MXC=[
- {k:'jade',n:'ทวีปหยกสวรรค์',x:640,y:620,rx:470,ry:450,r:[24,1,24,9],
+ {k:'jade',n:'ทวีปหยกสวรรค์',x:640,y:620,rx:470,ry:450,r:[26,8,27,6],
   c:['นครหยกขาว','เมืองธารหยก','เมืองสนเขียว','เมืองเมฆหยก','เมืองบัวมรกต','เมืองผาหยกพัน'],s:['สำนักหยกสวรรค์','สำนักกระบี่หยก','หอสมุนไพรหยก','วิหารสิงห์หยก']},
- {k:'spirit',n:'ทวีปป่าวิญญาณ',x:2560,y:1800,rx:470,ry:450,r:[25,1,25,5],
+ {k:'spirit',n:'ทวีปป่าวิญญาณ',x:2560,y:1800,rx:470,ry:450,r:[27,5,28,5],
   c:['นครวิญญาณพันโคม','เมืองป่ามรณะ','เมืองหมอกม่วง','เมืองรากวิญญาณ','เมืองโคมนำทาง','เมืองเงาไม้'],s:['สำนักโคมวิญญาณ','สำนักหนามม่วง','หอเก็บวิญญาณ','วิหารต้นไม้แรก']},
- {k:'ice',n:'ทวีปน้ำแข็งดารา',x:640,y:1800,rx:460,ry:440,r:[25,5,25,9],
+ {k:'ice',n:'ทวีปน้ำแข็งดารา',x:640,y:1800,rx:460,ry:440,r:[28,4,29,4],
   c:['นครดาราเหมันต์','เมืองธารน้ำแข็ง','เมืองแสงเหนือ','เมืองผลึกดาว','เมืองจันทร์เย็น','เมืองหิมะพันปี'],s:['สำนักดาราน้ำแข็ง','สำนักจันทร์เงิน','หอพเนจรห้วงดารา','วิหารหิมะ']},
- {k:'fire',n:'ทวีปเพลิงอรุณ',x:2560,y:600,rx:465,ry:445,r:[26,1,26,5],
+ {k:'fire',n:'ทวีปเพลิงอรุณ',x:2560,y:600,rx:465,ry:445,r:[29,3,30,3],
   c:['นครอรุณเพลิง','เมืองลาวาทอง','เมืองหงส์แดง','เมืองถ่านนิรันดร์','เมืองตะวันรุ่ง','เมืองภูเขาไฟพัน'],s:['สำนักหงส์เพลิง','สำนักเตาสวรรค์','หอกระบี่อรุณ','วิหารพระอาทิตย์']},
- {k:'mid',n:'ทวีปแก่นมิติ',x:1600,y:1200,rx:330,ry:320,r:[26,5,26,9],
+ {k:'mid',n:'ทวีปแก่นมิติ',x:1600,y:1200,rx:330,ry:320,r:[30,3,31,9],
   c:['นครแก่นมิติ','เมืองบัลลังก์ทอง','เมืองประตูสวรรค์','เมืองเสาค้ำฟ้า'],s:['ตำหนักมหาจักรพรรดิ']}];
-const MXBS=16,MXV2=2,MXCX=1600,MXCY=1200,MXBR=525; // centre barrier radius in tiles
+const MXBS=16,MXV2=3,MXCX=1600,MXCY=1200,MXBR=525; // centre barrier radius in tiles
 const MXPN=[8,8,8,8,4];
-function mxReg(){const L0=Lof(24,1),L1=Lof(26,9);
+function mxReg(){const L0=Lof(26,8),L1=Lof(31,9);
  if(!WD.MX||WD.MX.src!==S)WD.MX={src:S,n:'แดนต้นกำเนิดเส้นทางสวรรค์',g:'秘',L0,L1,nC:0,nS:0,base:'m',mx:MXV2,nci:MXC.map(c=>c.c.length),nsi:MXC.map(c=>c.s.length)};
  FOE.MX=MXV.MON2.map((m,i)=>({n:m.n,sp:'ape',pal:['#6a3ab0','#120626'],hp:[1.5,1.2,1.7][i],at:[1.4,1.5,1.4][i],df:[1.3,1.1,1.6][i],rng:i===1?1:0,mxd:i}));
  SEAFOE.MX=SEAFOE.g;OPAL.MX=MXENC;S.unlocked.MX=1}
@@ -7675,6 +7676,76 @@ setInterval(()=>{const c=document.getElementById('bigmap');if(!c||!SC||!NET.room
    if(off){mctx.save();mctx.globalAlpha=.75;mctx.fillStyle=FRC;mctx.beginPath();mctx.arc(X,Y,2.2*DPR,0,6.283);mctx.fill();mctx.restore();continue}
    frMark(mctx,X,Y,2.8*DPR,f.nm,'',DPR*.85,few)}}catch(e){}}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{friendsHere,glMapPos})},0);
+// ═════════════ v145: เปิดทางสู่แดนต้นกำเนิดเส้นทางสวรรค์ + ขอบเขต 27-31 + ของขั้นใหม่ (11-15)
+// key: อสูรแปดกรวิญญาณเทพ drops กุญแจสรรสร้าง (powerless, S.mxKey=1) → awakens (2) at สรรสร้าง ขั้นเก้า + วิถีสวรรค์ 9 → the Silent Gate pool opens.
+// realms 27-31 break only inside the realm (MAXR 31, GMAXR 26 keeps the old "top of the galaxy" meaning).
+// new-grade gear/arts/skills drop from the realm's foes and bosses, and its smiths forge new-grade gear from origin dark crystals.
+const MXKEY_N='กุญแจสรรสร้าง';
+function mxKeyGive(why){if(!S||S.mxKey)return;S.mxKey=1;banner(MXKEY_N,'กุญแจหินไร้พลัง · จะตื่นเมื่อท่านถึงสรรสร้างขั้นเก้าและวิถีสวรรค์ครบ 9 ชั้น','#c8a8ff',4);
+ log(`ได้รับ${MXKEY_N} (ไร้พลัง) ${why||''} · ปลุกได้เมื่อถึง${REALM[GMAXR].n}ขั้นเก้าและวิถีสวรรค์ 9 ชั้น · เมื่อกุญแจตื่น ให้ตามข่าวลือในโรงเตี๊ยมของดาวต้นกำเนิดเพื่อหาประตูแห่งความเงียบ`,'gold');dirty=1;save()}
+const mxKeyReady=()=>S&&S.p.r>=GMAXR&&(S.p.r>GMAXR||S.p.s>=STG)&&(S.hw?S.hw.lv:0)>=9;
+function mxKeyTick(){if(!S||S.mxKey!==1||!mxKeyReady())return;S.mxKey=2;banner(MXKEY_N+'ตื่นแล้ว','แสงม่วงไหลวนในกุญแจ · ประตูแห่งความเงียบบนดาวต้นกำเนิดรอท่านอยู่','#b080ff',5);
+ log(`${MXKEY_N}ตื่นแล้ว · ไปยังดาวต้นกำเนิด (รอยแยกลับในแดนดาราจักร) หาประตูแห่งความเงียบ แล้วเดินลงสู่วังวนเพื่อเข้าแดนต้นกำเนิดเส้นทางสวรรค์`,'gold');dirty=1;save()}
+// the eight-armed guardian drops the key (old saves that already beat it get it on load)
+{const _bd=bossDown;bossDown=function(e){const was=SC&&SC.gsr&&e&&e.gsrB;const r=_bd.apply(this,arguments);if(was)setTimeout(()=>mxKeyGive(`จากซากของ${GSRB_N}`),1800);return r}}
+let MXKT=0;{const _u=update;update=function(dt){_u(dt);try{MXKT-=dt;if(MXKT<=0){MXKT=2;if(S&&!S.mxKey&&S.gsr&&S.gsr.boss)mxKeyGive(`ที่${GSRB_N}ทิ้งไว้`);mxKeyTick()}}catch(e){}}}
+// key status on the character tab (next to วิถีสวรรค์)
+function mxKeyH(){if(!S||!S.mxKey)return'';const on=S.mxKey===2,hw=S.hw?S.hw.lv:0;
+ return`<h3>${MXKEY_N} <small style="color:${on?'#c8a8ff':'var(--muted)'}">${on?'ตื่นแล้ว':'ไร้พลัง'}</small></h3><p class="note">${on?'ประตูแห่งความเงียบบนดาวต้นกำเนิดเปิดรับท่านแล้ว · ถามข่าวในโรงเตี๊ยมของดาวต้นกำเนิดเพื่อหาทาง':`ปลุกได้เมื่อ ${REALM[GMAXR].n}ขั้นเก้า (${S.p.r>GMAXR||S.p.r===GMAXR&&S.p.s>=STG?'✓':'✗'}) และวิถีสวรรค์ 9 ชั้น (${hw}/9)`}</p>`}
+{const _h=hwPanel;hwPanel=function(){let h='';try{h=_h.apply(this,arguments)}catch(e){}try{return h+mxKeyH()}catch(e){return h}}}
+// ── realms 27-31 break only inside แดนต้นกำเนิดเส้นทางสวรรค์
+const MXRN='แดนต้นกำเนิดเส้นทางสวรรค์';
+{const _b=brkReq;brkReq=function(){const p=S.p;if(p.r>=GMAXR){if(!(SC&&SC.w==='MX'))return`ขอบเขต${REALM[p.r+1].n}ต้องทะลวงใน${MXRN}เท่านั้น`;return null}return _b.apply(this,arguments)}}
+{const _t=tryBreak;tryBreak=function(){if(!(S&&S.p.r>=GMAXR&&SC&&SC.w==='MX'))return _t.apply(this,arguments);const o=SC.orift;SC.orift=SC.orift||1;try{return _t.apply(this,arguments)}finally{SC.orift=o}}}
+// ── new-grade gear: stats follow the new-grade strength (×1.5 per grade over สรรสร้าง), crit/break +2% per grade
+{const _m=mkItem;mkItem=function(g,slot){const it=_m.apply(this,arguments);try{if(it&&it.g>10){const g0=it.g,f=mxGe(g0)/g0;for(const k of['pw','gd','hp','sp'])if(it[k])it[k]=+(it[k]*f).toFixed(3);for(const k of['cr','bk'])if(it[k])it[k]=+(it[k]*10/g0+.02*(g0-10)).toFixed(3);delete it.tr}}catch(e){}return it}}
+// grade of the realm's land the fight is in: 11 jade … 15 centre
+function mxLandG(e){let ti=-1;try{ti=mxIsle()}catch(err){}if(ti<0&&e&&e.mxtg)return clamp(e.mxtg,11,15);return clamp(11+(ti<0?0:ti),11,15)}
+const MXAC=['cult','body','cmb'],MXAK={cult:'mxc',body:'mxb',cmb:'mxa'};
+function mxDropItem(g,e){const it=mkItem(g);it.val=itVal(Math.min(10,g),e?e.r:S.p.r)*Math.pow(3,Math.max(0,g-10));S.inv.push(it);return`${it.n} [${GRD[g].n}]`}
+function mxDropArt(g){const c=pick(MXAC),k=MXAK[c]+g;if(!ART[k])return null;const a=learnArt(mkArt(g,c,k));delete a.tr;return`${artName(a)} [ขั้น${MXGN[g-11]}]`}
+function mxDropTech(g){const L=MXSK.filter(s=>s[4]<=g),s=L.length?pick(L):null;if(!s)return null;const k=s[0];if(S.p.techs.some(t=>t.t===k))return null;const t={id:uid(),t:k,el:pick(EL),g:TT[k].mxg,lv:1};S.p.techs.push(t);return`สกิล${TT[k].n} [ขั้น${MXGN[TT[k].mxg-11]}]`}
+{const _k=killFoe;killFoe=function(e){const live=e&&!e.dead;const r=_k.apply(this,arguments);try{if(live&&e.mxtg&&SC&&(SC.w==='MX'||SC.mxar||SC.mxa)){const g=mxLandG(e),big=e.boss||e.lord||e.king||e.chief,got=[];
+  const up=()=>clamp(g+(R()<.2?1:0),11,15);
+  if(big){got.push(mxDropItem(up(),e));if(R()<.5)got.push(mxDropItem(g,e));if(R()<.45){const a=mxDropArt(up());if(a)got.push(a)}if(R()<.3){const t=mxDropTech(g);if(t)got.push(t)}}
+  else{if(R()<.035)got.push(mxDropItem(g,e));if(R()<.006){const a=mxDropArt(g);if(a)got.push(a)}}
+  if(got.length){const L=got.filter(Boolean);if(L.length){banner('ของขั้นใหม่',L.join(' · '),`rgb(${mxCol(g)})`,big?3:2,!big);log('ได้รับ '+L.join(' · '),'gold');dirty=1}}}}catch(err){console.error(err)}return r}}
+// ── forging new-grade gear at the realm's smiths: needs the matching realm, origin dark crystals and spirit stones
+const mxFgCost=g=>({osh:g-10,s:Math.round(matPrice(10)*6*Math.pow(3,g-10))});
+function mxFgCap(st){if(!st||st.w!=='MX')return 0;const pg=gOf(S.p.r);if(pg<11)return 0;return Math.min(pg,11+clamp(st.ci|0,0,4))}
+let MXFG=11;
+{const _fh=forgeH;forgeH=function(st){const h=_fh.apply(this,arguments);try{if(!st||st.w!=='MX')return h;const cap=mxFgCap(st),D=dkS(),pg=gOf(S.p.r);
+  if(!cap)return h+`<h3>หลอมศาสตราขั้นใหม่</h3><p class="note">ต้องทะลวงถึง${REALM[GMAXR+1].n}ก่อน จึงจะหลอมของขั้น${MXGN[0]}ได้ (ตอนนี้ ${rShort(S.p.r,S.p.s)})</p>`;
+  MXFG=clamp(MXFG,11,cap);const g=MXFG,c=mxFgCost(g);
+  let x=`<h3>หลอมศาสตราขั้นใหม่</h3><p class="note">เตาของ${st.name}หลอมได้ถึงขั้น${MXGN[cap-11]} · ใช้ผลึกทมิฬต้นกำเนิด (มี ${D.osh|0}) · ขั้นสูงขึ้นต้องไปเมืองในทวีปที่สูงกว่าและทะลวงขอบเขตให้ถึง</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">`;
+  for(let k=11;k<=cap;k++)x+=`<button class="sbtn ${k===g?'hot':''}" data-a="mxfgs:${k}" style="color:rgb(${mxCol(k)})">${MXGN[k-11]}</button>`;
+  x+=`</div><div class="acts">`;for(const s of['wpn','arm','acc']){const ok=(D.osh|0)>=c.osh&&S.res.s>=c.s;x+=`<button class="act ${ok?'hot':'dis'}" data-a="mxfg:${s}"><span class="g">${SLOT[s].g}</span><span><b>หลอม${SLOT[s].n}ขั้น${MXGN[g-11]}</b><small>ผลึก ×${c.osh} ${costH({s:c.s})}</small></span></button>`}
+  return h+x+'</div>'}catch(e){console.error(e);return h}}}
+{const _ax=actX;actX=function(k,v,x){if(k==='mxfgs'){MXFG=+v;openBld('smith');return true}
+ if(k==='mxfg'){const st=here(),cap=mxFgCap(st),g=MXFG,D=dkS(),c=mxFgCost(g);if(!cap||g>cap||!SLOT[v])return true;if((D.osh|0)<c.osh){toast('ผลึกทมิฬต้นกำเนิดไม่พอ · ได้จากแท่งหินบอสและแท่นผนึก','war');return true}if(!pay({s:c.s}))return true;D.osh-=c.osh;
+  MXFW=1;let it;try{it=mkItem(g,v)}finally{MXFW=0}it.val=itVal(10,S.p.r)*Math.pow(3,g-10);S.inv.push(it);banner('หลอมสำเร็จ',`${it.n} [${GRD[g].n}]`,`rgb(${mxCol(g)})`,2.5);log(`หลอม${it.n} [${GRD[g].n}] สำเร็จ`,'gold');dirty=1;save();openBld('smith');return true}
+ return _ax(k,v,x)}}
+setTimeout(()=>{if(window.__G)Object.assign(window.__G,{mxKeyGive,mxKeyTick,mxDropItem,mxDropArt,mxFgCap,artAgg:()=>artAgg(),ARTd:ART,dsSync:()=>dsSync(),brkReq:()=>brkReq(),brkDbg:()=>({np:needPlat(),near:nearPlat(),lock:PL.lock,trib:!!TRIB,ch:brkChance(),hp:S.p.hp,mhp:PS.mhp})})},0);
+// ── v146 (Kao): the growing scripture คัมภีร์ดาราทมิฬ must beat every ordinary art of the same grade (≥ ×1.5 on each stat, by measurement)
+function dsX(){if(!S||!S.dst)return null;const M=dsM(),g=S.dst.g,hi=g>10;return{cult:M*(hi?1.55:1),atk:M*(hi?.4:.2),hp:M*(hi?.45:.25),def:M*(hi?.25:.15),cultx:.06*(g-DS_G0+1)+.65+.2*(g-8)}}
+{const _ag=artAgg;artAgg=function(){const o=_ag.apply(this,arguments);try{if(dsOn()){const M=dsM(),g=S.dst.g,X=dsX();o.cult+=X.cult-M;o.atk+=X.atk-.2*M;o.hp+=X.hp-.25*M;o.def+=X.def-.15*M;o.cultx+=X.cultx-.06*(g-DS_G0+1)}}catch(e){}return o}}
+{const _dc=dsCard;dsCard=function(eq){const h=_dc.apply(this,arguments);try{const X=dsX(),P=v=>nf(Math.round(v*100));return h.replace(/<small>บำเพ็ญ \+[^<]*พัฒนาด้วย/,`<small>บำเพ็ญ +${P(X.cult)}% · โจมตี +${P(X.atk)}% · โลหิต +${P(X.hp)}% · ป้องกัน +${P(X.def)}% · บำเพ็ญเพิ่มอีก +${P(X.cultx)}% · แรงกว่าเคล็ดวิชาทั่วไปขั้นเดียวกัน · พัฒนาด้วย`)}catch(e){return h}}}
+// ── v147 (Kao): คัมภีร์ดาราทมิฬ speeds up วิถีสวรรค์ 9 ชั้น a lot: ×5 at บรรพกาล rising to ×20 at มหาจักรพรรดิ
+const dsHwM=()=>S&&S.dst&&dsOn()&&S.dst.g>=10?20:1; // v149 (Kao): unlocks ×20 at สรรสร้าง, flat after that
+{const _hg=hwGain;hwGain=function(src,n){return _hg.call(this,src,(n||0)*dsHwM())}}
+{const _dc=dsCard;dsCard=function(eq){const h=_dc.apply(this,arguments);try{const t=S.dst.g>=10?`ฝึกวิถีสวรรค์เร็วขึ้น ×20${dsOn()?'':' (เมื่อสวม)'}`:'ถึงขั้นสรรสร้างจะปลดล็อกฝึกวิถีสวรรค์ ×20';return h.replace('แรงกว่าเคล็ดวิชาทั่วไปขั้นเดียวกัน',`${t} · แรงกว่าเคล็ดวิชาทั่วไปขั้นเดียวกัน`)}catch(e){return h}}}
+// ── v148 (Kao): the other growing scriptures unlock ×10 วิถีสวรรค์ each once they reach their top grade (เหนือดาราจักร for เนตรโลหิต/กระบี่ทลายพิภพ,
+// สรรสร้าง for ผู้สรรสร้าง, whose top is 10). Applies while worn; books worn together multiply.
+const GSX=[['bm',()=>S.bm,11,'bmOn'],['ws',()=>S.ws,(typeof WS_MAX!=='undefined'?WS_MAX:11)],['crx',()=>S.crx,(typeof CX_MAX!=='undefined'?CX_MAX:10)],['bd',()=>S.bd,(typeof BD_MAX!=='undefined'?BD_MAX:11)]];
+const gsxOn=k=>k==='bm'?bmOn():k==='ws'?wsOn():k==='bd'?bdOn():crxOn();
+const gsxTop=(k,f,top)=>{const B=f();return!!(B&&B.g>=top)};
+function gsxHwM(){if(!S)return 1;let m=1;for(const[k,f,top]of GSX)if(gsxOn(k)&&gsxTop(k,f,top))m*=10;return m}
+{const _hg=hwGain;hwGain=function(src,n){return _hg.call(this,src,(n||0)*gsxHwM())}}
+const gsxNote=(k,f,top)=>{const B=f();if(!B)return'';return gsxTop(k,f,top)?` · ฝึกวิถีสวรรค์เร็วขึ้น ×10${gsxOn(k)?'':' (เมื่อสวม)'}`:` · ถึงขั้นสูงสุดจะปลดล็อกฝึกวิถีสวรรค์ ×10`};
+{const _c=bmCard;bmCard=function(){const h=_c.apply(this,arguments);try{return h.replace('</small>',gsxNote(...GSX[0])+'</small>')}catch(e){return h}}}
+{const _c=wsCard;wsCard=function(){const h=_c.apply(this,arguments);try{return h.replace('</small>',gsxNote(...GSX[1])+'</small>')}catch(e){return h}}}
+{const _c=crxCard;crxCard=function(){const h=_c.apply(this,arguments);try{return h.replace('</small>',gsxNote(...GSX[2])+'</small>')}catch(e){return h}}}
+{const _c=bdCard;bdCard=function(){const h=_c.apply(this,arguments);try{return h.replace('</small>',gsxNote(...GSX[3])+'</small>')}catch(e){return h}}}
 // ═════════════ HUD & panel
 function updTop(){const p=S.p;$('#h-realm').innerHTML=`<span style="color:${rCol(p.r)}">${rName(p.r,p.s)}</span>${p.inj>S.t?' <small style="color:#ff8a78;font:11px var(--f-body)">บาดเจ็บ</small>':''}`;
  $('#h-hp').style.width=clamp(p.hp/PS.mhp*100,0,100)+'%';$('#h-hpt').textContent=`${nf(Math.max(0,p.hp))}/${nf(PS.mhp)}`;
