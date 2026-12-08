@@ -286,7 +286,7 @@ function oaWail(e){const x=PL.x,y=PL.y;floatTxt(e.x,e.y-4,'เสียงคร
  const c=nearWalk(SC,e.x,e.y+2);SC.items.push({k:'chest',x:c.x,y:c.y});const p=nearWalk(SC,e.x+3,e.y+4);SC.objs.push({k:'exit',x:p.x,y:p.y,r:1.3,portal:1});dirty=1;save()}}
 // test panel button (test build only; hidden in main by MX_MAIN like the rest of the panel)
 {const _mp=mxPanel;mxPanel=function(){_mp.apply(this,arguments);try{const el=document.getElementById('mxdemo');if(el&&!el.querySelector('[data-a="mxd:oa"]')){const b=document.createElement('button');b.dataset.a='mxd:oa';b.textContent='☀ แท่นพิธีโบราณต้นกำเนิด';b.style.cssText='font:600 13px Anuphan,sans-serif;padding:7px 10px;border-radius:8px;border:1px solid #c8a860;background:rgba(40,30,10,.88);color:#fff1c8;text-align:left;cursor:pointer';el.appendChild(b)}}catch(e){}}}
-setTimeout(()=>{if(window.__G)Object.assign(window.__G,{oaGo,oaCast:k=>{const e=oaBoss();if(e){e.oaW=1;e.stun=0;e.aggro=true;oaCast(e,k)}},oaBoss,oaSprite,oaAttSpr,oaSummon:()=>{const e=oaBoss();if(e)oaSummon(e)},oaSt})},0);
+setTimeout(()=>{if(window.__G)Object.assign(window.__G,{oaGo,hurtMeD:(e,m)=>hurtMe(e,m),oaCast:k=>{const e=oaBoss();if(e){e.oaW=1;e.stun=0;e.aggro=true;oaCast(e,k)}},oaBoss,oaSprite,oaAttSpr,oaSummon:()=>{const e=oaBoss();if(e)oaSummon(e)},oaSt})},0);
 // ── boss look: pre-rendered sprite (body, eclipse halo, hair ocean) + live ribbon, sparkles, sway
 let OASPR=null;
 function oaLimb(g,x0,y0,x1,y1,w0,w1){const a=Math.atan2(y1-y0,x1-x0),nx=-Math.sin(a),ny=Math.cos(a);g.beginPath();g.moveTo(x0+nx*w0,y0+ny*w0);g.lineTo(x1+nx*w1,y1+ny*w1);g.lineTo(x1-nx*w1,y1-ny*w1);g.lineTo(x0-nx*w0,y0-ny*w0);g.closePath();g.fill();g.beginPath();g.arc(x0,y0,w0,0,6.283);g.arc(x1,y1,w1,0,6.283);g.fill()}
@@ -497,3 +497,5 @@ function oaAttDraw(e,t){const z=TZ(),X=sx(e.x),Y=sy(e.y),P=oaAttSpr(e.oaA),k=z*5
  o.techs=pk.map(s=>{const g=TT[s[0]].mxg;return{id:uid(),t:s[0],el:pick(EL),g,lv:1,val:Math.round(90*V(r)*M(g))}});
  if(o.techs.length<3)o.techs.push(...[0,1,2].slice(o.techs.length).map(()=>{const t=mkTech(10);t.val=Math.round(90*V(r)*10);return t}));return o}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{sutraStockD:st=>sutraStock(st),sutraHD:st=>sutraH(st),allStD:()=>allSt()})},0);
+// v188 (Kao: altar boss hits far too hard): boss + attendants' hits on the player are capped at m×6% max HP per hit and 30% max HP per second (def/dr/guard/shield still reduce it further)
+let OAHB=[];{const _dc=dmgCalc;dmgCalc=function(A,D,m){const r=_dc.apply(this,arguments);try{if(A&&((A.oaB||A.oaA)&&SC&&SC.oa||A.uaB&&SC&&SC.ua)&&D&&D.def===PS.def){const H=PS.mhp||1,t=performance.now()/1000;OAHB=OAHB.filter(h=>t-h.t<1);const used=OAHB.reduce((s,h)=>s+h.d,0);let d=Math.min(r[0],H*.06*(m||1)*(A.oaA?.7:1)*(r[1]?1.3:1),Math.max(H*.02,H*.3-used));r[0]=d;OAHB.push({t,d})}}catch(e){}return r}}
