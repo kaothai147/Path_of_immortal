@@ -285,7 +285,7 @@ setTimeout(()=>{if(window.__G)Object.assign(window.__G,{mxForgeOne,mxFbGo,MXFB,g
 // v170 (Kao): MX markets sell ผลึกทมิฬต้นกำเนิด (D.osh) used by the new-grade forge, and buy them back at 40%.
 const mxOshP=()=>matPrice(11)*5;
 {const _ms=matShopH;matShopH=function(st){const h=_ms.apply(this,arguments);if(!(st&&st.w==='MX'))return h;const D=dkS(),p=mxOshP(),c='#c9a2ff';
- const row=`<h3>ผลึกทมิฬต้นกำเนิด</h3><div class="shop"><div class="it" style="--gc:${c}"><span class="g" style="color:${c}">晶</span><div><b style="color:${c}">ผลึกทมิฬต้นกำเนิด</b><small>ใช้หลอมของขั้นใหม่และสถานะทมิฬต้นกำเนิด · มีอยู่ ${nf(D.osh|0)}</small></div><div class="bs"><button class="sbtn hot" data-a="mxob:1">ซื้อ ${costH({s:p})}</button><button class="sbtn" data-a="mxob:5">×5</button><button class="sbtn" data-a="mxob:20">×20</button>${(D.osh|0)>0?`<button class="sbtn" data-a="mxos:1">ขาย 1 (${nf(Math.round(p*.4))})</button>`:''}</div></div></div>`;
+ const row=`<h3>ผลึกทมิฬต้นกำเนิด</h3><div class="shop"><div class="it" style="--gc:${c}"><span class="g" style="color:${c}">晶</span><div><b style="color:${c}">ผลึกทมิฬต้นกำเนิด</b><small>ใช้หลอมของขั้นใหม่และสถานะทมิฬต้นกำเนิด · มีอยู่ ${nf(D.osh|0)}</small></div><div class="bs"><button class="sbtn hot" data-a="mxob:1">ซื้อ ${costH({s:p})}</button><button class="sbtn" data-a="mxob:5">×5</button><button class="sbtn" data-a="mxob:20">×20</button><button class="sbtn" data-a="mxob:100">×100</button><button class="sbtn" data-a="qty:mxob">จำนวน…</button><button class="sbtn" data-a="mxobmax">สูงสุด</button>${(D.osh|0)>0?`<button class="sbtn" data-a="mxos:1">ขาย 1 (${nf(Math.round(p*.4))})</button><button class="sbtn" data-a="mxos:${D.osh|0}">ขายหมด</button>`:''}</div></div></div>`;
  return row+h}}
 {const _ax=actX;actX=function(k,v,x){
  if(k==='mxob'||k==='mxos'){const st=here();if(!(st&&st.w==='MX'))return true;const D=dkS(),n=Math.max(1,+v|0),p=mxOshP();
@@ -293,3 +293,35 @@ const mxOshP=()=>matPrice(11)*5;
   else{if((D.osh|0)<n)return true;D.osh-=n;S.res.s+=Math.round(p*.4)*n;toast(`ขายผลึกทมิฬต้นกำเนิด ×${n}`,'')}
   openBld('market');return true}
  return _ax.apply(this,arguments)}}
+setTimeout(()=>{if(window.__G)Object.assign(window.__G,{dsCastD:k=>{const t=S.p.techs.find(t=>t.t===k);if(t)castNew('dstn',t,1,'ทอง','#fff',null,1,0)}})},0);
+// v171 (Kao: dark-star skills lag). Same look, far fewer canvas ops:
+// - dsSigil: 24 ticks / 4 spokes batched into one path each (was 30 strokes per sigil)
+// - dsStage: nebula baked once into a quarter-res sprite; 220 stars drawn as 4 batched twinkle groups; only one stage backdrop per frame
+// - dsTitle: text + glow baked once into a sprite (shadowBlur on huge text every frame was costly)
+let DSFR=0,DSDT=16,DSLT=0,DSLOW=0;(function k(n){DSFR++;if(DSLT){const d=Math.min(200,n-DSLT);DSDT+=(d-DSDT)*.1;DSLOW=DSDT>30?1:DSDT<20?0:DSLOW}DSLT=n;requestAnimationFrame(k)})(0);
+dsSigil=function(X,Y,R,t,a,sq,ns){ctx.save();ctx.translate(X,Y);ctx.scale(1,sq||1);ctx.rotate(t*.6);ctx.strokeStyle=`rgba(${DSL},${a})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.stroke();ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,0,R*.78,0,6.283);
+ for(let i=0;i<24;i++){const an=i/24*6.283,c=Math.cos(an),s=Math.sin(an),o=i%3?.88:.98;ctx.moveTo(c*R*.8,s*R*.8);ctx.lineTo(c*R*o,s*R*o)}ctx.stroke();
+ ctx.rotate(-t*1.2);ctx.strokeStyle=`rgba(255,255,255,${a})`;ctx.beginPath();for(let i=0;i<4;i++){const an=(i+1)*Math.PI/2;ctx.moveTo(0,0);ctx.lineTo(Math.cos(an)*R*1.35,Math.sin(an)*R*1.35)}ctx.stroke();ctx.restore();if(!ns)dsStar(X,Y,R*.45,a,0)};
+let DSNEB=null;
+function dsNeb(W,H){if(DSNEB&&DSNEB.W===W&&DSNEB.H===H)return DSNEB.c;const q=4,c=document.createElement('canvas');c.width=Math.max(8,Math.ceil(W/q*1.2));c.height=Math.max(8,Math.ceil(H/q*1.2));const g=c.getContext('2d'),w=W/q,h=H/q,ox=w*.1,oy=h*.1;g.globalCompositeOperation='lighter';
+ for(const[cx,cy,rr,col]of[[.3,.35,.55,'90,40,200'],[.72,.6,.5,'40,60,200'],[.5,.45,.35,'160,80,255']]){const gr=g.createRadialGradient(ox+cx*w,oy+cy*h,0,ox+cx*w,oy+cy*h,rr*w);gr.addColorStop(0,`rgba(${col},.22)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(0,0,c.width,c.height)}
+ DSNEB={W,H,c};return c}
+const DSSG=[0,1,2,3].map(j=>DSSF.filter((s,i)=>i%4===j));
+let DSSTF=-1;
+dsStage=function(x,y,T,S0,dk){fxAdd({layer:'g',T,x,y,draw(f){const t=f.t,e=t<.35?t/.35:t>T-.7?Math.max(0,(T-t)/.7):1,now=performance.now()/1000,z=TZ();
+ if(DSSTF!==DSFR){DSSTF=DSFR;dsFull((W,H)=>{ctx.fillStyle=`rgba(8,3,24,${(dk||.7)*e})`;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
+  if(!(DSLOW||LITE)){const nb=dsNeb(W,H),dx=W*.05*Math.sin(now*.2),dy=H*.04*Math.cos(now*.25);ctx.globalAlpha=e;ctx.drawImage(nb,-W*.1+dx,-H*.1+dy,W*1.2,H*1.2)}
+  for(let j=0;j<((DSLOW||LITE)?2:4);j++){const G=DSSG[j];ctx.globalAlpha=e*(.3+.7*Math.abs(Math.sin(now*(.6+.3*j)+j*1.7)));ctx.fillStyle='rgb(230,220,255)';ctx.beginPath();for(const s of G)ctx.rect(s[0]*W,s[1]*H,s[3]*1.2,s[3]*1.2);ctx.fill()}ctx.globalAlpha=1})}
+ ctx.save();ctx.globalCompositeOperation='lighter';const X=sx(f.x),Y=sy(f.y),q=ez(Math.min(1,t/.6));dsSigil(X,Y,z*S0*q,now*.4,.5*e,.42,1);if(!DSLOW)dsSigil(X,Y,z*S0*.62*q,-now*.7,.35*e,.42,1);
+ const g=ctx.createRadialGradient(X,Y,0,X,Y,z*S0*1.2);g.addColorStop(0,`rgba(140,90,255,${.35*e})`);g.addColorStop(1,'rgba(60,20,160,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(X,Y,z*S0*1.2,z*S0*.5,0,0,6.283);ctx.fill();ctx.restore()}})};
+const DSTC={};
+function dsTitleSpr(k,W,H){const gN=dsGN(S.dst?S.dst.g:DS_G0),key=k+'|'+W+'|'+H+'|'+gN;if(DSTC[key])return DSTC[key];for(const q in DSTC)delete DSTC[q];
+ const fs=Math.round(Math.min(W*.06,H*.075)),c=document.createElement('canvas');c.width=W;c.height=Math.ceil(fs*3.4);const g=c.getContext('2d'),y=fs*1.3;g.textAlign='center';g.textBaseline='middle';g.font=`bold ${fs}px serif`;
+ g.shadowColor='#8a50ff';g.shadowBlur=fs*.6;g.fillStyle='#efe6ff';g.fillText(TT[k].n,W/2,y);g.shadowBlur=0;g.font=`${Math.round(fs*.36)}px serif`;g.fillStyle='#c8b0ff';g.fillText('— คัมภีร์ดาราทมิฬ · ขั้น'+gN+' —',W/2,y+fs*1.15);
+ return DSTC[key]={c,fs,y}}
+dsTitle=function(k){fxAdd({layer:'s',T:2.4,x:PL.x,y:PL.y,draw(f,p){const e=p<.12?p/.12:p>.7?(1-p)/.3:1;dsFull((W,H)=>{const sp=dsTitleSpr(k,W,H),fs=sp.fs,y=H*.2,tw=W*.32*(.7+.3*Math.min(1,p*4));ctx.globalAlpha=Math.max(0,e);
+ const g=ctx.createLinearGradient(W/2-tw,0,W/2+tw,0);g.addColorStop(0,'rgba(180,130,255,0)');g.addColorStop(.5,'rgba(225,210,255,.9)');g.addColorStop(1,'rgba(180,130,255,0)');ctx.fillStyle=g;ctx.fillRect(W/2-tw,y+fs*.75,tw*2,2);ctx.fillRect(W/2-tw,y-fs*.75,tw*2,1);
+ ctx.drawImage(sp.c,0,y-sp.y)})}})};
+// v172 (Kao): buy many crystals at once: ×100, quantity dialog (shared qty modal), max affordable, sell all
+{const _qi=qtyInfo;qtyInfo=function(base){if(base==='mxob')return{u:mxOshP(),nm:'ผลึกทมิฬต้นกำเนิด'};return _qi.apply(this,arguments)}}
+{const _ax=actX;actX=function(k,v,x){if(k==='mxobmax'){const n=Math.min(99999,Math.floor(S.res.s/mxOshP()));if(n<1){toast('หินวิญญาณไม่พอ','war');return true}return actX('mxob',String(n))}return _ax.apply(this,arguments)}}

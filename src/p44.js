@@ -684,7 +684,7 @@ function ds7(t,m,el,tg,dx,dy){tg=tg||nearestFoe(18);const K=dsK(),tx=tg?tg.x:PL.
    const g=ctx.createRadialGradient(X,Y,0,X,Y,Rg*1.2);g.addColorStop(0,'rgba(255,240,255,.95)');g.addColorStop(.08,'rgba(220,170,255,.8)');g.addColorStop(.3,'rgba(120,60,230,.35)');g.addColorStop(1,'rgba(40,10,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(X,Y,Rg*1.2,Rg*.55,0,0,6.283);ctx.fill();
    ctx.save();ctx.translate(X,Y);ctx.scale(1,.45);ctx.rotate(rot);
    for(let k=0;k<4;k++){ctx.beginPath();for(let i=0;i<=50;i++){const u=i/50,a=k*1.5708+u*4.2,r=u*Rg;i?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(0,0)}ctx.strokeStyle=`rgba(${k%2?'150,90,255':'200,120,255'},.22)`;ctx.lineWidth=Rg*.22;ctx.stroke();ctx.strokeStyle='rgba(230,210,255,.35)';ctx.lineWidth=Rg*.05;ctx.stroke()}
-   for(const p of f.P){const a=p.arm*1.5708+p.u*4.2+p.j,r=p.u*Rg;ctx.fillStyle=p.c<.55?'rgba(235,225,255,.9)':p.c<.8?'rgba(180,130,255,.9)':'rgba(255,150,230,.9)';const sz=p.c>.97?4:2;ctx.fillRect(Math.cos(a)*r,Math.sin(a)*r,sz,sz/.45)}
+   for(const[lo,hi,cs]of[[-1,.55,'rgba(235,225,255,.9)'],[.55,.8,'rgba(180,130,255,.9)'],[.8,2,'rgba(255,150,230,.9)']]){ctx.fillStyle=cs;ctx.beginPath();for(const p of f.P){if(p.c<lo||p.c>=hi)continue;const a=p.arm*1.5708+p.u*4.2+p.j,r=p.u*Rg,sz=p.c>.97?4:2;ctx.rect(Math.cos(a)*r,Math.sin(a)*r,sz,sz/.45)}ctx.fill()}
    ctx.restore();
    dsSigil(X,Y,Rg*1.08,now*.3,.6,.45,1);dsSigil(X,Y-z*10*K*s,z*4*K*s,-now,.7,.4);
    ctx.fillStyle=`rgba(255,255,255,.9)`;glowDot(X,Y,z*2.6*K*s+4,'#c8a0ff',1);dsStar(X,Y,z*1.6*K*s+3,1,now);
@@ -699,7 +699,7 @@ const DSF={dst2:ds2,dst3:ds3,dst4:ds4,dst5:ds5,dst6:ds6,dst7:ds7};
 
 // Gargantua-style black hole
 function dsGarg(X,Y,Rh,s,now,f){if(Rh<1)return;
- if(!f.gs)f.gs=[...Array(150)].map(()=>({r:1.55+Math.pow(R(),.8)*3.3,a:R()*6.283,l:.25+R()*.7,w:.4+R()*1.2,b:.5+R()*.5}));
+ if(!f.gs)f.gs=[...Array(90)].map(()=>({r:1.55+Math.pow(R(),.8)*3.3,a:R()*6.283,l:.3+R()*.8,w:.55+R()*1.5,b:.55+R()*.45}));
  const DOP=a=>.35+.65*(.5+.5*Math.cos(a+Math.PI));const col=(r,al)=>{const u=Math.min(1,(r-1.5)/3.3);return`rgba(255,${Math.round(250-u*120)},${Math.round(225-u*170)},${al})`};
  ctx.save();ctx.globalCompositeOperation='lighter';
  // outer glow
