@@ -8593,6 +8593,14 @@ function oaAttDraw(e,t){const z=TZ(),X=sx(e.x),Y=sy(e.y),P=oaAttSpr(e.oaA),k=z*5
  ctx.translate(X,Y+bob);ctx.scale(k*face,k);if(e.flash>0)ctx.globalAlpha=.6;ctx.drawImage(P.c,-P.OX,-P.OY);ctx.restore();
  const top=e.y-5.8;hpBar(e.x,top-.05,e.hp/e.mhp,'#ff6a55',50);label(`${e.name} · ${rShort(e.r,e.s)}`,e.x,top-.12,e.oaA===1?'#c8b0ff':'#ffffff',11)}
 {const _df=drawFoe;drawFoe=function(e,t){if(!e.oaB&&!e.oaA)return _df(e,t);const tf=ctx.getTransform();try{(e.oaB?oaDraw:oaAttDraw)(e,t)}catch(err){mxErr(err)}finally{ctx.setTransform(tf);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0}}}
+// ── MX scripture halls sell new-grade arts (ตื่นรู้+ by island) and new-grade skills
+{const _ss=sutraStock;sutraStock=function(st){if(!(st&&st.w==='MX'))return _ss.apply(this,arguments);let T=11;try{T=clamp(cityTier(st),11,15)}catch(e){}
+ const r=sR(st),o={},M=g=>Math.pow(3,g-10)*10,gr=()=>clamp(T-(R()<.4?1:0)+(R()<.1?1:0),11,15);
+ o.arts=MXAC.map(c=>{const g=gr(),a=mkArt(g,c,MXAK[c]+g);delete a.tr;a.val=Math.round(260*V(r)*M(g));return a});
+ const L=MXSK.filter(s=>s[4]<=T&&!S.p.techs.some(t=>t.t===s[0])),pk=[];while(pk.length<3&&L.length)pk.push(L.splice(Math.floor(R()*L.length),1)[0]);
+ o.techs=pk.map(s=>{const g=TT[s[0]].mxg;return{id:uid(),t:s[0],el:pick(EL),g,lv:1,val:Math.round(90*V(r)*M(g))}});
+ if(o.techs.length<3)o.techs.push(...[0,1,2].slice(o.techs.length).map(()=>{const t=mkTech(10);t.val=Math.round(90*V(r)*10);return t}));return o}}
+setTimeout(()=>{if(window.__G)Object.assign(window.__G,{sutraStockD:st=>sutraStock(st),sutraHD:st=>sutraH(st),allStD:()=>allSt()})},0);
 // ═════════════ HUD & panel
 function updTop(){const p=S.p;$('#h-realm').innerHTML=`<span style="color:${rCol(p.r)}">${rName(p.r,p.s)}</span>${p.inj>S.t?' <small style="color:#ff8a78;font:11px var(--f-body)">บาดเจ็บ</small>':''}`;
  $('#h-hp').style.width=clamp(p.hp/PS.mhp*100,0,100)+'%';$('#h-hpt').textContent=`${nf(Math.max(0,p.hp))}/${nf(PS.mhp)}`;
