@@ -7767,7 +7767,7 @@ function soulSummon(){if(!S||!SC)return;const t=soulBest();if(t<0){toast('ยั
  if(SC.kind==='city'||SC.kind==='sect'){toast('เรียกวิญญาณในเมืองหรือสำนักไม่ได้','war');return}
  Object.assign(SOUL,{on:1,t,x:PL.x-2.5,y:PL.y-1,until:now+SOUL_DUR,ready:now+SOUL_DUR+SOUL_CD,k:1.2,face:1,a:0,B:Object.assign({},MXV.BOSS[t],{atk:0,atkPose:0})});
  MXPC=performance.now();banner('魂 เรียกวิญญาณเทพ',`${soulName(t)} · ขั้น${MXT[t].n}`,MXT[t].c,2.2,1);pillar(SOUL.x,SOUL.y,MXT[t].c,1.6,.9);shake(.4);soulBtn()}
-const soulDmg=()=>{const L=soulS(),t=SOUL.t;return PS.atk*(4+2*t)*(1+.05*Math.min(L[t]|0,SOUL_CAP))};
+const soulDmg=()=>{const L=soulS(),t=SOUL.t;return (4+2*t)*(1+.05*Math.min(L[t]|0,SOUL_CAP))};
 const SOUL_H=7;
 function soulEnv(tg){const z=TZ(),X0=sx(SOUL.x),Y0=sy(SOUL.y)+.35*z,k=z*SOUL_H/600,o={W:cw,H:ch,gy:Y0,Lo:{bx:X0,px:sx(tg.x),py:sy(tg.y)-z*.4,port:cw<ch}};
  Object.assign(o.Lo,{ss:k,swy:Y0-215*k,s:k*1.22,wy:Y0-112*k*1.22-6,ms:k});return o}
@@ -7995,6 +7995,41 @@ let MXFGM=0;
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{forgeHD:st=>forgeH(st),setMXFGM:v=>{MXFGM=v},modalD:h=>modal(h)})},0);
 // v167 (Kao): origin-realm monsters ×10 all stats, bosses (boss/lord/beast king) ×100
 {const _mk=mkFoe;mkFoe=function(L,w,x,y,o){const e=_mk.apply(this,arguments);try{if(e&&!e.civ&&w==='MX'&&!e.mxx){e.mxx=1;const m=(e.boss||e.lord||e.king)?100:10;e.atk*=m;e.def*=m;e.hp*=m;e.mhp*=m}}catch(x){}return e}}
+// ═════════════ v169 (Kao): new-grade forge — potential roll, chance of one grade higher, batch forge with keep-potential filter;
+// the two spirit scriptures (โอสถ/หลอมศัสตรา) grow past เหนือดาราจักร (11) through the five new grades (12-16 = ตื่นรู้…มหาจักรพรรดิ) at realms 27-31.
+const GSMX=16;GSGN.push(...MXGN);GSGC.push(...MXGC);Object.assign(GS_NEEDR,{12:27,13:28,14:29,15:30,16:31});
+gsXp=function(k,v){const C=gsS()[k];if(!C||C.g>=GSMX)return;C.xp+=v;const nm=k==='a'?GSA_N:GSF_N;
+ while(C.g<GSMX&&C.xp>=gsNeed(C.g)){if(S.p.r<GS_NEEDR[C.g+1]){C.xp=gsNeed(C.g);break}C.xp-=gsNeed(C.g);C.g++;banner(nm,`ตื่นขึ้นสู่ขั้น ${C.g} · ${GSGN[C.g]}`,GSGC[C.g],3,1);log(`${nm}ตื่นขึ้นสู่ขั้น ${C.g} ${GSGN[C.g]}`,'gold');if(SC)pillar(PL.x,PL.y,GSGC[C.g],1.4,.8)}dirty=1};
+{const _c=gsCard;gsCard=function(k){const C=gsS()[k];if(!C)return'';let h=_c.apply(this,arguments);const g=C.g;
+ if(g>=11&&g<GSMX){const need=gsNeed(g),nx=GS_NEEDR[g+1],bl=S.p.r<nx;h=h.replace('ขั้นสูงสุดแล้ว',`ค่าประสบการณ์ ${nf(Math.floor(C.xp))}/${nf(need)}${bl?` · ต้องถึงขอบเขต${REALM[nx].n}ก่อนจึงขึ้นขั้นถัดไป`:''}`).replace(/width:100%;background/,`width:${Math.min(100,C.xp/need*100)}%;background`)}
+ if(g>11)h=h.replace('</p><p class="note">ได้ค่าประสบการณ์',` · ขั้นใหม่: ${k==='f'?`ศักดิ์สิทธิ์เพิ่มขึ้น · ค่าสถานะของที่หลอม +${(g-11)*8}% เพิ่ม · ได้ของสูงกว่าขั้นที่เลือก ${10+g}%`:`ยาเพิ่ม 1 เม็ด ${g*5}% · ปรุงสำเร็จ +${g*4}%`}</p><p class="note">ได้ค่าประสบการณ์`);return h}}
+{const _p=gsPOdds;gsPOdds=function(g){const P=_p.apply(this,arguments);if(g<=11)return P;const w=P.slice();w[5]+=.06*(g-11);w[4]+=.03*(g-11);const s=w.reduce((a,b)=>a+b,0);return w.map(v=>v/s)}}
+const MXFB={ss:{wpn:1},n:10,keep:-1};
+function mxFgNeed(g){const c=mxFgCost(g);return{osh:c.osh,s:c.s,o:MXFO}}
+function mxFgCan(g){const c=mxFgNeed(g),D=dkS();return(D.osh|0)>=c.osh&&S.res.s>=c.s&&(S.mat.o[g]||0)>=c.o}
+function mxForgeOne(g,sl,quiet){const c=mxFgNeed(g),D=dkS();if(!mxFgCan(g))return null;D.osh-=c.osh;S.res.s-=c.s;S.mat.o[g]-=c.o;
+ const F=gsS().f,G=F?F.g:0,upC=.1+(G>11?.01*G:0);const gg=R()<upC?Math.min(15,g+1):g;
+ MXFW=1;let it;try{it=mkItem(gg,sl)}finally{MXFW=0}it.val=itVal(10,S.p.r)*Math.pow(3,gg-10);
+ const P=S.prof.forge,over=Math.max(0,P.lv-profReq(10)),up=.3+.03*over;let p=/^สุดยอด/.test(it.n)?1:0;while(p<5&&R()<up)p++;if(F){const q=gsRoll(gsPOdds(G));if(q>p)p=q}
+ it.pot=p;it.val=Math.round(it.val*POT[p].m);if(F){const m=(1+.03*G)*(G>11?1+.08*(G-11):1);for(const k of['pw','gd','hp','sp','bk','cr'])if(it[k])it[k]=+(it[k]*m).toFixed(3);gsXp('f',Math.pow(gg,1.6)*POT[p].m)}
+ if(typeof profGain==='function')try{profGain('forge',10,true)}catch(e){}
+ S.inv.push(it);if(!quiet){banner(gg>g?'หลอมสำเร็จ · เกินขั้น!':'หลอมสำเร็จ',`${it.n} [${GRD[gg].n}] · ${POT[p].n}`,`rgb(${mxCol(gg)})`,2.5);log(`หลอม${it.n} [${GRD[gg].n}] ${POT[p].n}`,'gold')}dirty=1;return it}
+function mxFbMax(g){const c=mxFgNeed(g),D=dkS(),k=Object.keys(MXFB.ss).filter(s=>MXFB.ss[s]).length||1;return Math.max(0,Math.min(Math.floor((D.osh|0)/c.osh),Math.floor((S.mat.o[g]||0)/c.o),Math.floor(S.res.s/c.s),500)/k|0)}
+function mxFbH(g){const mx=mxFbMax(g),sl=['wpn','arm','acc'];return`<h3>หลอมรวดขั้น${MXGN[g-11]} · คัดแล้วขายทันที</h3><p class="note">เลือกชนิด จำนวน และศักยภาพขั้นต่ำที่จะเก็บ · ชิ้นที่ต่ำกว่าจะขายทันที</p>
+ <div class="tsel">${sl.map(s=>`<button class="sbtn ${MXFB.ss[s]?'hot':''}" data-a="mxfbs:${s}">${MXFB.ss[s]?'✓ ':''}${SLOT[s].n}</button>`).join('')}</div>
+ <div class="tsel"><span class="sub" style="align-self:center">จำนวน</span>${[10,50,100].map(n=>`<button class="sbtn ${MXFB.n===n?'hot':''}" data-a="mxfbn:${n}">${n}</button>`).join('')}<button class="sbtn ${MXFB.n===-1?'hot':''}" data-a="mxfbn:-1">สูงสุด ${mx}</button></div>
+ <div class="tsel"><span class="sub" style="align-self:center">เก็บตั้งแต่</span><button class="sbtn ${MXFB.keep===-1?'hot':''}" data-a="mxfbk:-1">ทุกชิ้น</button>${POT.map((p,i)=>`<button class="sbtn ${MXFB.keep===i?'hot':''}" data-a="mxfbk:${i}" style="color:${MXFB.keep===i?'':p.c}">${p.n.replace('ศักยภาพ','')}</button>`).join('')}<button class="sbtn ${MXFB.keep===9?'hot':''}" data-a="mxfbk:9" style="color:#ff8a78">ขายทุกชิ้น</button></div>
+ <div class="acts"><button class="act ${mx>0?'hot':'dis'}" data-a="mxfbgo"><span class="g">爐</span><span><b>หลอมรวด ×${MXFB.n===-1?mx:Math.min(MXFB.n,mx)} ต่อชนิด</b><small>ต่อชิ้น: ผลึก ×${mxFgNeed(g).osh} · ${matName('o',g)} ×${MXFO} · ${costH({s:mxFgNeed(g).s})}</small></span></button></div>`}
+function mxFbGo(){const g=MXFG,mx=mxFbMax(g),n=MXFB.n===-1?mx:Math.min(MXFB.n,mx),sl=['wpn','arm','acc'].filter(s=>MXFB.ss[s]);if(!n||!sl.length){toast('วัตถุดิบไม่พอ','war');return}
+ let kept=0,sold=0,v=0,best=-1,up=0;for(let i=0;i<n;i++)for(const s of sl){const it=mxForgeOne(g,s,1);if(!it)continue;if(it.g>g)up++;best=Math.max(best,it.pot);if(MXFB.keep===9||it.pot<MXFB.keep){S.inv.splice(S.inv.indexOf(it),1);v+=it.val||0;sold++}else kept++}
+ S.res.s+=v;banner('หลอมรวดเสร็จ',`เก็บ ${kept} · ขาย ${sold} (${nf(v)} หินวิญญาณ)${up?` · เกินขั้น ${up}`:''}`,`rgb(${mxCol(g)})`,3);log(`หลอมรวดขั้น${MXGN[g-11]}: เก็บ ${kept} ขาย ${sold} ได้ ${nf(v)} · ดีสุด ${best>=0?POT[best].n:'-'}`,'gold');save();try{openBld('smith')}catch(e){}}
+{const _ax=actX;actX=function(k,v,x){
+ if(k==='mxfg'){const st=here(),cap=mxFgCap(st),g=MXFG;if(!cap||g>cap||!SLOT[v])return true;if(!mxFgCan(g)){const c=mxFgNeed(g),D=dkS();toast((D.osh|0)<c.osh?'ผลึกทมิฬต้นกำเนิดไม่พอ · ได้จากแท่งหินบอสและแท่นผนึก':(S.mat.o[g]||0)<c.o?`${matName('o',g)}ไม่พอ (ต้องใช้ ×${MXFO})`:'หินวิญญาณไม่พอ','war');return true}mxForgeOne(g,v);save();openBld('smith');return true}
+ if(k==='mxfbs'){MXFB.ss[v]=!MXFB.ss[v];openBld('smith');return true}if(k==='mxfbn'){MXFB.n=+v;openBld('smith');return true}if(k==='mxfbk'){MXFB.keep=+v;openBld('smith');return true}if(k==='mxfbgo'){mxFbGo();return true}
+ return _ax.apply(this,arguments)}}
+// put the batch section in place of the hidden normal one while a new grade is picked
+{const _fh=forgeH;forgeH=function(st){let h=_fh.apply(this,arguments);try{if(st&&st.w==='MX'&&MXFGM&&mxFgCap(st))h=h.replace(/<p class="note">หลอมรวดและวัตถุดิบดาราใช้กับขั้น 1-10[^<]*<\/p>/,mxFbH(MXFG)+'<p class="note">วัตถุดิบดาราใช้กับขั้น 1-10 เท่านั้น</p>').replace('หลอมสำเร็จทุกครั้ง</p>',`หลอมสำเร็จทุกครั้ง · ได้ศักยภาพตามฝีมือช่าง${gsS().f?'และคัมภีร์':''} · มีโอกาสได้ของสูงกว่าขั้นที่เลือก ${Math.round((.1+((gsS().f&&gsS().f.g>11)?.01*gsS().f.g:0))*100)}%</p>`)}catch(e){console.error(e)}return h}}
+setTimeout(()=>{if(window.__G)Object.assign(window.__G,{mxForgeOne,mxFbGo,MXFB,gsCard:k=>gsCard(k),gsXpD:(k,v)=>gsXp(k,v)})},0);
 // ═════════════ HUD & panel
 function updTop(){const p=S.p;$('#h-realm').innerHTML=`<span style="color:${rCol(p.r)}">${rName(p.r,p.s)}</span>${p.inj>S.t?' <small style="color:#ff8a78;font:11px var(--f-body)">บาดเจ็บ</small>':''}`;
  $('#h-hp').style.width=clamp(p.hp/PS.mhp*100,0,100)+'%';$('#h-hpt').textContent=`${nf(Math.max(0,p.hp))}/${nf(PS.mhp)}`;
