@@ -100,3 +100,38 @@ galRumor=function(st){if(!S||!S.GX||!S.GX.oh)return null;const oh=S.GX.oh;if(oh.
  return pick([`เคยได้ยินตำนานว่าใน${g.name} มีดาวดวงหนึ่งชื่อ${s.name} ซ่อนรอยแยกมิติที่นำไปสู่ดาวต้นกำเนิด ไปถึงดาวนั้นแล้วถามคนในโรงเตี๊ยมดู`,`นักเดินทางคนหนึ่งเมาแล้วพูดว่า บน${s.name}แห่ง${g.name}${oh.city?` ไม่ไกลจาก${oh.city}`:''} มีแสงประหลาดวูบวาบในอากาศ`,`ว่ากันว่าผู้ใดเจอรอยแยกบน${s.name}แห่ง${g.name} จะได้พบของระดับสรรสร้าง`])};
 {const _it=innTopics;innTopics=function(st){const o=_it.apply(this,arguments);try{const t=o.find(x=>x.q==='รอยแยกประหลาด');if(t){t.rare=0;o.splice(o.indexOf(t),1);o.unshift(t)}}catch(e){}return o}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{genGX,galRumor:st=>galRumor(st)})},0);
+// ═════════════ v155 แผนที่ดาราจักร (Kao): one map of every galaxy; tap a galaxy → its stars; tap a star → travel straight there.
+// Button #galb (星図) + key N, open once galOpen(). Travel only from open space/overworld (not dungeons, rifts, cities, fights).
+let GMSEL=null;
+const gmStars=g=>g.our?(S.O?S.O.stars:[]):g.stars;
+function gmCanTravel(){if(!SC)return false;if(typeof TRIB!=='undefined'&&TRIB)return false;return['world','galaxy','gspace','space'].includes(SC.kind)}
+function gmHere(){const cs=curStar();if(SC&&SC.kind==='gspace'&&SC.gal)return SC.gal.id;if(cs&&cs.gal)return cs.gal;if(cs&&!cs.inner&&S.O&&S.O.stars.includes(cs))return'x0';return'x0'}
+function openGalMap(){if(!S)return;if(!galOpen()){toast(`แผนที่ดาราจักรเปิดเมื่อถึง${REALM[GAL_R].n} ขั้นเก้า`,'war');return}const G=genGX();if(!GMSEL)GMSEL=gmHere()||'x0';
+ modal(headH('図','แผนที่ดาราจักร','แตะดาราจักรเพื่อดูดวงดาว · แตะดวงดาวเพื่อเดินทางไปทันที','#9fb4ff')+`<canvas id="gmc" width="960" height="660" style="width:100%;border-radius:8px;background:#05060f;cursor:pointer;touch-action:manipulation"></canvas><div id="gml"></div>`,1);
+ gmDraw();gmList();const c=$('#gmc');c.onclick=e=>{const b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*GXW,y=(e.clientY-b.top)/b.height*GXH;let best=null,bd=1e9;for(const g of G.gals){const d=hyp(g.x-x,g.y-y);if(d<bd){bd=d;best=g}}if(best&&bd<22){GMSEL=best.id;gmDraw();gmList()}}}
+function gmDraw(){const c=$('#gmc');if(!c||!S.GX)return;const g=c.getContext('2d'),k=c.width/GXW,here=gmHere(),oh=S.GX.oh,t=performance.now()/1000;g.fillStyle='#05060f';g.fillRect(0,0,c.width,c.height);
+ let sd=7;const rr=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};for(let i=0;i<260;i++){g.fillStyle=`rgba(255,255,255,${.15+rr()*.5})`;g.fillRect(rr()*c.width,rr()*c.height,1.3,1.3)}
+ for(const G of S.GX.gals){const X=G.x*k,Y=G.y*k,R=(5+G.t*1.6)*k,col=G.our?'#9fd8ff':GT[G.t].c;const gr=g.createRadialGradient(X,Y,0,X,Y,R*2.2);gr.addColorStop(0,col);gr.addColorStop(.35,col+'88');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(X,Y,R*2.2,0,6.283);g.fill();
+  if(G.id===GMSEL){g.strokeStyle='#ffe08a';g.lineWidth=2.5;g.beginPath();g.arc(X,Y,R*2.4,0,6.283);g.stroke()}
+  if(G.id===here){g.fillStyle='#7fffa0';g.beginPath();g.arc(X,Y-R*2.6,5,0,6.283);g.fill()}
+  if(G.fused){g.strokeStyle='#7fe0a0';g.lineWidth=1.5;g.setLineDash([4,4]);g.beginPath();g.arc(X,Y,R*2,0,6.283);g.stroke();g.setLineDash([])}
+  if(oh.found&&G.id===oh.gal){g.font='700 18px serif';g.textAlign='center';g.fillStyle='#ffe7a0';g.fillText('源',X+R*2.2,Y-R*1.6)}
+  g.font=`${G.id===GMSEL?700:400} ${G.id===GMSEL?15:12}px Anuphan, sans-serif`;g.textAlign='center';g.textBaseline='top';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.85)';const nm=G.name.replace('ดาราจักร','');g.strokeText(nm,X,Y+R*1.8);g.fillStyle=G.id===GMSEL?'#ffe08a':'#cfd8ff';g.fillText(nm,X,Y+R*1.8)}
+ g.textAlign='left';g.textBaseline='top';g.font='13px Anuphan, sans-serif';g.fillStyle='#cfd8ff';g.fillText('● เขียว = ท่านอยู่ที่นี่   วงทอง = เลือกอยู่   เส้นประ = หลอมรวมแล้ว'+(oh.found?'   源 = รอยแยกต้นกำเนิด':''),10,8)}
+function gmList(){const el=$('#gml');if(!el)return;const G=galById(GMSEL)||S.GX.gals[0],T=G.our?{n:'ดาราจักรของเรา',req:22}:GT[G.t],L=gmStars(G),cs=curStar(),can=gmCanTravel(),oh=S.GX.oh;
+ const lock=!G.our&&S.p.r<T.req;let h=`<h3 style="margin:8px 0 4px">${escH(G.name)} <small>${T.n}${G.fused?' · หลอมรวมแล้ว':''}</small></h3>`;
+ if(!can)h+=`<p class="note">ออกมาที่ผืนดาวหรือห้วงอวกาศก่อน จึงเดินทางได้ (ตอนนี้อยู่ใน${escH(SC&&SC.name||'สถานที่พิเศษ')})</p>`;
+ if(lock)h+=`<p class="note" style="color:#ffb070">ดาราจักรระดับนี้อันตรายมาก แนะนำขอบเขต${REALM[Math.min(MAXR,T.req)].n}ขึ้นไป</p>`;
+ h+=`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${G.our?'':`<button class="sbtn" data-a="gmgal:${G.id}" ${can?'':'disabled'}>🌌 ห้วงดาราจักรนี้</button>`}`;
+ const ord=L.slice().sort((a,b)=>a.t-b.t);for(const s of ord){const tg=[s.lord?'👑':s.own?'✓':'',s.kind==='demon'?'มาร':s.kind==='arr'?'ค่ายกล':'',oh.found&&s.id===oh.star?'源':''].filter(Boolean).join(' '),me=cs&&cs===s;
+  h+=`<button class="sbtn" data-a="gmgo:${s.id}" ${can&&!me?'':'disabled'} style="border-color:${(OT[s.t].col||['#888'])[0]}${me?';opacity:.6':''}">${escH(s.name)} <small>${OT[s.t].n}${tg?' · '+tg:''}${me?' · อยู่ที่นี่':''}</small></button>`}
+ if(oh.found){const o=S.GX.ostar;h+=`<button class="sbtn" data-a="gmgo:o0" ${can&&cs!==o?'':'disabled'} style="border-color:#ffe7a0">✦ ${escH(o.name)} <small>ผ่านรอยแยกที่ค้นพบแล้ว</small></button>`}
+ el.innerHTML=h+'</div>'}
+function gmGo(id){if(!gmCanTravel()){toast('ออกมาที่ผืนดาวหรือห้วงอวกาศก่อน','war');return}const s=findStar(id);if(!s)return;closeModal();toast(`เดินทางสู่${s.name}`,'gold');goStar(s)}
+{const _ax=actX;actX=function(k,v,x){if(k==='gmgo'){gmGo(v);return true}if(k==='gmgal'){if(!gmCanTravel()){toast('ออกมาที่ผืนดาวหรือห้วงอวกาศก่อน','war');return true}goGal(galById(v));return true}if(k==='galmap'){openGalMap();return true}return _ax(k,v,x)}}
+function galBtn(){let b=document.getElementById('galb');if(!S||!galOpen()){if(b)b.style.display='none';return}
+ if(!b){b=document.createElement('button');b.id='galb';b.title='แผนที่ดาราจักร (N)';b.style.cssText='position:fixed;left:14px;bottom:210px;z-index:4;width:46px;height:46px;border-radius:50%;border:2px solid #b9a8ff;background:rgba(12,14,34,.82);color:#e0d8ff;font:700 19px serif;box-shadow:0 0 12px rgba(150,130,255,.45);cursor:pointer;padding:0';b.textContent='図';
+  b.onclick=e=>{e.stopPropagation();openGalMap()};document.body.appendChild(b)}b.style.display=typeof ovlOpen!=='undefined'&&ovlOpen?'none':'block'}
+setInterval(()=>{try{galBtn()}catch(e){}},500);
+addEventListener('keydown',e=>{if(!S||(typeof ovlOpen!=='undefined'&&ovlOpen))return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;if(e.repeat)return;if(e.key==='n'||e.key==='N'||e.key==='ื')openGalMap()});
+setTimeout(()=>{if(window.__G)Object.assign(window.__G,{openGalMap,gmGo})},0);
