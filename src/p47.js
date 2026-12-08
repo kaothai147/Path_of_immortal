@@ -240,6 +240,10 @@ let MXFGM=0;
  if(!on){if(!cap){const n=nx.match(/<p class="note">[\s\S]*?<\/p>/);base+=n?n[0]:''}return base}
  const p0=base.indexOf('<p>วัตถุดิบระดับ'),a0=base.indexOf('<div class="acts">',p0),a1=a0<0?-1:base.indexOf('</div>',a0);if(p0<0||a1<0)return h;
  const note=(nx.match(/<p class="note">[\s\S]*?<\/p>/)||[''])[0],acts=nx.slice(nx.indexOf('<div class="acts">'));
- return base.slice(0,p0)+`<p>ขั้น <b style="color:rgb(${mxCol(MXFG)})">${MXGN[MXFG-11]}</b> · หลอมสำเร็จทุกครั้ง</p>`+note+acts+base.slice(a1+6)}catch(e){console.error(e);return h}}}
+ let out=base.slice(0,p0)+`<p>ขั้น <b style="color:rgb(${mxCol(MXFG)})">${MXGN[MXFG-11]}</b> · หลอมสำเร็จทุกครั้ง</p>`+note+acts+base.slice(a1+6);
+ {const b0=out.indexOf('<h3>หลอมรวด'),d0=out.indexOf('<h3>วัตถุดิบดารา</h3>');if(b0>=0){let d1=d0<0?-1:out.indexOf('<h3>',d0+5);if(d0>=0&&d1<0){const c=out.indexOf('</div>',out.indexOf('class="tsel"',d0));d1=c<0?-1:c+6}out=out.slice(0,b0)+'<p class="note">หลอมรวดและวัตถุดิบดาราใช้กับขั้น 1-10 เท่านั้น · กดเลข 1-10 เพื่อกลับไปหลอมปกติ</p>'+(d1<0?'':out.slice(d1))}}
+ return out}catch(e){console.error(e);return h}}}
 {const _ax=actX;actX=function(k,v,x){if(k==='mxfgs')MXFGM=1;else if(k==='fsel')MXFGM=0;return _ax.apply(this,arguments)}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{forgeHD:st=>forgeH(st),setMXFGM:v=>{MXFGM=v},modalD:h=>modal(h)})},0);
+// v167 (Kao): origin-realm monsters ×10 all stats, bosses (boss/lord/beast king) ×100
+{const _mk=mkFoe;mkFoe=function(L,w,x,y,o){const e=_mk.apply(this,arguments);try{if(e&&!e.civ&&w==='MX'&&!e.mxx){e.mxx=1;const m=(e.boss||e.lord||e.king)?100:10;e.atk*=m;e.def*=m;e.hp*=m;e.mhp*=m}}catch(x){}return e}}
