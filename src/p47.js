@@ -207,6 +207,20 @@ setInterval(()=>{try{if(!S||!NET.room)return;for(const p of glOthers()){const P=
 {const _ms=matShopH;matShopH=function(st){if(!(st&&st.w==='MX'))return _ms.apply(this,arguments);let h=_ms.apply(this,arguments);
  // drop grade 1-9 rows from the buy list (rows are <div class="it" ...>...</div></div> inside the first .shop)
  const i0=h.indexOf('<div class="shop">'),i1=h.indexOf('</div>'+'<h3>',i0);const head=h.slice(0,i0+18),buy=h.slice(i0+18,i1>0?i1:h.length),rest=i1>0?h.slice(i1):'';
- const rows=buy.split('<div class="it"').slice(1).map(r=>'<div class="it"'+r).filter(r=>r.includes('data-a="mb:o:10:')||r.includes('data-a="mb:h:10:'));
+ const rows=buy.split('<div class="it"').slice(1).map(r=>'<div class="it"'+r).filter(r=>/data-a="mb:[oh]:1[0-5]:/.test(r));
  return head.replace(/ขายถึงระดับ \d+/,'แดนต้นกำเนิด · ขายเฉพาะขั้นสรรสร้าง')+rows.join('')+rest}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{matShopH:st=>matShopH(st),cityTier:st=>cityTier(st)})},0);
+// v164 (Kao): materials for the new grades 11-15 (one ore + one herb per grade, named after the grade). MX monsters/sites already
+// dropped matTier 11-15 (gOf of r27+) but they had no names and never showed. MX markets sell grade 10 up to the continent's grade
+// (11 + continent index); the new-grade forge also needs ore of that grade ×4.
+ORE.push('ศิลานิลตื่นรู้','ผลึกจิตวิญญาณเทพ','เหล็กแปรธาตุนิรันดร์','แก่นศิลาเหนือสรรพสิ่ง','ศิลามหาจักรพรรดิ');
+HERB.push('บัวตื่นรู้','ดอกจิตวิญญาณเทพ','รากแปรธาตุนิรันดร์','ผลเหนือสรรพสิ่ง','บัวมหาจักรพรรดิสวรรค์');
+const mxShopT=st=>clamp(11+(st&&st.ci|0),11,15);
+{const _ct=cityTier;cityTier=function(st){if(st&&st.w==='MX')return mxShopT(st);return _ct.apply(this,arguments)}}
+{const _ms=matShopH;matShopH=function(st){if(!(st&&st.w==='MX'))return _ms.apply(this,arguments);const h=_ms.apply(this,arguments);
+ return h.replace(/แดนต้นกำเนิด · ขายเฉพาะขั้นสรรสร้าง/,`แดนต้นกำเนิด · ขายขั้นสรรสร้างถึงขั้น${MXGN[mxShopT(st)-11]||''}`)}}
+// new-grade forge (p46 mxfg) also takes ore of that grade ×4
+const MXFO=4;
+{const _ax=actX;actX=function(k,v,x){if(k==='mxfg'){const g=MXFG;if(g>=11&&(S.mat.o[g]||0)<MXFO){toast(`${matName('o',g)}ไม่พอ (ต้องใช้ ×${MXFO}) · ได้จากอสูรและแหล่งแร่ในแดนต้นกำเนิด หรือซื้อที่ตลาด`,'war');return true}
+ const n=S.inv.length,r=_ax.apply(this,arguments);if(S.inv.length>n&&g>=11)S.mat.o[g]-=MXFO;return r}return _ax.apply(this,arguments)}}
+{const _fh=forgeH;forgeH=function(st){let h=_fh.apply(this,arguments);try{if(st&&st.w==='MX'&&MXFG>=11){const nm=matName('o',MXFG),have=S.mat.o[MXFG]||0;h=h.replace(/<small>ผลึก ×(\d+) /g,`<small>ผลึก ×$1 · ${nm} ×${MXFO} (มี ${nf(have)}) `);if(have<MXFO)h=h.replace(/class="act hot" data-a="mxfg:/g,'class="act dis" data-a="mxfg:')}}catch(e){}return h}}

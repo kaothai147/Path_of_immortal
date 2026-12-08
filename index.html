@@ -1551,7 +1551,7 @@ function artsPanel(){const p=S.p;let h=`<h3>ช่องเคล็ดวิช
 let FSEL=1,ASEL=1;
 function matShopH(st){const T=cityTier(st);let h=`<h3>วัตถุดิบ · เมืองระดับ${GRD[T].n} ขายถึงระดับ ${T}</h3><div class="shop">`;
  for(let g=1;g<=T;g++)for(const k of['o','h']){const c=matPrice(g);h+=`<div class="it" style="--gc:${GRD[g].c}"><span class="g" style="color:${GRD[g].c}">${k==='o'?'鐵':'藥'}</span><div><b style="color:${GRD[g].c}">${matName(k,g)}</b><small>${k==='o'?'แร่หลอมศาสตรา':'สมุนไพรปรุงยา'} ระดับ${GRD[g].n} · มีอยู่ ${nf(S.mat[k][g]||0)}</small></div><div class="bs"><button class="sbtn hot" data-a="mb:${k}:${g}:1">ซื้อ ${costH({s:c})}</button><button class="sbtn" data-a="mb:${k}:${g}:5">×5</button><button class="sbtn" data-a="qty:mb:${k}:${g}">จำนวน…</button></div></div>`}
- h+=`</div>`;const held=[];for(const k of['o','h'])for(let g=1;g<=10;g++)if(S.mat[k][g]>0)held.push([k,g]);
+ h+=`</div>`;const held=[];for(const k of["o","h"])for(let g=1;g<=15;g++)if(S.mat[k][g]>0)held.push([k,g]);
  if(held.length)h+=`<h3>ขายวัตถุดิบ (ราคา 40%)</h3><div class="shop">${held.map(([k,g])=>`<div class="it"><span class="g" style="color:${GRD[g].c}">${k==='o'?'鐵':'藥'}</span><div><b style="color:${GRD[g].c}">${matName(k,g)} ×${nf(S.mat[k][g])}</b><small>ชิ้นละ ${nf(Math.round(matPrice(g)*.4))} หินวิญญาณ</small></div><div class="bs"><button class="sbtn" data-a="ms:${k}:${g}:1">ขาย 1</button><button class="sbtn" data-a="ms:${k}:${g}:0">ขายหมด</button></div></div>`).join('')}</div>`;
  return h}
 function tierSel(cur,cap,key){let h='<div class="tsel">';for(let g=1;g<=10;g++)h+=`<button class="sbtn ${g===cur?'hot':''} ${g>cap?'dis':''}" data-a="${key}:${g}" style="color:${g===cur?'':GRD[g].c}">${g}</button>`;return h+'</div>'}
@@ -1734,7 +1734,7 @@ function goSite(s){const K=SITE[s.kind],org=s.kind==='origin';if(org&&S.day<s.un
 function siteClear(e){const s=SC.site;s.until=S.day+ri(3,5);for(const it of SC.items)it.locked=0;SC.objs.push({k:'exit',...nearWalk(SC,e.x+1.5,e.y),r:1.3,portal:1});if(s.kind==='origin'){s.until=S.day+7;SC.objs.push({k:'pool',x:e.x,y:e.y,r:1.6});setTimeout(()=>toast('บ่อชำระล้างปรากฏขึ้น ณ จุดที่อสูรล้ม','gold'),1500)}
  banner('ปราบผู้เฝ้า',`${s.name} · เก็บทรัพยากรได้แล้ว`,SITE[s.kind].c,2.4,1);log(`ปราบผู้เฝ้า${s.name} ทรัพยากรทั้งหมดเปิดให้เก็บ`,'gold');sparks(e.x,e.y,SITE[s.kind].c,30,1,4)}
 function siteGather(it){if(it.locked){if(!(SC.lockT>S.t)){SC.lockT=S.t+1.5;floatTxt(it.x,it.y-.8,'ต้องสังหารผู้เฝ้าก่อน','#ff8a78')}return}
- SC.items=SC.items.filter(x=>x!==it);const g=clamp(matTier(it.L)+(R()<.12?1:0),1,8),k=it.k==='ore'?'o':'h',n=ri(2,4)*RMd();addMat(k,g,n);let t=`+${matName(k,g)} ×${n}`;
+ SC.items=SC.items.filter(x=>x!==it);const g=clamp(matTier(it.L)+(R()<.12?1:0),1,SC&&SC.w==="MX"?15:8),k=it.k==='ore'?'o':'h',n=ri(2,4)*RMd();addMat(k,g,n);let t=`+${matName(k,g)} ×${n}`;
  if(it.stone){const st=Math.round(6*V(rsOf(it.L)[0])*(.8+R()*.5));S.res.s+=st;t+=` · หินวิญญาณ ${nf(st)}`}floatTxt(it.x,it.y-.6,t,GRD[g].c);sparks(it.x,it.y,k==='o'?'#ffd27a':'#9fffd0',8,1,2);
  if(k==='h')for(const q of S.q)if(q.k==='herb'&&q.w===SC.w)qProg(q,1);if(!SC.items.some(i=>i.site))toast(`เก็บทรัพยากรใน${(SC.site||SC.ref||{}).name||"ที่นี่"}หมดแล้ว`,'gold')}
 function drawSite(o,t){const s=o.ref,K=SITE[s.kind],dead=S.day<s.until;if(s.kind==='herb'){drawSpr(deco('herb'),o.x-.5,o.y+.4,1.4);drawSpr(deco('herb'),o.x+.5,o.y+.5,1.2);drawSpr(deco('bloss'),o.x,o.y,1)}else drawSpr(caveIcon('cave'),o.x,o.y+.5,1.1);
@@ -7955,9 +7955,23 @@ setInterval(()=>{try{if(!S||!NET.room)return;for(const p of glOthers()){const P=
 {const _ms=matShopH;matShopH=function(st){if(!(st&&st.w==='MX'))return _ms.apply(this,arguments);let h=_ms.apply(this,arguments);
  // drop grade 1-9 rows from the buy list (rows are <div class="it" ...>...</div></div> inside the first .shop)
  const i0=h.indexOf('<div class="shop">'),i1=h.indexOf('</div>'+'<h3>',i0);const head=h.slice(0,i0+18),buy=h.slice(i0+18,i1>0?i1:h.length),rest=i1>0?h.slice(i1):'';
- const rows=buy.split('<div class="it"').slice(1).map(r=>'<div class="it"'+r).filter(r=>r.includes('data-a="mb:o:10:')||r.includes('data-a="mb:h:10:'));
+ const rows=buy.split('<div class="it"').slice(1).map(r=>'<div class="it"'+r).filter(r=>/data-a="mb:[oh]:1[0-5]:/.test(r));
  return head.replace(/ขายถึงระดับ \d+/,'แดนต้นกำเนิด · ขายเฉพาะขั้นสรรสร้าง')+rows.join('')+rest}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{matShopH:st=>matShopH(st),cityTier:st=>cityTier(st)})},0);
+// v164 (Kao): materials for the new grades 11-15 (one ore + one herb per grade, named after the grade). MX monsters/sites already
+// dropped matTier 11-15 (gOf of r27+) but they had no names and never showed. MX markets sell grade 10 up to the continent's grade
+// (11 + continent index); the new-grade forge also needs ore of that grade ×4.
+ORE.push('ศิลานิลตื่นรู้','ผลึกจิตวิญญาณเทพ','เหล็กแปรธาตุนิรันดร์','แก่นศิลาเหนือสรรพสิ่ง','ศิลามหาจักรพรรดิ');
+HERB.push('บัวตื่นรู้','ดอกจิตวิญญาณเทพ','รากแปรธาตุนิรันดร์','ผลเหนือสรรพสิ่ง','บัวมหาจักรพรรดิสวรรค์');
+const mxShopT=st=>clamp(11+(st&&st.ci|0),11,15);
+{const _ct=cityTier;cityTier=function(st){if(st&&st.w==='MX')return mxShopT(st);return _ct.apply(this,arguments)}}
+{const _ms=matShopH;matShopH=function(st){if(!(st&&st.w==='MX'))return _ms.apply(this,arguments);const h=_ms.apply(this,arguments);
+ return h.replace(/แดนต้นกำเนิด · ขายเฉพาะขั้นสรรสร้าง/,`แดนต้นกำเนิด · ขายขั้นสรรสร้างถึงขั้น${MXGN[mxShopT(st)-11]||''}`)}}
+// new-grade forge (p46 mxfg) also takes ore of that grade ×4
+const MXFO=4;
+{const _ax=actX;actX=function(k,v,x){if(k==='mxfg'){const g=MXFG;if(g>=11&&(S.mat.o[g]||0)<MXFO){toast(`${matName('o',g)}ไม่พอ (ต้องใช้ ×${MXFO}) · ได้จากอสูรและแหล่งแร่ในแดนต้นกำเนิด หรือซื้อที่ตลาด`,'war');return true}
+ const n=S.inv.length,r=_ax.apply(this,arguments);if(S.inv.length>n&&g>=11)S.mat.o[g]-=MXFO;return r}return _ax.apply(this,arguments)}}
+{const _fh=forgeH;forgeH=function(st){let h=_fh.apply(this,arguments);try{if(st&&st.w==='MX'&&MXFG>=11){const nm=matName('o',MXFG),have=S.mat.o[MXFG]||0;h=h.replace(/<small>ผลึก ×(\d+) /g,`<small>ผลึก ×$1 · ${nm} ×${MXFO} (มี ${nf(have)}) `);if(have<MXFO)h=h.replace(/class="act hot" data-a="mxfg:/g,'class="act dis" data-a="mxfg:')}}catch(e){}return h}}
 // ═════════════ HUD & panel
 function updTop(){const p=S.p;$('#h-realm').innerHTML=`<span style="color:${rCol(p.r)}">${rName(p.r,p.s)}</span>${p.inj>S.t?' <small style="color:#ff8a78;font:11px var(--f-body)">บาดเจ็บ</small>':''}`;
  $('#h-hp').style.width=clamp(p.hp/PS.mhp*100,0,100)+'%';$('#h-hpt').textContent=`${nf(Math.max(0,p.hp))}/${nf(PS.mhp)}`;
@@ -8000,7 +8014,7 @@ function panelHTML(){const p=S.p;let h='';
   h+=`<h3>วิชาต่อสู้ที่เรียนแล้ว</h3>`;if(!p.techs.length)h+=`<p class="sub">ยังไม่มีวิชา ซื้อได้ที่หอคัมภีร์ในเมือง หรือหาได้จากหีบในถ้ำและมิติลับ</p>`;
   for(const t of p.techs){const sl=p.on.indexOf(t.id),c=tUpCost(t);h+=`<div class="it ${sl>=0?'on':''}" style="--gc:${GRD[t.g].c}"><span class="g" style="color:${ELC[t.el]}">${TT[t.t].g}</span><div><b style="color:${GRD[t.g].c}">${techName(t)} <span class="sub">ระดับ ${t.lv}/${tCap()} · <span style="color:${tStage(t)[2]}">${tStage(t)[1]}</span></span></b><small>${gN(t)} · ธาตุ${t.el}${matchEl(t.el)?' ตรงราก':''} · ${TT[t.t].d} · พลัง ×${techM(t).toFixed(1)} · คูลดาวน์ ${techCd(t).toFixed(1)}วิ · ใช้พลัง ${TT[t.t].sp}${t.lv>=tCap()&&t.lv<60?` · ระดับถัดไปเปิดที่${REALM[TLV.find(x=>x[0]>t.lv)[3]].n}`:''}</small></div>
    <div class="bs">${[0,1,2,3].map(i=>`<button class="sbtn ${sl===i?'hot':''}" data-a="son:${t.id}:${i}">${i+1}</button>`).join('')}${t.lv<tCap()?`<button class="sbtn" data-a="tup:${t.id}" title="ฝึกวิชาให้ชำนาญขึ้น">ฝึก ${costH(c)}</button>`:''}<button class="sbtn warn" data-a="tforget:${t.id}" title="ลืมวิชานี้">✕</button></div></div>`}}
- else if(tab==='inv'){h+=arrPanel();const ms=[];for(const k of['o','h'])for(let g=1;g<=10;g++)if(S.mat[k][g]>0)ms.push(matH(k,g,S.mat[k][g]));h+=`<h3>วัตถุดิบ</h3><div class="card mats">${ms.join('')||'<span class="sub">ยังไม่มีแร่หรือสมุนไพร · เก็บได้บนแผนที่ (ผลึกเรืองแสง/สมุนไพร) ซื้อได้ที่ตลาด หรือได้จากศัตรู</span>'}</div>`;h+=`<h3>ที่สวมใส่</h3>`;for(const s in SLOT){const it=S.inv.find(i=>i.id===p.eq[s]);h+=`<div class="row"><span class="k">${SLOT[s].n}</span><span>${it?`<span style="color:${GRD[it.g].c}">${it.n}${it.lv?' +'+it.lv:''}</span>`:'—'}</span></div>`}
+ else if(tab==='inv'){h+=arrPanel();const ms=[];for(const k of["o","h"])for(let g=1;g<=15;g++)if(S.mat[k][g]>0)ms.push(matH(k,g,S.mat[k][g]));h+=`<h3>วัตถุดิบ</h3><div class="card mats">${ms.join('')||'<span class="sub">ยังไม่มีแร่หรือสมุนไพร · เก็บได้บนแผนที่ (ผลึกเรืองแสง/สมุนไพร) ซื้อได้ที่ตลาด หรือได้จากศัตรู</span>'}</div>`;h+=`<h3>ที่สวมใส่</h3>`;for(const s in SLOT){const it=S.inv.find(i=>i.id===p.eq[s]);h+=`<div class="row"><span class="k">${SLOT[s].n}</span><span>${it?`<span style="color:${GRD[it.g].c}">${it.n}${it.lv?' +'+it.lv:''}</span>`:'—'}</span></div>`}
   h+=`<h3 style="display:flex;justify-content:space-between;align-items:center">ของวิเศษในถุง (${S.inv.length})${S.inv.length?'<button class="sbtn hot" data-a="bulk">ขายรวม</button>':''}</h3>`;if(!S.inv.length)h+=`<p class="sub">ถุงว่างเปล่า ของวิเศษได้จากหีบสมบัติ ศัตรู และหอศาสตรา</p>`;
   if(S.inv.length>150)h+=`<p class="note">แสดง 150 ชิ้นที่ดีที่สุดจาก ${S.inv.length} ชิ้น · ใช้ปุ่มขายรวมเพื่อล้างถุง</p>`;for(const it of S.inv.slice().sort((a,b)=>b.g-a.g||(b.pot||0)-(a.pot||0)||(b.val||0)-(a.val||0)).slice(0,150)){const on=Object.values(p.eq).includes(it.id);h+=`<div class="it ${on?'on':''}" style="--gc:${GRD[it.g].c}"><span class="g" style="color:${ELC[it.el]}">${SLOT[it.s].g}</span><div><b style="color:${GRD[it.g].c}">${it.n}${it.lv?' +'+it.lv:''}</b><small>${SLOT[it.s].n} ${gN(it)} · ธาตุ${it.el}${matchEl(it.el)?' (ตรงราก ×1.5)':''} · ${itStat(it)}</small></div><div class="bs"><button class="sbtn ${on?'hot':''}" data-a="eq:${it.id}">${on?'ถอด':'สวม'}</button>${on?'':`<button class="sbtn" data-a="sellit:${it.id}">ขาย</button>`}</div></div>`}}
  else if(tab==='dom'){const mine=allSt().filter(s=>s.own);const mem=findSt(p.member);

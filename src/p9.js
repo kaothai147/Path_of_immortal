@@ -91,7 +91,7 @@ function artsPanel(){const p=S.p;let h=`<h3>ช่องเคล็ดวิช
 let FSEL=1,ASEL=1;
 function matShopH(st){const T=cityTier(st);let h=`<h3>วัตถุดิบ · เมืองระดับ${GRD[T].n} ขายถึงระดับ ${T}</h3><div class="shop">`;
  for(let g=1;g<=T;g++)for(const k of['o','h']){const c=matPrice(g);h+=`<div class="it" style="--gc:${GRD[g].c}"><span class="g" style="color:${GRD[g].c}">${k==='o'?'鐵':'藥'}</span><div><b style="color:${GRD[g].c}">${matName(k,g)}</b><small>${k==='o'?'แร่หลอมศาสตรา':'สมุนไพรปรุงยา'} ระดับ${GRD[g].n} · มีอยู่ ${nf(S.mat[k][g]||0)}</small></div><div class="bs"><button class="sbtn hot" data-a="mb:${k}:${g}:1">ซื้อ ${costH({s:c})}</button><button class="sbtn" data-a="mb:${k}:${g}:5">×5</button><button class="sbtn" data-a="qty:mb:${k}:${g}">จำนวน…</button></div></div>`}
- h+=`</div>`;const held=[];for(const k of['o','h'])for(let g=1;g<=10;g++)if(S.mat[k][g]>0)held.push([k,g]);
+ h+=`</div>`;const held=[];for(const k of["o","h"])for(let g=1;g<=15;g++)if(S.mat[k][g]>0)held.push([k,g]);
  if(held.length)h+=`<h3>ขายวัตถุดิบ (ราคา 40%)</h3><div class="shop">${held.map(([k,g])=>`<div class="it"><span class="g" style="color:${GRD[g].c}">${k==='o'?'鐵':'藥'}</span><div><b style="color:${GRD[g].c}">${matName(k,g)} ×${nf(S.mat[k][g])}</b><small>ชิ้นละ ${nf(Math.round(matPrice(g)*.4))} หินวิญญาณ</small></div><div class="bs"><button class="sbtn" data-a="ms:${k}:${g}:1">ขาย 1</button><button class="sbtn" data-a="ms:${k}:${g}:0">ขายหมด</button></div></div>`).join('')}</div>`;
  return h}
 function tierSel(cur,cap,key){let h='<div class="tsel">';for(let g=1;g<=10;g++)h+=`<button class="sbtn ${g===cur?'hot':''} ${g>cap?'dis':''}" data-a="${key}:${g}" style="color:${g===cur?'':GRD[g].c}">${g}</button>`;return h+'</div>'}
@@ -274,7 +274,7 @@ function goSite(s){const K=SITE[s.kind],org=s.kind==='origin';if(org&&S.day<s.un
 function siteClear(e){const s=SC.site;s.until=S.day+ri(3,5);for(const it of SC.items)it.locked=0;SC.objs.push({k:'exit',...nearWalk(SC,e.x+1.5,e.y),r:1.3,portal:1});if(s.kind==='origin'){s.until=S.day+7;SC.objs.push({k:'pool',x:e.x,y:e.y,r:1.6});setTimeout(()=>toast('บ่อชำระล้างปรากฏขึ้น ณ จุดที่อสูรล้ม','gold'),1500)}
  banner('ปราบผู้เฝ้า',`${s.name} · เก็บทรัพยากรได้แล้ว`,SITE[s.kind].c,2.4,1);log(`ปราบผู้เฝ้า${s.name} ทรัพยากรทั้งหมดเปิดให้เก็บ`,'gold');sparks(e.x,e.y,SITE[s.kind].c,30,1,4)}
 function siteGather(it){if(it.locked){if(!(SC.lockT>S.t)){SC.lockT=S.t+1.5;floatTxt(it.x,it.y-.8,'ต้องสังหารผู้เฝ้าก่อน','#ff8a78')}return}
- SC.items=SC.items.filter(x=>x!==it);const g=clamp(matTier(it.L)+(R()<.12?1:0),1,8),k=it.k==='ore'?'o':'h',n=ri(2,4)*RMd();addMat(k,g,n);let t=`+${matName(k,g)} ×${n}`;
+ SC.items=SC.items.filter(x=>x!==it);const g=clamp(matTier(it.L)+(R()<.12?1:0),1,SC&&SC.w==="MX"?15:8),k=it.k==='ore'?'o':'h',n=ri(2,4)*RMd();addMat(k,g,n);let t=`+${matName(k,g)} ×${n}`;
  if(it.stone){const st=Math.round(6*V(rsOf(it.L)[0])*(.8+R()*.5));S.res.s+=st;t+=` · หินวิญญาณ ${nf(st)}`}floatTxt(it.x,it.y-.6,t,GRD[g].c);sparks(it.x,it.y,k==='o'?'#ffd27a':'#9fffd0',8,1,2);
  if(k==='h')for(const q of S.q)if(q.k==='herb'&&q.w===SC.w)qProg(q,1);if(!SC.items.some(i=>i.site))toast(`เก็บทรัพยากรใน${(SC.site||SC.ref||{}).name||"ที่นี่"}หมดแล้ว`,'gold')}
 function drawSite(o,t){const s=o.ref,K=SITE[s.kind],dead=S.day<s.until;if(s.kind==='herb'){drawSpr(deco('herb'),o.x-.5,o.y+.4,1.4);drawSpr(deco('herb'),o.x+.5,o.y+.5,1.2);drawSpr(deco('bloss'),o.x,o.y,1)}else drawSpr(caveIcon('cave'),o.x,o.y+.5,1.1);
