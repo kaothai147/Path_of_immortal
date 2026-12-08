@@ -108,7 +108,7 @@ setTimeout(()=>{if(window.__G)Object.assign(window.__G,{dsGive:()=>dsGive(),dsbS
 // ═════════════ v154 (Kao: "รอยแยกประหลาด" rumour never showed): the topic is now always in every tavern once you can travel
 // the galaxy (r>=GAL_R) until the origin star is fused; on the rift's own star it always gives direction + distance; elsewhere
 // it names galaxy + star (+ nearest city). Common knowledge (rare 0) so most patrons know it.
-galRumor=function(st){if(!S||!S.GX||!S.GX.oh)return null;const oh=S.GX.oh;if(oh.fused)return null;const cs=SC&&(SC.star||(typeof isSW==='function'&&isSW(SC.w)?swStar(SC.w):null))||curStar();
+galRumor=function(st){if(!S||!S.GX||!S.GX.oh)return null;const oh=S.GX.oh;if(oh.fused||mxOnOrigin())return null;const cs=SC&&(SC.star||(typeof isSW==='function'&&isSW(SC.w)?swStar(SC.w):null))||curStar();
  if(cs&&cs.id===oh.star&&!cs.inner){const D=S.W[SC.w],o=D&&D.orc;const wh=o&&st?`ทาง${dirTH(o.x-st.x,o.y-st.y)} ห่างไปราว ${Math.round(hyp(o.x-st.x,o.y-st.y))} ลี้`:'ไม่ไกลจากที่นี่';
   return pick([`ชาวบ้านเตือนกันว่า${wh} มีรอยแยกประหลาดลอยอยู่กลางอากาศ ใครเข้าใกล้ล้วนไม่ได้กลับมา`,`นักล่าอสูรเล่าว่าเห็นแสงสีขาวทองวูบวาบ${wh} แรงกดดันจากรอยแยกนั้นทำให้เขาขาสั่นจนเดินไม่ได้`,`มีรอยแยกมิติอันตรายยิ่งอยู่${wh} เบื้องหลังคือดาวต้นกำเนิด แม้แต่ผู้อาวุโสยังไม่กล้าเข้าใกล้`])}
  if(S.p.r<GAL_R)return null;const g=galById(oh.gal),s=galFind(oh.star);if(!g||!s)return null;
@@ -162,3 +162,15 @@ function dsCapTick(){const D=S&&S.dst;if(!D||!D.g)return;const cap=dsCapG();
 setInterval(()=>{try{if(S&&SC)dsCapTick()}catch(e){}},1000);
 {const _c=cast;cast=function(slot){try{const t=S&&techOf(S.p.on[slot]);if(t&&DSU[t.t]&&S.dst&&S.dst.g<DSU[t.t]){toast(`ต้องให้คัมภีร์ดาราทมิฬถึงขั้น${dsGN(DSU[t.t])}ก่อน`,'war');return}}catch(e){}return _c.apply(this,arguments)}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{dsCapTick})},0);
+// v159 (Kao): tavern topic "ประตูเงียบงัน" — on ดาวต้นกำเนิด always (direction + distance + what the key needs);
+// elsewhere from สรรสร้าง (r>=CS_R) points to ดาวต้นกำเนิด. Common knowledge, listed first. Hidden once the player has passed it.
+function sgRumor(st){if(!S)return null;const k=S.mxKey|0,kh=k>=2?'กุญแจของท่านตื่นแล้ว แค่ก้าวลงสู่วังน้ำวนกลางลานก็จะผ่านไปได้':k===1?'ได้ยินว่ากุญแจที่หลับใหลจะตื่นเมื่อผู้ถือถึงสรรสร้างขั้นเก้าและวิถีสวรรค์ชั้นเก้า':'ต้องมีกุญแจที่ร่วงจากอสูรแปดกรวิญญาณเทพแห่งแดนวิญญาณเทพ';
+ const D=SC&&S.W[SC.w];if(mxOnOrigin()&&D&&D.mxgp&&st){const p=D.mxgp,wh=`ทาง${dirTH(p.x-st.x,p.y-st.y)} ห่างไปราว ${Math.round(hyp(p.x-st.x,p.y-st.y))} ลี้`;
+  return pick([`ลานหินจมดินที่${wh} คือประตูเงียบงัน ใต้ลานมีวังน้ำวนสีม่วงและเทพตาเดียวถูกโซ่ตรึงไว้ ${kh}`,`พวกนักแสวงบุญเล่าว่า${wh} มีบันไดดิ่งลงสู่ประตูที่ไม่มีเสียงใดดังออกมา ผู้ที่ผ่านไปได้จะถึงแดนต้นกำเนิดเส้นทางสวรรค์ ${kh}`,`อย่าเข้าใกล้ประตูเงียบงัน${wh} ถ้าไม่มีกุญแจแห่งการสรรสร้าง ${kh}`])}
+ if(S.p.r<CS_R)return null;return pick([`ตำนานว่าบนดาวต้นกำเนิด ที่อยู่หลังรอยแยกประหลาด มีประตูเงียบงันที่นำไปสู่แดนต้นกำเนิดเส้นทางสวรรค์ ${kh}`,`ผู้อาวุโสคนหนึ่งเคยเห็นประตูเงียบงันบนดาวต้นกำเนิด ไกลจากจุดลงดาว ใกล้นครที่อยู่สุดขอบ ${kh}`])}
+{const _it=innTopics;innTopics=function(st){const o=_it.apply(this,arguments);try{const r=sgRumor(st);if(r)o.unshift({q:'ประตูเงียบงัน',a:r,rare:0})}catch(e){}return o}}
+setTimeout(()=>{if(window.__G)Object.assign(window.__G,{sgRumor:st=>sgRumor(st)})},0);
+// fix: p44 placed the gate only when curStar() was already the origin star, but refreshWorldObjsOf runs before SC is set on arrival,
+// so the gate never appeared. Check the scene's own star instead.
+{const _r=refreshWorldObjsOf;refreshWorldObjsOf=function(sc){const r=_r.apply(this,arguments);try{const s=sc&&sc.kind==='world'&&isSW(sc.w)?swStar(sc.w):null;
+ if(s&&s.kind==='origin'&&S.W[sc.w]&&!sc.objs.some(o=>o.k==='mxgw')){const p=mxgPlace(sc);sc.objs.push({k:'mxgw',x:p.x,y:p.y,r:3,mc:'#b080ff',lab:'ประตูแห่งความเงียบ',use:openMxgW,draw:drawMxgW})}}catch(e){console.error(e)}return r}}
