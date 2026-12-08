@@ -7922,6 +7922,16 @@ setTimeout(()=>{if(window.__G)Object.assign(window.__G,{sgRumor:st=>sgRumor(st)}
 // so the gate never appeared. Check the scene's own star instead.
 {const _r=refreshWorldObjsOf;refreshWorldObjsOf=function(sc){const r=_r.apply(this,arguments);try{const s=sc&&sc.kind==='world'&&isSW(sc.w)?swStar(sc.w):null;
  if(s&&s.kind==='origin'&&S.W[sc.w]&&!sc.objs.some(o=>o.k==='mxgw')){const p=mxgPlace(sc);sc.objs.push({k:'mxgw',x:p.x,y:p.y,r:3,mc:'#b080ff',lab:'ประตูแห่งความเงียบ',use:openMxgW,draw:drawMxgW})}}catch(e){console.error(e)}return r}}
+// fix (Kao: "ลงบันได" did nothing in the main game): the gate modal's button used the test-panel action mxd:gate, which MX_MAIN turns off
+{const _ax=actX;actX=function(k,v,x){if(k==='mxd'&&v==='gate'){mxgGo();return true}return _ax.apply(this,arguments)}}
+// fix: in the main game MX had no way out (exit was a test button; the platform sits in the sealed centre). #iwx now says ออกจากแดนต้นกำเนิด → mxLeave.
+{const _i=iwxBtn;iwxBtn=function(){_i.apply(this,arguments);const b=document.getElementById('iwx');if(!b)return;
+ if(!b._mxh){b._mxh=1;b.addEventListener('click',e=>{if(b._m==='mx'){e.stopImmediatePropagation();closeModal();mxLeave()}},true)}
+ if(SC&&SC.w==='MX'&&SC.kind==='world'){if(b._m!=='mx'){b._m='mx';b.style.display='block';b.textContent='⟲ ออกจากแดนต้นกำเนิด'}}else if(b._m==='mx'){b._m=null;b.style.display='none'}}}
+// fix: the gate object leaked into worlds entered from the gate scene (curStar() was still the origin star then)
+{const _r=refreshWorldObjsOf;refreshWorldObjsOf=function(sc){const r=_r.apply(this,arguments);try{const s=sc&&isSW(sc.w)?swStar(sc.w):null;if(sc&&sc.objs&&!(s&&s.kind==='origin'))sc.objs=sc.objs.filter(o=>o.k!=='mxgw')}catch(e){}return r}}
+// leaving MX returns to the Silent Gate on the origin star (it used to fall back to the home world)
+{const _e=mxEnter;mxEnter=function(){try{const w=S.p.where;if(SC&&SC.kind==='dun'&&w&&w.id==='mxg'&&S.W[w.w]&&S.W[w.w].mxgp){const p=S.W[w.w].mxgp;S.mxBack={w:w.w,x:p.x,y:p.y+5}}}catch(e){}return _e.apply(this,arguments)}}
 // ═════════════ HUD & panel
 function updTop(){const p=S.p;$('#h-realm').innerHTML=`<span style="color:${rCol(p.r)}">${rName(p.r,p.s)}</span>${p.inj>S.t?' <small style="color:#ff8a78;font:11px var(--f-body)">บาดเจ็บ</small>':''}`;
  $('#h-hp').style.width=clamp(p.hp/PS.mhp*100,0,100)+'%';$('#h-hpt').textContent=`${nf(Math.max(0,p.hp))}/${nf(PS.mhp)}`;
