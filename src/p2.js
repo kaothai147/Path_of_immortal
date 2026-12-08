@@ -43,8 +43,9 @@ const QH=r=>r>=10?Math.pow(3,r-9):1;
 const qiNeed=(r,s)=>r<=0?40:Math.round(60*QF(r)*QH(r)*Math.pow(1.18,s-1));
 const Lof=(r,s)=>r<=0?0:(r-1)*STG+s;
 const rsOf=L=>L<1?[0,1]:[Math.min(MAXR,Math.floor((L-1)/STG)+1),L>MAXR*STG?STG:(L-1)%STG+1];
-const rName=(r,s)=>r<=0?REALM[0].n:`${REALM[r].n} ขั้น${THNUM[s]}`;
-const rShort=(r,s)=>r<=0?REALM[0].n:`${REALM[r].n} ${s}`;
+const rHide=r=>{try{return !!(S&&S.p&&r>S.p.r+2)}catch(e){return false}}; // v175 (Kao): beings more than 2 major realms above the player show ???
+const rName=(r,s)=>r<=0?REALM[0].n:rHide(r)?'???':`${REALM[r].n} ขั้น${THNUM[s]}`;
+const rShort=(r,s)=>r<=0?REALM[0].n:rHide(r)?'???':`${REALM[r].n} ${s}`;
 const rCol=r=>REALM[clamp(r,0,MAXR)].c;
 // tribulations from Golden Core upward; ascension to the next world at 7 and 12
 const ASC_I=7,ASC_G=12;

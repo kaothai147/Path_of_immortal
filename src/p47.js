@@ -217,7 +217,7 @@ function mxFogDraw(g,cx,cy,R,t,lab,k2){g.save();g.translate(cx,cy);g.rotate(t*.0
 // the first sighting of a peer is only recorded; a later higher r shows a banner + log for everyone online (any world).
 const BRKSEEN={};
 setInterval(()=>{try{if(!S||!NET.room)return;for(const p of glOthers()){const P=p.presence,r=clamp(P.r|0,0,MAXR),k=p.peer;if(BRKSEEN[k]==null){BRKSEEN[k]=r;continue}if(r<=BRKSEEN[k]){BRKSEEN[k]=Math.max(BRKSEEN[k],r);continue}BRKSEEN[k]=r;
- const nm=String(P.nm||'ผู้ฝึกตน').slice(0,16),rn=REALM[r]?REALM[r].n:'';banner(`${nm} ทะลวงขอบเขต!`,`ก้าวสู่${rn} · ฟ้าดินสั่นสะเทือน`,r>=27?'#d8c8ff':r>=22?'#ffd27a':'#9fe8ff',3.2,1);log(`📢 ${nm} ทะลวงสู่ขอบเขต${rn}!`,'gold')}}catch(e){}},2000);
+ const nm=String(P.nm||'ผู้ฝึกตน').slice(0,16),rn=rHide(r)?'???':REALM[r]?REALM[r].n:'';banner(`${nm} ทะลวงขอบเขต!`,`ก้าวสู่${rn} · ฟ้าดินสั่นสะเทือน`,r>=27?'#d8c8ff':r>=22?'#ffd27a':'#9fe8ff',3.2,1);log(`📢 ${nm} ทะลวงสู่ขอบเขต${rn}!`,'gold')}}catch(e){}},2000);
 // v163 (Kao): MX markets sold low grades (cityTier capped plain worlds at 8). In MX every city is tier 10 and the material shop lists สรรสร้าง (10) only.
 {const _ct=cityTier;cityTier=function(st){if(st&&st.w==='MX')return 10;return _ct.apply(this,arguments)}}
 {const _ms=matShopH;matShopH=function(st){if(!(st&&st.w==='MX'))return _ms.apply(this,arguments);let h=_ms.apply(this,arguments);
@@ -348,3 +348,4 @@ dsTitle=function(k){fxAdd({layer:'s',T:2.4,x:PL.x,y:PL.y,draw(f,p){const e=p<.12
  if(E&&E.g>=SOUL_GM&&D&&D.on&&!SOUL.on&&SC&&SC.kind!=='city'&&SC.kind!=='sect'&&S.p.hp>0)soulSummon(1)}catch(x){}}}
 {const _ax=actX;actX=function(k,v,x){if(k==='soulEq'){soulEquip(+v);dirty=1;return true}return _ax.apply(this,arguments)}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{soulD,soulXp,soulEquip,soulH:()=>soulH(),soulPG})},0);
+setTimeout(()=>{if(window.__G)Object.assign(window.__G,{rName,rShort})},0);

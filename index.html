@@ -361,8 +361,9 @@ const QH=r=>r>=10?Math.pow(3,r-9):1;
 const qiNeed=(r,s)=>r<=0?40:Math.round(60*QF(r)*QH(r)*Math.pow(1.18,s-1));
 const Lof=(r,s)=>r<=0?0:(r-1)*STG+s;
 const rsOf=L=>L<1?[0,1]:[Math.min(MAXR,Math.floor((L-1)/STG)+1),L>MAXR*STG?STG:(L-1)%STG+1];
-const rName=(r,s)=>r<=0?REALM[0].n:`${REALM[r].n} ขั้น${THNUM[s]}`;
-const rShort=(r,s)=>r<=0?REALM[0].n:`${REALM[r].n} ${s}`;
+const rHide=r=>{try{return !!(S&&S.p&&r>S.p.r+2)}catch(e){return false}}; // v175 (Kao): beings more than 2 major realms above the player show ???
+const rName=(r,s)=>r<=0?REALM[0].n:rHide(r)?'???':`${REALM[r].n} ขั้น${THNUM[s]}`;
+const rShort=(r,s)=>r<=0?REALM[0].n:rHide(r)?'???':`${REALM[r].n} ${s}`;
 const rCol=r=>REALM[clamp(r,0,MAXR)].c;
 // tribulations from Golden Core upward; ascension to the next world at 7 and 12
 const ASC_I=7,ASC_G=12;
@@ -7965,7 +7966,7 @@ function mxFogDraw(g,cx,cy,R,t,lab,k2){g.save();g.translate(cx,cy);g.rotate(t*.0
 // the first sighting of a peer is only recorded; a later higher r shows a banner + log for everyone online (any world).
 const BRKSEEN={};
 setInterval(()=>{try{if(!S||!NET.room)return;for(const p of glOthers()){const P=p.presence,r=clamp(P.r|0,0,MAXR),k=p.peer;if(BRKSEEN[k]==null){BRKSEEN[k]=r;continue}if(r<=BRKSEEN[k]){BRKSEEN[k]=Math.max(BRKSEEN[k],r);continue}BRKSEEN[k]=r;
- const nm=String(P.nm||'ผู้ฝึกตน').slice(0,16),rn=REALM[r]?REALM[r].n:'';banner(`${nm} ทะลวงขอบเขต!`,`ก้าวสู่${rn} · ฟ้าดินสั่นสะเทือน`,r>=27?'#d8c8ff':r>=22?'#ffd27a':'#9fe8ff',3.2,1);log(`📢 ${nm} ทะลวงสู่ขอบเขต${rn}!`,'gold')}}catch(e){}},2000);
+ const nm=String(P.nm||'ผู้ฝึกตน').slice(0,16),rn=rHide(r)?'???':REALM[r]?REALM[r].n:'';banner(`${nm} ทะลวงขอบเขต!`,`ก้าวสู่${rn} · ฟ้าดินสั่นสะเทือน`,r>=27?'#d8c8ff':r>=22?'#ffd27a':'#9fe8ff',3.2,1);log(`📢 ${nm} ทะลวงสู่ขอบเขต${rn}!`,'gold')}}catch(e){}},2000);
 // v163 (Kao): MX markets sold low grades (cityTier capped plain worlds at 8). In MX every city is tier 10 and the material shop lists สรรสร้าง (10) only.
 {const _ct=cityTier;cityTier=function(st){if(st&&st.w==='MX')return 10;return _ct.apply(this,arguments)}}
 {const _ms=matShopH;matShopH=function(st){if(!(st&&st.w==='MX'))return _ms.apply(this,arguments);let h=_ms.apply(this,arguments);
@@ -8096,6 +8097,7 @@ dsTitle=function(k){fxAdd({layer:'s',T:2.4,x:PL.x,y:PL.y,draw(f,p){const e=p<.12
  if(E&&E.g>=SOUL_GM&&D&&D.on&&!SOUL.on&&SC&&SC.kind!=='city'&&SC.kind!=='sect'&&S.p.hp>0)soulSummon(1)}catch(x){}}}
 {const _ax=actX;actX=function(k,v,x){if(k==='soulEq'){soulEquip(+v);dirty=1;return true}return _ax.apply(this,arguments)}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{soulD,soulXp,soulEquip,soulH:()=>soulH(),soulPG})},0);
+setTimeout(()=>{if(window.__G)Object.assign(window.__G,{rName,rShort})},0);
 // ═════════════ HUD & panel
 function updTop(){const p=S.p;$('#h-realm').innerHTML=`<span style="color:${rCol(p.r)}">${rName(p.r,p.s)}</span>${p.inj>S.t?' <small style="color:#ff8a78;font:11px var(--f-body)">บาดเจ็บ</small>':''}`;
  $('#h-hp').style.width=clamp(p.hp/PS.mhp*100,0,100)+'%';$('#h-hpt').textContent=`${nf(Math.max(0,p.hp))}/${nf(PS.mhp)}`;
