@@ -7798,6 +7798,56 @@ setTimeout(()=>{if(window.__G)Object.assign(window.__G,{soulGive,soulSummon,soul
 // ── v151: growing scriptures at their top grade (เหนือดาราจักร = grade 11) must beat the new grade-11 arts of their slot by ≥ ×1.5
 const GTOP=[['bm',['cult','atk','hp','def'],1.8],['ws',['atk','skm','cr'],1.5],['bd',['atk','def','hp'],1.4]];
 {const _ag=artAgg;artAgg=function(){const o=_ag.apply(this,arguments);try{if(!S)return o;for(const[k,ks,F]of GTOP){const B=S[k];if(!B||!B.on||B.g<11)continue;B.on=0;let o0;try{o0=_ag.apply(this,arguments)}finally{B.on=1}for(const s of ks){const d=(o[s]||0)-(o0[s]||0);if(d>0)o[s]+=d*(F-1)}}}catch(e){console.error(e)}return o}}
+// ── v153 (Kao): ดาราทมิฬสลายสวรรค์ (dst1) hold = channelled dark-star beam like เนตรโลหิตจ้องมอง: hold the key/button (>260 ms), steer with
+// joystick/WASD (the body stays put), drains qi each second, hits every .12 s along a 15-tile beam; tap still casts the normal skill.
+let DSB=null;
+const dsbSlot2=i=>{const t=techOf(S.p.on[i]);return t&&t.t==='dst1'?t:null};
+{const _p=bmhPress;bmhPress=function(i,kb){try{const t=S&&dsbSlot2(i);if(t&&dsOn()&&S.p.hp>0){DSB={i,t,t0:performance.now(),on:0,pid:kb?null:BMPID,ang:Math.atan2((PL.face||[1,0])[1],(PL.face||[1,0])[0]),tick:0,hitL:new Set()};
+  const tg=nearestFoe(14);if(tg)DSB.ang=Math.atan2(tg.y-.4-PL.y,tg.x-PL.x);return true}}catch(e){console.error(e)}return _p.apply(this,arguments)}}
+function dsbStart(){const B=DSB;if(S.p.sp<10){toast('พลังปราณไม่พอ','war');DSB=null;return}B.on=1;floatTxt(PL.x,PL.y-2.4,'✦ ดาราทมิฬสลายสวรรค์ · ลำแสงต่อเนื่อง','#d8c0ff');
+ const keep=f=>{if(DSB&&DSB.fx===B.fx)f.T=f.t+1;else if(!f.e2){f.e2=1;f.T=f.t+.3}};
+ B.fx=fxAdd({layer:'a',T:9999,x:PL.x,y:PL.y,upd(f){if(DSB&&DSB.fx===f)f.T=f.t+1;else if(!f.e2){f.e2=1;f.T=f.t+.3}},draw(f,p,t){dsbBeamDraw(f,t)}});
+ B.gfx=fxAdd({layer:'g',T:9999,x:PL.x,y:PL.y,upd:keep,draw(f,p,t){dsbGround(f,t)}});
+ B.sfx=fxAdd({layer:'s',T:9999,x:0,y:0,upd:keep,draw(f){const live=DSB&&DSB.fx===B.fx,a=live?Math.min(1,f.t*3):Math.max(0,(f.T-f.t)/.3);const W=cw,H=ch,g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.65,`rgba(20,8,60,${.3*a})`);g.addColorStop(1,`rgba(4,0,16,${.7*a})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}})}
+function dsbRelease(){if(!DSB)return;const B=DSB;DSB=null;if(!B.on){cast(B.i);return}const ex=PL.x+Math.cos(B.ang)*15,ey=PL.y-.5+Math.sin(B.ang)*15;shock(ex,ey+.4,'#d8c0ff',3,.5,0,8);sparks(ex,ey,'#e8d8ff',30,1,6);toast('หยุดลำแสงดาราทมิฬ','')}
+{const _a=bmhAim;bmhAim=function(mx,my,dt){const B=DSB;if(!B)return _a.apply(this,arguments);if(!B.on){if(performance.now()-B.t0<260)return false;dsbStart()}if(!DSB)return false;
+ const a0=B.ang;if(mx||my){const ta=Math.atan2(my,mx);let d=ta-B.ang;d=Math.atan2(Math.sin(d),Math.cos(d));B.ang+=clamp(d,-dt*4,dt*4)}PL.face=[Math.cos(B.ang),Math.sin(B.ang)];
+ const cost=Math.max(10,PS.msp*.1)*dt;if(S.p.sp<cost){S.p.sp=0;toast('พลังปราณหมด','war');dsbRelease();return true}S.p.sp-=cost;PL.med=false;
+ const ox=PL.x,oy=PL.y-.5,L=15,da=Math.atan2(Math.sin(B.ang-a0),Math.cos(B.ang-a0));
+ for(const e of SC.foes){if(e.dead||e.civ&&!e.aggro)continue;const vx=e.x-ox,vy=e.y-.4-oy,dd=hyp(vx,vy);if(dd>L+1)continue;const w=Math.atan2(1.5,Math.max(dd,.5)),ea=Math.atan2(vy,vx);const q=Math.atan2(Math.sin(ea-a0),Math.cos(ea-a0));if(q>=Math.min(0,da)-w&&q<=Math.max(0,da)+w||dd<1.5)B.hitL.add(e)}
+ B.tick-=dt;if(B.tick<=0){B.tick=.12;const m=techM(B.t)*(1+PS.A.skm)*.2;for(const e of B.hitL){if(e.dead)continue;hurtFoe(e,m,B.t.el);if(R()<.4)sparks(e.x,e.y-.5,'#d8c0ff',4,1,4);if(!e.dsbF||S.t-e.dsbF>.5){e.dsbF=S.t;shock(e.x,e.y-.4,'#b48cff',1.2,.3,0,3)}}
+  B.hitL.clear();sparks(ox+Math.cos(B.ang)*L,oy+Math.sin(B.ang)*L,'#e8d8ff',3,1,3)}
+ SHAKE=Math.max(SHAKE,1.4);return true}}
+addEventListener('keyup',e=>{if(DSB&&DSB.pid==null&&(e.key===String(DSB.i+1)||e.code==='Digit'+(DSB.i+1)))dsbRelease()});
+{const up=e=>{if(DSB&&DSB.pid!=null&&e.pointerId===DSB.pid)dsbRelease()};addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('blur',()=>{if(DSB)dsbRelease()})}
+function dsbGround(f,t){const live=DSB&&DSB.gfx===f,a=live?Math.min(1,f.t*4):Math.max(0,(f.T-f.t)/.3);if(a<=0)return;const z=TZ(),X=sx(PL.x),Y=sy(PL.y);ctx.save();ctx.globalCompositeOperation='lighter';
+ for(let r=0;r<3;r++){ctx.globalAlpha=a*(.55-.12*r);ctx.strokeStyle=r?'#7a50ff':'#d8c0ff';ctx.lineWidth=z*.08;ctx.beginPath();ctx.ellipse(X,Y,z*(1.6+r*.9),z*(.6+r*.33),0,0,6.283);ctx.stroke()}
+ for(let i=0;i<8;i++){const an=i/8*6.283+t*.8,x=X+Math.cos(an)*z*2.5,y=Y+Math.sin(an)*z*.92,s=z*.16;ctx.globalAlpha=a*.85;ctx.fillStyle='#e8d8ff';ctx.beginPath();ctx.moveTo(x,y-s);ctx.lineTo(x+s*.3,y);ctx.lineTo(x,y+s);ctx.lineTo(x-s*.3,y);ctx.closePath();ctx.fill()}ctx.restore();ctx.globalAlpha=1}
+function dsbBeamDraw(f,t){const live=DSB&&DSB.fx===f,ang=live?DSB.ang:(f.la||0);f.la=ang;const fade=live?Math.min(1,f.t*5):Math.max(0,(f.T-f.t)*3.3);if(fade<=0)return;
+ const z=TZ(),X0=sx(PL.x),Y0=sy(PL.y)-z*1.1,L=15*z,c=Math.cos(ang),s=Math.sin(ang),nx=-s,ny=c;ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+ // star core at the hands
+ const g0=ctx.createRadialGradient(X0,Y0,0,X0,Y0,z*1.6);g0.addColorStop(0,`rgba(255,255,255,${.9*fade})`);g0.addColorStop(.3,`rgba(190,150,255,${.6*fade})`);g0.addColorStop(1,'rgba(60,20,160,0)');ctx.fillStyle=g0;ctx.beginPath();ctx.arc(X0,Y0,z*1.6,0,6.283);ctx.fill();
+ // beam body: wide violet glow → white core
+ const W=z*(.9+.12*Math.sin(t*17));for(const[w,col,al]of[[W*2.4,'90,50,220',.22],[W*1.4,'150,110,255',.35],[W*.7,'210,190,255',.6],[W*.28,'255,255,255',.95]]){ctx.strokeStyle=`rgba(${col},${al*fade})`;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(X0,Y0);ctx.lineTo(X0+c*L,Y0+s*L);ctx.stroke()}
+ // twisting helix strands
+ for(const ph of[0,Math.PI]){ctx.strokeStyle=`rgba(200,170,255,${.7*fade})`;ctx.lineWidth=z*.12;ctx.beginPath();for(let i=0;i<=60;i++){const q=i/60,d=q*L,o=Math.sin(q*22-t*14+ph)*W*.85*(.4+.6*q);const x=X0+c*d+nx*o,y=Y0+s*d+ny*o;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+ // star sparks streaming along the beam
+ for(let i=0;i<26;i++){const q=(i*.137+t*1.6)%1,d=q*L,o=Math.sin(i*7.1+t*5)*W*1.2,x=X0+c*d+nx*o,y=Y0+s*d+ny*o,sz=z*(.08+.1*((i*3)%5)/5);ctx.globalAlpha=fade*(1-q*.5);ctx.fillStyle=i%3?'#e8d8ff':'#ffffff';ctx.beginPath();ctx.moveTo(x,y-sz*2);ctx.lineTo(x+sz*.5,y);ctx.lineTo(x,y+sz*2);ctx.lineTo(x-sz*.5,y);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(x-sz*2,y);ctx.lineTo(x,y+sz*.5);ctx.lineTo(x+sz*2,y);ctx.lineTo(x,y-sz*.5);ctx.closePath();ctx.fill()}
+ // impact bloom at the end
+ const EX=X0+c*L,EY=Y0+s*L,ge=ctx.createRadialGradient(EX,EY,0,EX,EY,z*2.4);ge.addColorStop(0,`rgba(255,255,255,${.8*fade})`);ge.addColorStop(.35,`rgba(180,140,255,${.5*fade})`);ge.addColorStop(1,'rgba(60,20,160,0)');ctx.globalAlpha=1;ctx.fillStyle=ge;ctx.beginPath();ctx.arc(EX,EY,z*2.4,0,6.283);ctx.fill();
+ ctx.strokeStyle=`rgba(216,192,255,${.6*fade})`;ctx.lineWidth=z*.1;const rr=z*(1.2+.6*((t*2)%1));ctx.beginPath();ctx.ellipse(EX,EY,rr,rr*.45,0,0,6.283);ctx.stroke();
+ ctx.restore();ctx.globalAlpha=1}
+setTimeout(()=>{if(window.__G)Object.assign(window.__G,{dsGive:()=>dsGive(),dsbState:()=>DSB&&{on:DSB.on,ang:DSB.ang}})},0);
+// ═════════════ v154 (Kao: "รอยแยกประหลาด" rumour never showed): the topic is now always in every tavern once you can travel
+// the galaxy (r>=GAL_R) until the origin star is fused; on the rift's own star it always gives direction + distance; elsewhere
+// it names galaxy + star (+ nearest city). Common knowledge (rare 0) so most patrons know it.
+galRumor=function(st){if(!S||!S.GX||!S.GX.oh)return null;const oh=S.GX.oh;if(oh.fused)return null;const cs=SC&&(SC.star||(typeof isSW==='function'&&isSW(SC.w)?swStar(SC.w):null))||curStar();
+ if(cs&&cs.id===oh.star&&!cs.inner){const D=S.W[SC.w],o=D&&D.orc;const wh=o&&st?`ทาง${dirTH(o.x-st.x,o.y-st.y)} ห่างไปราว ${Math.round(hyp(o.x-st.x,o.y-st.y))} ลี้`:'ไม่ไกลจากที่นี่';
+  return pick([`ชาวบ้านเตือนกันว่า${wh} มีรอยแยกประหลาดลอยอยู่กลางอากาศ ใครเข้าใกล้ล้วนไม่ได้กลับมา`,`นักล่าอสูรเล่าว่าเห็นแสงสีขาวทองวูบวาบ${wh} แรงกดดันจากรอยแยกนั้นทำให้เขาขาสั่นจนเดินไม่ได้`,`มีรอยแยกมิติอันตรายยิ่งอยู่${wh} เบื้องหลังคือดาวต้นกำเนิด แม้แต่ผู้อาวุโสยังไม่กล้าเข้าใกล้`])}
+ if(S.p.r<GAL_R)return null;const g=galById(oh.gal),s=galFind(oh.star);if(!g||!s)return null;
+ return pick([`เคยได้ยินตำนานว่าใน${g.name} มีดาวดวงหนึ่งชื่อ${s.name} ซ่อนรอยแยกมิติที่นำไปสู่ดาวต้นกำเนิด ไปถึงดาวนั้นแล้วถามคนในโรงเตี๊ยมดู`,`นักเดินทางคนหนึ่งเมาแล้วพูดว่า บน${s.name}แห่ง${g.name}${oh.city?` ไม่ไกลจาก${oh.city}`:''} มีแสงประหลาดวูบวาบในอากาศ`,`ว่ากันว่าผู้ใดเจอรอยแยกบน${s.name}แห่ง${g.name} จะได้พบของระดับสรรสร้าง`])};
+{const _it=innTopics;innTopics=function(st){const o=_it.apply(this,arguments);try{const t=o.find(x=>x.q==='รอยแยกประหลาด');if(t){t.rare=0;o.splice(o.indexOf(t),1);o.unshift(t)}}catch(e){}return o}}
+setTimeout(()=>{if(window.__G)Object.assign(window.__G,{genGX,galRumor:st=>galRumor(st)})},0);
 // ═════════════ HUD & panel
 function updTop(){const p=S.p;$('#h-realm').innerHTML=`<span style="color:${rCol(p.r)}">${rName(p.r,p.s)}</span>${p.inj>S.t?' <small style="color:#ff8a78;font:11px var(--f-body)">บาดเจ็บ</small>':''}`;
  $('#h-hp').style.width=clamp(p.hp/PS.mhp*100,0,100)+'%';$('#h-hpt').textContent=`${nf(Math.max(0,p.hp))}/${nf(PS.mhp)}`;
