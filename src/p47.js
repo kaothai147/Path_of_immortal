@@ -106,7 +106,7 @@ let GMSEL=null;
 const gmStars=g=>g.our?(S.O?S.O.stars:[]):g.stars;
 function gmCanTravel(){if(!SC)return false;if(typeof TRIB!=='undefined'&&TRIB)return false;return['world','galaxy','gspace','space'].includes(SC.kind)}
 function gmHere(){const cs=curStar();if(SC&&SC.kind==='gspace'&&SC.gal)return SC.gal.id;if(cs&&cs.gal)return cs.gal;if(cs&&!cs.inner&&S.O&&S.O.stars.includes(cs))return'x0';return'x0'}
-function openGalMap(){if(!S)return;if(!galOpen()){toast(`แผนที่ดาราจักรเปิดเมื่อถึง${REALM[GAL_R].n} ขั้นเก้า`,'war');return}const G=genGX();if(!GMSEL)GMSEL=gmHere()||'x0';
+function openGalMap(){if(!S)return;if(!S.gmap){toast('ยังไม่มีแผนที่ดาราจักร · ได้จากการปราบบอสดาว (โอกาส 10%)','war');return}if(!galOpen()){toast(`แผนที่ดาราจักรเปิดเมื่อถึง${REALM[GAL_R].n} ขั้นเก้า`,'war');return}const G=genGX();if(!GMSEL)GMSEL=gmHere()||'x0';
  modal(headH('図','แผนที่ดาราจักร','แตะดาราจักรเพื่อดูดวงดาว · แตะดวงดาวเพื่อเดินทางไปทันที','#9fb4ff')+`<canvas id="gmc" width="960" height="660" style="width:100%;border-radius:8px;background:#05060f;cursor:pointer;touch-action:manipulation"></canvas><div id="gml"></div>`,1);
  gmDraw();gmList();const c=$('#gmc');c.onclick=e=>{const b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*GXW,y=(e.clientY-b.top)/b.height*GXH;let best=null,bd=1e9;for(const g of G.gals){const d=hyp(g.x-x,g.y-y);if(d<bd){bd=d;best=g}}if(best&&bd<22){GMSEL=best.id;gmDraw();gmList()}}}
 function gmDraw(){const c=$('#gmc');if(!c||!S.GX)return;const g=c.getContext('2d'),k=c.width/GXW,here=gmHere(),oh=S.GX.oh,t=performance.now()/1000;g.fillStyle='#05060f';g.fillRect(0,0,c.width,c.height);
@@ -129,9 +129,11 @@ function gmList(){const el=$('#gml');if(!el)return;const G=galById(GMSEL)||S.GX.
  el.innerHTML=h+'</div>'}
 function gmGo(id){if(!gmCanTravel()){toast('ออกมาที่ผืนดาวหรือห้วงอวกาศก่อน','war');return}const s=findStar(id);if(!s)return;closeModal();toast(`เดินทางสู่${s.name}`,'gold');goStar(s)}
 {const _ax=actX;actX=function(k,v,x){if(k==='gmgo'){gmGo(v);return true}if(k==='gmgal'){if(!gmCanTravel()){toast('ออกมาที่ผืนดาวหรือห้วงอวกาศก่อน','war');return true}goGal(galById(v));return true}if(k==='galmap'){openGalMap();return true}return _ax(k,v,x)}}
-function galBtn(){let b=document.getElementById('galb');if(!S||!galOpen()){if(b)b.style.display='none';return}
+function galBtn(){let b=document.getElementById('galb');if(!S||!S.gmap||!galOpen()){if(b)b.style.display='none';return}
  if(!b){b=document.createElement('button');b.id='galb';b.title='แผนที่ดาราจักร (N)';b.style.cssText='position:fixed;left:14px;bottom:210px;z-index:4;width:46px;height:46px;border-radius:50%;border:2px solid #b9a8ff;background:rgba(12,14,34,.82);color:#e0d8ff;font:700 19px serif;box-shadow:0 0 12px rgba(150,130,255,.45);cursor:pointer;padding:0';b.textContent='図';
   b.onclick=e=>{e.stopPropagation();openGalMap()};document.body.appendChild(b)}b.style.display=typeof ovlOpen!=='undefined'&&ovlOpen?'none':'block'}
 setInterval(()=>{try{galBtn()}catch(e){}},500);
 addEventListener('keydown',e=>{if(!S||(typeof ovlOpen!=='undefined'&&ovlOpen))return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;if(e.repeat)return;if(e.key==='n'||e.key==='N'||e.key==='ื')openGalMap()});
-setTimeout(()=>{if(window.__G)Object.assign(window.__G,{openGalMap,gmGo})},0);
+setTimeout(()=>{if(window.__G)Object.assign(window.__G,{openGalMap,gmGo,oriftClear:e=>oriftClear(e)})},0);
+// v156 (Kao): the galaxy map must be found: 10% per star boss cleared (any star rift boss: core/boss/farm/treasure), kept in S.gmap.
+{const _oc=oriftClear;oriftClear=function(e){const rf=SC&&SC.orift;const r=_oc.apply(this,arguments);try{if(S&&!S.gmap&&rf&&rf.kind!=='gfuse'&&rf.kind!=='ofuse'&&Math.random()<.1){S.gmap=1;banner('แผนที่ดาราจักร','ได้รับจากบอสดาว · กดปุ่ม 図 หรือคีย์ N','#b9a8ff',3,1);log('ได้รับแผนที่ดาราจักร! เดินทางไปดวงดาวใดก็ได้ในพริบตา','gold');save()}}catch(x){}return r}}
