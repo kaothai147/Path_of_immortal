@@ -7945,6 +7945,19 @@ function mxFogDraw(g,cx,cy,R,t,lab,k2){g.save();g.translate(cx,cy);g.rotate(t*.0
   mxFogDraw(g,(MXCX-x0)*s,(MXCY-y0)*s,MXBR*s*1.02,performance.now()/1000,1,c.width/560);if(typeof frBig==='function')frBig(c)})}}catch(e){}return r}}
 {const _dm=drawMini;drawMini=function(){_dm.apply(this,arguments);try{if(!SC||SC.w!=='MX'||SC.kind!=='world'||S.mxOpen||!SC.ov)return;const W=mini.width,H=mini.height,span=MINI_SPAN,spanY=Math.round(span*H/W),k=W/span,vx=clamp(Math.round(PL.x-span/2),0,Math.max(0,SC.W-span)),vy=clamp(Math.round(PL.y-spanY/2),0,Math.max(0,SC.H-spanY));
   const X=(MXCX-vx)*k,Y=(MXCY-vy)*k,R=MXBR*k*1.02;if(X+R<0||Y+R<0||X-R>W||Y-R>H)return;mctx.save();mctx.beginPath();mctx.rect(0,0,W,H);mctx.clip();mxFogDraw(mctx,X,Y,R,performance.now()/1000,0,1);mctx.restore()}catch(e){}}}
+// v162 (Kao): announce when an online player breaks through to a new major realm. Uses the realm (r) already in the global presence:
+// the first sighting of a peer is only recorded; a later higher r shows a banner + log for everyone online (any world).
+const BRKSEEN={};
+setInterval(()=>{try{if(!S||!NET.room)return;for(const p of glOthers()){const P=p.presence,r=clamp(P.r|0,0,MAXR),k=p.peer;if(BRKSEEN[k]==null){BRKSEEN[k]=r;continue}if(r<=BRKSEEN[k]){BRKSEEN[k]=Math.max(BRKSEEN[k],r);continue}BRKSEEN[k]=r;
+ const nm=String(P.nm||'ผู้ฝึกตน').slice(0,16),rn=REALM[r]?REALM[r].n:'';banner(`${nm} ทะลวงขอบเขต!`,`ก้าวสู่${rn} · ฟ้าดินสั่นสะเทือน`,r>=27?'#d8c8ff':r>=22?'#ffd27a':'#9fe8ff',3.2,1);log(`📢 ${nm} ทะลวงสู่ขอบเขต${rn}!`,'gold')}}catch(e){}},2000);
+// v163 (Kao): MX markets sold low grades (cityTier capped plain worlds at 8). In MX every city is tier 10 and the material shop lists สรรสร้าง (10) only.
+{const _ct=cityTier;cityTier=function(st){if(st&&st.w==='MX')return 10;return _ct.apply(this,arguments)}}
+{const _ms=matShopH;matShopH=function(st){if(!(st&&st.w==='MX'))return _ms.apply(this,arguments);let h=_ms.apply(this,arguments);
+ // drop grade 1-9 rows from the buy list (rows are <div class="it" ...>...</div></div> inside the first .shop)
+ const i0=h.indexOf('<div class="shop">'),i1=h.indexOf('</div>'+'<h3>',i0);const head=h.slice(0,i0+18),buy=h.slice(i0+18,i1>0?i1:h.length),rest=i1>0?h.slice(i1):'';
+ const rows=buy.split('<div class="it"').slice(1).map(r=>'<div class="it"'+r).filter(r=>r.includes('data-a="mb:o:10:')||r.includes('data-a="mb:h:10:'));
+ return head.replace(/ขายถึงระดับ \d+/,'แดนต้นกำเนิด · ขายเฉพาะขั้นสรรสร้าง')+rows.join('')+rest}}
+setTimeout(()=>{if(window.__G)Object.assign(window.__G,{matShopH:st=>matShopH(st),cityTier:st=>cityTier(st)})},0);
 // ═════════════ HUD & panel
 function updTop(){const p=S.p;$('#h-realm').innerHTML=`<span style="color:${rCol(p.r)}">${rName(p.r,p.s)}</span>${p.inj>S.t?' <small style="color:#ff8a78;font:11px var(--f-body)">บาดเจ็บ</small>':''}`;
  $('#h-hp').style.width=clamp(p.hp/PS.mhp*100,0,100)+'%';$('#h-hpt').textContent=`${nf(Math.max(0,p.hp))}/${nf(PS.mhp)}`;
