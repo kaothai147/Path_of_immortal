@@ -224,3 +224,9 @@ const MXFO=4;
 {const _ax=actX;actX=function(k,v,x){if(k==='mxfg'){const g=MXFG;if(g>=11&&(S.mat.o[g]||0)<MXFO){toast(`${matName('o',g)}ไม่พอ (ต้องใช้ ×${MXFO}) · ได้จากอสูรและแหล่งแร่ในแดนต้นกำเนิด หรือซื้อที่ตลาด`,'war');return true}
  const n=S.inv.length,r=_ax.apply(this,arguments);if(S.inv.length>n&&g>=11)S.mat.o[g]-=MXFO;return r}return _ax.apply(this,arguments)}}
 {const _fh=forgeH;forgeH=function(st){let h=_fh.apply(this,arguments);try{if(st&&st.w==='MX'&&MXFG>=11){const nm=matName('o',MXFG),have=S.mat.o[MXFG]||0;h=h.replace(/<small>ผลึก ×(\d+) /g,`<small>ผลึก ×$1 · ${nm} ×${MXFO} (มี ${nf(have)}) `);if(have<MXFO)h=h.replace(/class="act hot" data-a="mxfg:/g,'class="act dis" data-a="mxfg:')}}catch(e){}return h}}
+// v165 (Kao): origin-realm foes are fully maxed: gear of their art grade (11-15, effective mxGe), sacred potential for all,
+// purified origin root for all (laws/daos 100, grand dao and heaven path 9 were already maxed by realm).
+{const _mk=mkFoe;mkFoe=function(L,w,x,y,o){const e=_mk.apply(this,arguments);try{if(e&&!e.civ&&w==='MX'&&e.mxtg&&!e.mxmax){e.mxmax=1;const eq=1.6,P5=POT[5].m,og=e.gg||10,op=e.holy?P5:1,ng=e.mxtg,ge=mxGe(ng);
+  const A=(1+.16*ge*eq*P5)/(1+.16*og*eq*op),H=(1+.14*ge*eq*P5)/(1+.14*og*eq*op);e.atk*=A;e.def*=A;e.hp*=H;e.mhp*=H;e.gg=ng;e.holy=true;
+  if(!e.oroot){e.oroot=1;e.atk*=1.5;e.def*=1.25;e.hp*=1.25;e.mhp*=1.25;e.dr=.1}e.cr=Math.min(.35,(e.cr||.05)+.02)}}catch(x){}return e}}
+setTimeout(()=>{if(window.__G)Object.assign(window.__G,{mkFoeD:(...a)=>mkFoe(...a),setMXFT:v=>{MXFT=v}})},0);
