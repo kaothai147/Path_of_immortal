@@ -12520,6 +12520,13 @@ openFurShop=function(hk){const f=hk==='f',k=f?'o':'h',g=furG2(),lo=Math.max(1,g-
 szPillRows=function(){const G=szShG();let h='';for(let g=15;g<=G;g++){h+=szGH(g);for(const k of['heal','qi','orig']){const K=PK[k],c=szPlC(k,g);h+=`<div class="it" style="--gc:${GRD[g].c}"><span class="g">丹</span><div><b style="color:${K.c}">${K.n} ${GRD[g].n}·${QN[2]}</b><small>${plDesc(k,g,2)}</small></div><div class="bs">${[1,5].map(n=>`<button class="sbtn ${n===1?'hot':''}" data-a="szb2:alch:szbp|${k}|${g}|${n}">${n===1?'ซื้อ 1':'×'+n}</button>`).join('')}<button class="sbtn" data-a="qty:szbpa:${k}:${g}">จำนวน…</button>${costH({s:c})}</div></div>`}}return h};
 {const _ax=actX;actX=function(k,v,x,n4){if(k==='szbpa'){SZBR='alch';try{actX('szbp',v,x,n4)}finally{SZBR=null}return true}return _ax.apply(this,arguments)}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{furLeave,openFurShop})},0);
+// ═════════════ v136 (Kao): star-sea city alchemy halls brew with new-grade herbs (11 → player's grade, max 22) like the forge (p81),
+// and breakthrough pills for realms 27+ can be brewed there too (was MX cities only).
+{const _c=pcCap;pcCap=function(st){const c=_c.apply(this,arguments);try{if(st&&st.w!=='MX'&&mxFgW(st)&&S.prof.alch.lv>=20)return Math.max(c,Math.min(22,gOf(S.p.r)))}catch(e){}return c}}
+{const _w=pbWhy;pbWhy=function(st){try{if(st&&st.w!=='MX'&&mxFgW(st)){const g=pbG();if(S.prof.alch.lv<20)return'ต้องเป็นนักปรุงยาระดับ 20';if(g>22)return'ไม่มียาทะลวงขั้นนี้';return''}}catch(e){}return _w.apply(this,arguments)}}
+{const _ah=alchH;alchH=function(st,lv){let h=_ah.apply(this,arguments);try{if(st&&st.w!=='MX'&&mxFgW(st)){const c=pcCap(st);
+ h=h.replace('<h3>ปรุงยาโอสถ</h3>',`<h3>ปรุงยาโอสถ</h3><p class="note" style="color:#b8f0ff">ทะเลดารา: ${S.prof.alch.lv>=20?`ปรุงด้วยสมุนไพรขั้นใหม่ได้ถึงระดับ ${c} (${GRD[c].n}) ตามขอบเขตของท่าน · ${PK.orig.n}ปรุงได้เฉพาะสมุนไพรระดับ 11 ขึ้นไป`:'ต้องเป็นนักปรุงยาระดับ 20 จึงจะใช้สมุนไพรขั้นใหม่'}</p>`)
+ .replace(/(เตาที่นี่รับได้ถึงระดับ )\d+/,'$1'+c).replace(/(เตาโอสถที่นี่รับสมุนไพรได้ถึงระดับ )\d+/,'$1'+c)}}catch(e){console.error(e)}return h}}
 // ═════════════ HUD & panel
 function updTop(){const p=S.p;$('#h-realm').innerHTML=`<span style="color:${rCol(p.r)}">${rName(p.r,p.s)}</span>${p.inj>S.t?' <small style="color:#ff8a78;font:11px var(--f-body)">บาดเจ็บ</small>':''}`;
  $('#h-hp').style.width=clamp(p.hp/PS.mhp*100,0,100)+'%';$('#h-hpt').textContent=`${nf(Math.max(0,p.hp))}/${nf(PS.mhp)}`;
