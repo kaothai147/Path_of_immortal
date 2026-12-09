@@ -49,3 +49,13 @@ function shSpr(f){const L=lookOf(),key=f+JSON.stringify(L)+heroSty();if(SHSP[key
  const fl=PL.x>e.x?0:1;drawSpr(s,e.x,e.y+.35,.5*k,!!fl,e.szFake?.7:.95);
  ctx.globalCompositeOperation='lighter';const ey=Y-z*k*1.62,ex=z*k*.13,ec=real?'#ffd040':'#ff3a5a';glowDot(X-ex,ey,z*.32,ec,.95);glowDot(X+ex,ey,z*.32,ec,.95);ctx.restore();
  if(!e.dead){const top=e.y+.35-2.1*k;hpBar(e.x,top-.05,e.hp/e.mhp,'#b07aff',real?56:30);label((e.szName||e.name||'').replace(/ ·ทมิฬ.*$/,''),e.x,top-.12,'#d8c0ff',real?13:10)}}catch(x){console.error(x)}}}
+// v122: their art grade also follows the realm (16-22, like MX foes' mxtg).
+// v121 (Kao): their gear also carries ทมิฬต้นกำเนิด (dark=2, ×ODKM instead of ×DKM).
+// v120 (Kao: หลุดพ้น monsters too weak — weaker than r31 origin-realm ones): star-sea foes get the same treatment as MX:
+// gear of their realm's grade (16-22, sacred), origin root, bosses/lords/kings ×10 (normal foes end up ~5-6× the top MX ones one realm below).
+{const _mk=mkFoe;mkFoe=function(L,w,x,y,o){const e=_mk.apply(this,arguments);try{if(e&&!e.civ&&!e.szmax&&typeof SZFW!=='undefined'&&SZFW.includes(w)){e.szmax=1;const eq=1.6,P5=POT[5].m,og=e.gg||10,op=e.holy?P5:1,ng=clamp(gOf(e.r),16,22),ge=mxGe(ng);
+ const A=(1+.16*ge*eq*P5)/(1+.16*Math.min(og,10)*eq*op),H=(1+.14*ge*eq*P5)/(1+.14*Math.min(og,10)*eq*op);e.atk*=A;e.def*=A;e.hp*=H;e.mhp*=H;e.gg=ng;e.holy=true;
+ {const ot=Math.min(e.tg||10,10);e.atk*=(1+.12*ge)/(1+.12*ot);e.hp*=(1+.09*ge)/(1+.09*ot);e.mhp*=(1+.09*ge)/(1+.09*ot);e.mxtg=ng}
+ if(!e.oroot){e.oroot=1;e.atk*=1.5;e.def*=1.25;e.hp*=1.25;e.mhp*=1.25;e.dr=.1}e.cr=Math.min(.35,(e.cr||.05)+.02);
+ if(e.dark!==2){const gm=e.dark===1?ODKM/DKM:ODKM;e.atk*=gm;e.def*=gm;e.hp*=gm;e.mhp*=gm;e.dark=2;e.odk=1;if(e.name)e.name=e.name.replace(/ ·ทมิฬ$/,'')+' ·ทมิฬต้นกำเนิด'}
+ if(e.boss||e.lord||e.king){e.atk*=10;e.def*=10;e.hp*=10;e.mhp*=10}}}catch(x){}return e}}
