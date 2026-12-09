@@ -9,7 +9,7 @@ const OT=[{n:'ดาวไร้ปราณ',d:'ไม่มีพลังบ�
 const POT=[{n:'ศักยภาพต่ำ',m:1.25,c:'#c9d1cb'},{n:'ศักยภาพกลาง',m:1.6,c:'#6cb9ff'},{n:'ศักยภาพสูง',m:2.1,c:'#c39bff'},{n:'ศักยภาพสุดยอด',m:3,c:'#ffc04d'},{n:'กึ่งศักดิ์สิทธิ์',m:4.5,c:'#ff7a6b'},{n:'ศักดิ์สิทธิ์',m:7,c:'#fff7a8'}];
 const OREQ=()=>S.p.r>=15&&daoMin()>=DAO_MAX&&WAYS.every(w=>wayLv(w.k)>=DAO_MAX);
 const isSW=w=>typeof w==='string'&&(w[0]==='S'||w[0]==='T')&&w.length>1,restOf=id=>/^s\d/.test(id)?id.slice(1):id,swId=s=>(s.inner?'T':'S')+restOf(s.inner?s.id.slice(2):s.id),ISTAR={};
-function iStar(s){const c=ISTAR[s.id];if(c&&c.src===s)return c;const v={src:s,id:'in'+s.id,cs:s.cs+7,rad:1.1,sects:[],inner:1};Object.defineProperties(v,{t:{get:()=>s.t,enumerable:true},col:{get:()=>s.col,enumerable:true},name:{get:()=>s.name+'ภายใน',enumerable:true},kind:{get:()=>s.kind,enumerable:true}});return ISTAR[s.id]=v}
+function iStar(s){const c=ISTAR[s.id];if(c&&c.src===s)return c;const v={src:s,id:'in'+s.id,cs:s.cs+7,rad:1.1,sects:[],inner:1};Object.defineProperties(v,{t:{get:()=>typeof szIT==='function'?szIT(s):s.t,enumerable:true},col:{get:()=>s.col,enumerable:true},name:{get:()=>s.name+'ภายใน',enumerable:true},kind:{get:()=>s.kind,enumerable:true}});return ISTAR[s.id]=v}
 function swStar(w){if(!isSW(w))return null;const r=w.slice(1),s=findStar(/^\d/.test(r)?'s'+r:r);return s&&w[0]==='T'?iStar(s):s}
 const curStar=()=>SC?(SC.star||(isSW(SC.w)?swStar(SC.w):null)):null;
 const inOuter=()=>{if(!SC)return false;if(SC.kind==='space'||SC.kind==='galaxy'||SC.kind==='gspace'||SC.orift)return true;const s=curStar();return!!(s&&!s.inner)};

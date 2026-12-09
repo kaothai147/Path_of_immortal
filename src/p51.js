@@ -2,7 +2,7 @@
 // guard galaxies (a strong one beats invaders alone, a weaker one holds them 3 more days and fights beside you), galaxy lords,
 // one companion that fights with you, betrayal (neglected strong disciples break away, seize a galaxy and come back as invaders),
 // and the title ผู้สร้างจักรวาล after 10 invaders + 20 law levels.
-const UD_LORDR=30,udPwOf=n=>2*n+n*n/40,udStage=d=>{let n=0;while(n<udCap(d)&&udPwOf(n+1)<=d.pw)n++;return n},udCap=d=>d.ten>=5?179:170,udRS=d=>{const n=udStage(d);return[12+Math.floor(n/9),n%9+1]},udMax=()=>S.uv&&S.uv.creator?18:12,UDN1=['หลิว','ซู','เย่','หลิน','มู่','ไป๋','เซียว','หาน','ฉิน','หลัว','เฟิง','ถัง'],UDN2=['เทียนหยวน','ชิงเหยา','อวี่เฟิง','ซิงเหอ','หลิงซวง','อู๋จี๋','จื่อหยวน','เสวี่ยเอ๋อร์','หยุนเซียว','เฉินซิง','อวี้หลาน','ไท่ซวี'];
+const UD_LORDR=30,udPwOf=n=>2*n+n*n/40,udStage=d=>{let n=0;while(n<udCap(d)&&udPwOf(n+1)<=d.pw)n++;return n},udCap=d=>szUdCap(d.ten>=5?179:170),udRS=d=>{const n=udStage(d);return[12+Math.floor(n/9),n%9+1]},udMax=()=>S.uv&&S.uv.creator?18:12,UDN1=['หลิว','ซู','เย่','หลิน','มู่','ไป๋','เซียว','หาน','ฉิน','หลัว','เฟิง','ถัง'],UDN2=['เทียนหยวน','ชิงเหยา','อวี่เฟิง','ซิงเหอ','หลิงซวง','อู๋จี๋','จื่อหยวน','เสวี่ยเอ๋อร์','หยุนเซียว','เฉินซิง','อวี้หลาน','ไท่ซวี'];
 const UDROBE=['#3a5a9a','#9a3a5a','#2a7a5a','#7a5a2a','#5a3a8a','#8a2a2a','#2a6a8a','#6a6a2a'];
 function udS(){const u=uvS();if(!u.dis)u.dis=[];return u}
 function udMk(){const sex=Math.random()<.5?'m':'f';const ten=1+Math.floor(Math.pow(Math.random(),1.6)*5);return{id:Date.now()%1e9+Math.floor(Math.random()*1e5),n:pick(UDN1)+pick(UDN2),sex,ten,pw:udPwOf((ten-1)*9),loy:70,post:null,lord:0,taught:-1,robe:pick(UDROBE)}}

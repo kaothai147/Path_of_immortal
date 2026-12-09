@@ -1933,7 +1933,7 @@ const OT=[{n:'ดาวไร้ปราณ',d:'ไม่มีพลังบ�
 const POT=[{n:'ศักยภาพต่ำ',m:1.25,c:'#c9d1cb'},{n:'ศักยภาพกลาง',m:1.6,c:'#6cb9ff'},{n:'ศักยภาพสูง',m:2.1,c:'#c39bff'},{n:'ศักยภาพสุดยอด',m:3,c:'#ffc04d'},{n:'กึ่งศักดิ์สิทธิ์',m:4.5,c:'#ff7a6b'},{n:'ศักดิ์สิทธิ์',m:7,c:'#fff7a8'}];
 const OREQ=()=>S.p.r>=15&&daoMin()>=DAO_MAX&&WAYS.every(w=>wayLv(w.k)>=DAO_MAX);
 const isSW=w=>typeof w==='string'&&(w[0]==='S'||w[0]==='T')&&w.length>1,restOf=id=>/^s\d/.test(id)?id.slice(1):id,swId=s=>(s.inner?'T':'S')+restOf(s.inner?s.id.slice(2):s.id),ISTAR={};
-function iStar(s){const c=ISTAR[s.id];if(c&&c.src===s)return c;const v={src:s,id:'in'+s.id,cs:s.cs+7,rad:1.1,sects:[],inner:1};Object.defineProperties(v,{t:{get:()=>s.t,enumerable:true},col:{get:()=>s.col,enumerable:true},name:{get:()=>s.name+'ภายใน',enumerable:true},kind:{get:()=>s.kind,enumerable:true}});return ISTAR[s.id]=v}
+function iStar(s){const c=ISTAR[s.id];if(c&&c.src===s)return c;const v={src:s,id:'in'+s.id,cs:s.cs+7,rad:1.1,sects:[],inner:1};Object.defineProperties(v,{t:{get:()=>typeof szIT==='function'?szIT(s):s.t,enumerable:true},col:{get:()=>s.col,enumerable:true},name:{get:()=>s.name+'ภายใน',enumerable:true},kind:{get:()=>s.kind,enumerable:true}});return ISTAR[s.id]=v}
 function swStar(w){if(!isSW(w))return null;const r=w.slice(1),s=findStar(/^\d/.test(r)?'s'+r:r);return s&&w[0]==='T'?iStar(s):s}
 const curStar=()=>SC?(SC.star||(isSW(SC.w)?swStar(SC.w):null)):null;
 const inOuter=()=>{if(!SC)return false;if(SC.kind==='space'||SC.kind==='galaxy'||SC.kind==='gspace'||SC.orift)return true;const s=curStar();return!!(s&&!s.inner)};
@@ -8937,7 +8937,7 @@ setTimeout(()=>{if(window.__G)Object.assign(window.__G,{uvS,uvOpen,uvSpawn,uvGo,
 // guard galaxies (a strong one beats invaders alone, a weaker one holds them 3 more days and fights beside you), galaxy lords,
 // one companion that fights with you, betrayal (neglected strong disciples break away, seize a galaxy and come back as invaders),
 // and the title ผู้สร้างจักรวาล after 10 invaders + 20 law levels.
-const UD_LORDR=30,udPwOf=n=>2*n+n*n/40,udStage=d=>{let n=0;while(n<udCap(d)&&udPwOf(n+1)<=d.pw)n++;return n},udCap=d=>d.ten>=5?179:170,udRS=d=>{const n=udStage(d);return[12+Math.floor(n/9),n%9+1]},udMax=()=>S.uv&&S.uv.creator?18:12,UDN1=['หลิว','ซู','เย่','หลิน','มู่','ไป๋','เซียว','หาน','ฉิน','หลัว','เฟิง','ถัง'],UDN2=['เทียนหยวน','ชิงเหยา','อวี่เฟิง','ซิงเหอ','หลิงซวง','อู๋จี๋','จื่อหยวน','เสวี่ยเอ๋อร์','หยุนเซียว','เฉินซิง','อวี้หลาน','ไท่ซวี'];
+const UD_LORDR=30,udPwOf=n=>2*n+n*n/40,udStage=d=>{let n=0;while(n<udCap(d)&&udPwOf(n+1)<=d.pw)n++;return n},udCap=d=>szUdCap(d.ten>=5?179:170),udRS=d=>{const n=udStage(d);return[12+Math.floor(n/9),n%9+1]},udMax=()=>S.uv&&S.uv.creator?18:12,UDN1=['หลิว','ซู','เย่','หลิน','มู่','ไป๋','เซียว','หาน','ฉิน','หลัว','เฟิง','ถัง'],UDN2=['เทียนหยวน','ชิงเหยา','อวี่เฟิง','ซิงเหอ','หลิงซวง','อู๋จี๋','จื่อหยวน','เสวี่ยเอ๋อร์','หยุนเซียว','เฉินซิง','อวี้หลาน','ไท่ซวี'];
 const UDROBE=['#3a5a9a','#9a3a5a','#2a7a5a','#7a5a2a','#5a3a8a','#8a2a2a','#2a6a8a','#6a6a2a'];
 function udS(){const u=uvS();if(!u.dis)u.dis=[];return u}
 function udMk(){const sex=Math.random()<.5?'m':'f';const ten=1+Math.floor(Math.pow(Math.random(),1.6)*5);return{id:Date.now()%1e9+Math.floor(Math.random()*1e5),n:pick(UDN1)+pick(UDN2),sex,ten,pw:udPwOf((ten-1)*9),loy:70,post:null,lord:0,taught:-1,robe:pick(UDROBE)}}
@@ -11858,6 +11858,29 @@ function szShDraw(o,t){const z=TZ(),X=sx(o.x),Y=sy(o.y);ctx.save();ctx.globalCom
  ctx.restore()}
 {const _r=refreshWorldObjsOf;refreshWorldObjsOf=function(sc){const r=_r.apply(this,arguments);try{if(sc&&sc.objs&&sc.kind==='world'&&sc.w==='SKY'&&!sc.objs.some(o=>o.k==='szsh')){const D=S.W.SKY,p=D&&D.spawn;if(p){let x=Math.round(p.x)+5,y=Math.round(p.y)-2;sc.objs.push({k:'szsh',x:x+.5,y:y+.5,r:2.6,mc:'#9ad0ff',lab:SZSHN,use:()=>openSzShop(),draw:szShDraw})}}}catch(e){console.error(e)}return r}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{openSzShop:t=>openSzShop(t),szShop:()=>szShop()})},0);
+// ── v109 (Kao's realm notes): the inner universe grows with the two universe realms.
+// ผู้หลอมจักรวาล (33): the inner world reaches its final phase and its people (disciples + inner-world cultivators) can reach หลุดพ้น (32).
+// เทพแห่งพหุจักรวาล (38): every inner-world star becomes top tier (ดาวต้นกำเนิด) and its cultivators + disciples can reach กึ่งเทพพหุจักรวาล (37).
+const SZIW_TOP=()=>OT.length-1;
+function szUdCap(c){const r=S&&S.p?S.p.r:0;return r>=38?(37-12)*9+8:r>=33?(32-12)*9+8:c}
+function szIT(s){return S&&S.p&&S.p.r>=38?Math.max(s.t,SZIW_TOP()):s.t}
+const szIWL=()=>{const r=S&&S.p?S.p.r:0;return r>=38?Lof(37,9):r>=33?Lof(32,9):0};
+{const _rs=regStar;regStar=function(s){const w=_rs.apply(this,arguments);try{const L=szIWL();if(s&&s.inner&&L&&WD[w]&&WD[w].L1<L)WD[w].L1=L}catch(e){}return w}}
+{const _ir=iwReg;iwReg=function(){const r=_ir.apply(this,arguments);try{const L=szIWL();if(L&&WD.IW&&WD.IW.L1<L)WD.IW.L1=L}catch(e){}return r}}
+let SZIWT=0;
+function szIWTick(){if(!S||!S.p)return;const r=S.p.r;
+ if(r>=33&&S.iw&&S.iw.ph<6){S.iw.ph=6;try{iwReg()}catch(e){}banner('จักรวาลภายในถึงขีดสุด','ผู้หลอมจักรวาล · ผู้คนในโลกภายในและศิษย์ ก้าวถึงขอบเขตหลุดพ้นได้','#b8f0ff',4,1);log('<b style="color:#b8f0ff">จักรวาลภายในถึงขีดสุด · ผู้คนในโลกภายในและศิษย์ทะลวงถึงขอบเขตหลุดพ้นได้</b>')}
+ if(r>=33&&!S.szIW33){S.szIW33=1;if(S.iw&&S.iw.ph>=6)banner('จักรวาลภายในถึงขีดสุด','ผู้คนในโลกภายในและศิษย์ ก้าวถึงขอบเขตหลุดพ้นได้','#b8f0ff',4,1);try{iwReg()}catch(e){}}
+ if(r>=38&&!S.szIW38){S.szIW38=1;try{regStars()}catch(e){console.error(e)}banner('ดาวทุกดวงในจักรวาลภายในตื่นขึ้น','กลายเป็นดาวต้นกำเนิด · ผู้บำเพ็ญภายในและศิษย์ ก้าวถึงกึ่งเทพพหุจักรวาลได้','#ffffff',4.5,1);log('<b>เทพแห่งพหุจักรวาล · ดาวทุกดวงในจักรวาลภายในกลายเป็นดาวต้นกำเนิด ผู้บำเพ็ญภายในและศิษย์ทะลวงถึงกึ่งเทพพหุจักรวาลได้</b>')}}
+{const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{SZIWT-=dt;if(SZIWT<=0){SZIWT=2;szIWTick()}}catch(e){}return r}}
+setTimeout(()=>{if(window.__G)Object.assign(window.__G,{szUdCap:c=>szUdCap(c),szIWTick:()=>szIWTick(),WDD:()=>WD})},0);
+// ── v110 (Kao): auto-teach — every day each disciple not yet taught gets ชี้แนะ automatically while stones last (toggle, default on)
+function udTeachAll(quiet){const u=udS();if(!u||!u.dis||!u.dis.length)return 0;const c=udTeachCost();let n=0;
+ for(const d of u.dis){if(d.taught===S.day)continue;if(S.res.s<c)break;S.res.s-=c;d.taught=S.day;d.loy=Math.min(100,d.loy+12);d.pw=Math.min(udPwOf(udCap(d)),d.pw+d.ten*1.5);n++}
+ if(n){dirty=1;if(!quiet)log(`ชี้แนะศิษย์อัตโนมัติ ${n} คน · ใช้ ${nf(n*c)} หินวิญญาณ`,'')}return n}
+{const _nd=newDay;newDay=function(){const r=_nd.apply(this,arguments);try{if(uvOn()&&S.uv&&S.uv.autoT!==0)udTeachAll()}catch(e){console.error(e)}return r}}
+{const _ax=actX;actX=function(k,v,x){if(k==='uvdat'){const u=udS();u.autoT=u.autoT===0?1:0;if(u.autoT){const n=udTeachAll(1);if(n)toast(`ชี้แนะศิษย์ ${n} คนแล้ววันนี้`,'gold')}save();uvOpen();return true}return _ax.apply(this,arguments)}}
+{const _uo=uvOpen;uvOpen=function(){const r=_uo.apply(this,arguments);try{const b=document.querySelector('[data-a="uvdr"]');if(b&&!document.querySelector('[data-a="uvdat"]')){const u=udS(),on=u.autoT!==0,e=document.createElement('button');e.className='sbtn'+(on?' hot':'');e.dataset.a='uvdat';e.textContent=`ชี้แนะอัตโนมัติทุกวัน: ${on?'เปิด':'ปิด'}`;b.after(e)}}catch(e){}return r}}
 // ═════════════ HUD & panel
 function updTop(){const p=S.p;$('#h-realm').innerHTML=`<span style="color:${rCol(p.r)}">${rName(p.r,p.s)}</span>${p.inj>S.t?' <small style="color:#ff8a78;font:11px var(--f-body)">บาดเจ็บ</small>':''}`;
  $('#h-hp').style.width=clamp(p.hp/PS.mhp*100,0,100)+'%';$('#h-hpt').textContent=`${nf(Math.max(0,p.hp))}/${nf(PS.mhp)}`;
