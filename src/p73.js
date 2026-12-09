@@ -4,7 +4,7 @@ const SZSHN='ตลาดดารา';
 const szShG=()=>clamp(gOf(S.p.r),15,22);
 function szShop(){const G=szShG();let s=S.szShop;if(!s||s.d!==S.day||s.G!==G){const r=S.p.r,M=g=>Math.pow(3,g-10)*10,lo=Math.max(15,G-2);
   s=S.szShop={d:S.day,G,arts:[],gear:[]};for(const c of MXAC){const g=ri(lo,G),a=mkArt(g,c,MXAK[c]+g);delete a.tr;a.val=Math.round(260*V(r)*M(g));s.arts.push(a)}
-  for(let i=0;i<4;i++){const g=ri(lo,G),it=mkItem(g,pick(['wpn','arm','acc']));it.pot=ri(2,4);it.val=Math.round(itVal(10,r)*Math.pow(3,g-10)*POT[it.pot].m);it.cost=it.val*3;s.gear.push(it)}}return s}
+  for(let i=0;i<8;i++){const g=ri(lo,G),it=mkItem(g,pick(['wpn','arm','acc']));it.pot=ri(2,4);it.val=Math.round(itVal(10,r)*Math.pow(3,g-10)*POT[it.pot].m);it.cost=it.val*3;s.gear.push(it)}}return s}
 const szPlC=(k,g)=>Math.round(matPrice(g)*(k==='orig'?6:k==='qi'?3:1.5));
 const szOshC=()=>matPrice(11)*5;
 const szBtn='font:600 12px Anuphan,sans-serif;padding:5px 9px;border-radius:8px;border:1px solid #6a7aa8;background:#141c34;color:#e8f0ff;cursor:pointer';
