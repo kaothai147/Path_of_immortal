@@ -31,3 +31,21 @@ function skyLvMig(){try{const D=S&&S.W&&S.W.SKY;if(!D||D.skL2)return;const sh=i=
  for(const k of['cities','sects','duns','lairs','sites'])(D[k]||[]).forEach(mv);D.skL2=1}catch(e){console.error(e)}}
 {const _u=update;update=function(){skyLvMig();return _u.apply(this,arguments)}}
 {const _gw=genWorld;genWorld=function(w){const r=_gw.apply(this,arguments);try{if(w==='SKY'&&S.W.SKY)S.W.SKY.skL2=1}catch(e){}return r}}
+// v118 (Kao): breakthrough conditions follow the island ladder: reaching R needs the boss of the zone opened from island R (zones fixed in v117)
+{const zc=i=>[`ปราบบอส${SZZB[i][2]}`,()=>szZoneDone(i),()=>szZoneDone(i)?'✓':'ยังไม่ได้ปราบ'];
+ SZRC[32]=[zc(3),SZRC[32][1]];SZRC[33].unshift(zc(1));SZRC[34].unshift(zc(4));SZRC[35].unshift(zc(2));SZRC[36].unshift(zc(0))}
+// v119 (Kao): หลุดพ้น (32) needs no zone boss — the trial is fighting your own shadow in the illusion dimension (มิติมายา)
+SZRC[32]=SZRC[32].filter(c=>!/^ปราบบอส/.test(c[0]));
+Object.assign(SZTR[32],{n:'ร่างเงาแห่งมิติมายา',g:'鏡',c:'#b07aff',c2:[150,100,240],gl:'鏡幻影我心魔虛像',
+ d:'ท่านถูกดึงเข้าสู่มิติมายา ร่างเงาของตัวท่านเองก้าวออกจากกระจก รูปร่างและวิชาเหมือนท่านทุกอย่าง · ทุก 10 วินาทีมันแยกเงาลวงตา ร่างจริงมีดวงตาสีทอง ตีร่างลวง = ร่างเงาฟื้นโลหิต'});
+const SHSP={};
+function shSpr(f){const L=lookOf(),key=f+JSON.stringify(L)+heroSty();if(SHSP[key])return SHSP[key];const s=heroSpr(f),c=document.createElement('canvas');c.width=s.width;c.height=s.height;const x=c.getContext('2d');x.drawImage(s,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(18,6,36,.84)';x.fillRect(0,0,c.width,c.height);x.fillStyle='rgba(150,90,255,.18)';x.fillRect(0,0,c.width,c.height*.5);return SHSP[key]=c}
+{const _su=szTrSetup;szTrSetup=function(RR,sc){const r=_su.apply(this,arguments);try{if(RR===32){sc.foes=sc.foes.filter(e=>!e.szChain);const b=sc.foes.find(e=>e.szBoss);if(b){b.szShadow=1;b.name=b.szName='ร่างเงาของ'+(S.p.name||'ท่าน');
+ b.ftk=S.p.techs.filter(t=>TT[t.t]&&FTK_BASE.includes(t.t)).slice(0,4).map(t=>({t:t.t,g:clamp(t.g|0||1,1,10),el:t.el||pick(EL),cd:1+R()*2}))}}}catch(e){console.error(e)}return r}}
+{const _df=drawFoe;drawFoe=function(e,t){if(!(SC&&SC.szTR===32&&(e.szShadow||e.szFake)))return _df.apply(this,arguments);try{
+ const k=(e.szSc||2.2)*.9,X=sx(e.x),Y=sy(e.y),z=TZ(),f=Math.floor(t*4+e.x)%2,s=shSpr(f),real=!!e.szShadow;ctx.save();
+ ctx.globalCompositeOperation='lighter';glowDot(X,Y-z*k*.9,z*k*1.9,'#7a40ff',.35+.08*Math.sin(t*3));for(let i=0;i<6;i++){const q=(t*.5+i/6)%1;glowDot(X+Math.sin(i*2.1+t)*z*k*.6,Y-q*z*k*2.2,z*.5*(1-q),'#9a60ff',(1-q)*.5)}
+ ctx.strokeStyle='rgba(190,140,255,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X,Y,z*k*1.1,z*k*.45,0,0,6.283);ctx.stroke();ctx.globalCompositeOperation='source-over';
+ const fl=PL.x>e.x?0:1;drawSpr(s,e.x,e.y+.35,.5*k,!!fl,e.szFake?.7:.95);
+ ctx.globalCompositeOperation='lighter';const ey=Y-z*k*1.62,ex=z*k*.13,ec=real?'#ffd040':'#ff3a5a';glowDot(X-ex,ey,z*.32,ec,.95);glowDot(X+ex,ey,z*.32,ec,.95);ctx.restore();
+ if(!e.dead){const top=e.y+.35-2.1*k;hpBar(e.x,top-.05,e.hp/e.mhp,'#b07aff',real?56:30);label((e.szName||e.name||'').replace(/ ·ทมิฬ.*$/,''),e.x,top-.12,'#d8c0ff',real?13:10)}}catch(x){console.error(x)}}}
