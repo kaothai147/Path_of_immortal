@@ -9,14 +9,16 @@ const SKV=2,SKI=[
  {k:'green',n:'ทุ่งออโรราเขียว',x:600,y:880,rx:330,ry:270,tint:[110,255,190,.45],c:['นครออโรรา','เมืองม่านแสง'],s:['สำนักม่านฟ้า']},
  {k:'gold',n:'ดาราจักรทองคำ',x:1600,y:1300,rx:330,ry:280,tint:[255,214,120,.55],c:['นครดาราจักรทอง'],s:['ตำหนักดาราจักร']}];
 const SKN='ทะเลดารา';
-function skyReg(){const L0=Lof(31,1),L1=Lof(31,9);
+// v117 (Kao): islands get stronger one realm each, starting at หลุดพ้น (32) on the arrival island → 37-38 at the golden centre
+const skIA=i=>Lof(32+Math.min(i,5),1),skIB=i=>i>=5?Lof(38,9):Lof(32+i,9);
+function skyReg(){const L0=Lof(32,1),L1=Lof(38,9);
  if(!WD.SKY||WD.SKY.src!==S)WD.SKY={src:S,n:SKN,g:'星',L0,L1,nC:0,nS:0,base:'m',sky:SKV,nci:SKI.map(c=>c.c.length),nsi:SKI.map(c=>c.s.length)};
  FOE.SKY=FOE.g||FOE.m;SEAFOE.SKY=FOE.SKY;OPAL.SKY=MXENC;S.unlocked.SKY=1}
 {const _r=regStars;regStars=function(){_r.apply(this,arguments);if(S&&S.skyOn)skyReg()}}
 // fixed island layout; small islets from the stock generator stay as little floating rocks
 {const _g=geo;geo=function(w){if(w!=='SKY')return _g(w);const key=w+':'+S.seed;if(GEO[key]&&GEO[key].sky===SKV)return GEO[key];const G=_g(w);
  let q=(S.seed^0x5a17)>>>0;const rr=()=>(q=(q*1664525+1013904223)>>>0)/4294967296;
- const cont=SKI.map((m,i)=>{const rot=(rr()-.5)*.5,a=Lof(31,1+i),b=Lof(31,Math.min(9,3+i));return{x:m.x,y:m.y,rx:m.rx,ry:m.ry,rot,cont:1,c:Math.cos(rot),s:Math.sin(rot),a,b,i,name:m.n,skk:m.k}});
+ const cont=SKI.map((m,i)=>{const rot=(rr()-.5)*.5,a=skIA(i),b=skIB(i);return{x:m.x,y:m.y,rx:m.rx,ry:m.ry,rot,cont:1,c:Math.cos(rot),s:Math.sin(rot),a,b,i,name:m.n,skk:m.k}});
  const lobes=[];for(const m of cont){for(let i=0;i<2;i++){const a=rr()*6.28,k=.55+rr()*.2,r=Math.min(m.rx,m.ry)*(.3+rr()*.12),x=m.x+Math.cos(a)*m.rx*k,y=m.y+Math.sin(a)*m.ry*k;const L={x,y,rx:r,ry:r*(.8+rr()*.3),rot:rr()*3,cont:1,par:m};L.c=Math.cos(L.rot);L.s=Math.sin(L.rot);lobes.push(L)}}
  const isl=G.isl.filter(I=>cont.concat(lobes).every(m=>G.ell(m,I.x,I.y)>2.1)).slice(0,18).map(I=>({...I,rx:Math.min(I.rx,26),ry:Math.min(I.ry,22)}));
  return GEO[key]={...G,cont,isl,lm:cont.concat(lobes,isl),sky:SKV}}}

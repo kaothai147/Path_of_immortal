@@ -25,3 +25,9 @@ function szPillRows(){const G=szShG();let h='';for(const k of['heal','qi','orig'
  if(k==='smith'){const h3=[...ov.querySelectorAll('h3')].find(e=>e.textContent==='ของวิเศษวางขาย'),sh=h3&&h3.nextElementSibling;if(h3)h3.textContent=`ศาสตราวางขาย · ขั้นมหาจักรพรรดิถึง${GRD[szShG()].n} (เปลี่ยนทุกวัน)`;if(sh){sh.innerHTML=szGearRows();sh.classList.add('szbx')}}
  else{const d=document.createElement('div');d.className='szbx';d.innerHTML=`<h3>ยาวางขาย · ขั้นมหาจักรพรรดิถึง${GRD[szShG()].n}</h3><div class="shop">${szPillRows()}</div>`;const h3=ov.querySelector('h3');if(h3)h3.before(d);else ov.appendChild(d)}}}catch(e){console.error(e)}return r}}
 {const _ax=actX;actX=function(k,v,x){if(k==='szb2'){const a=String(x).split('|');SZBR=v;try{actX(...a)}finally{SZBR=null}return true}return _ax.apply(this,arguments)}}
+// v117: move stored SKY levels (cities, sects, lords, rifts, lairs, sites) from the old all-r31 bands to the new island bands
+function skyLvMig(){try{const D=S&&S.W&&S.W.SKY;if(!D||D.skL2)return;const sh=i=>skIA(i)-Lof(31,1+Math.min(i,5)),isl=(o)=>o.ci!=null?o.ci:Math.max(0,SKI.indexOf(skyIs(o.x|0,o.y|0))),cap=wcap('SKY');
+ const mv=o=>{if(!o||o.L==null)return;const d=sh(isl(o));if(o.L<=Lof(31,9)+12)o.L=clamp(o.L+d,1,cap);if(o.lord&&o.lord.r!=null&&o.lord.r<=31){const[r,s]=rsOf(clamp(Lof(o.lord.r,o.lord.s)+d,1,cap));o.lord.r=r;o.lord.s=s}};
+ for(const k of['cities','sects','duns','lairs','sites'])(D[k]||[]).forEach(mv);D.skL2=1}catch(e){console.error(e)}}
+{const _u=update;update=function(){skyLvMig();return _u.apply(this,arguments)}}
+{const _gw=genWorld;genWorld=function(w){const r=_gw.apply(this,arguments);try{if(w==='SKY'&&S.W.SKY)S.W.SKY.skL2=1}catch(e){}return r}}

@@ -1924,7 +1924,7 @@ let wayPos=null;
 function wayTick(dt){if(S.p.r<DAO_R||!wayOn())return;if(SC&&wayPos&&wayPos.sc===SC){const d=hyp(PL.x-wayPos.x,PL.y-wayPos.y);if(d>0&&d<3)wayXp('space',d*daoRate()*.04)}wayPos={sc:SC,x:PL.x,y:PL.y}}
 
 // map level label: star-sea worlds follow the player's realm (same shift as their monsters); one realm → "realm s1–s2"
-function mapLvLab(a,b,w){try{if(typeof SZFW!=='undefined'&&SZFW.includes(w)){const d=szFoeUp();if(d>0){if(a>Lof(30,9)&&a<=Lof(31,9)+4)a+=d*STG;if(b>Lof(30,9)&&b<=Lof(31,9)+4)b+=d*STG}}}catch(e){}
+function mapLvLab(a,b,w){try{if(typeof SZFW!=='undefined'&&SZFW.includes(w)){const d=szFoeUp(w);if(d>0){if(a>Lof(30,9)&&a<=Lof(31,9)+4)a+=d*STG;if(b>Lof(30,9)&&b<=Lof(31,9)+4)b+=d*STG}}}catch(e){}
  const[r1,s1]=rsOf(a),[r2,s2]=rsOf(b);if(r1===r2&&!rHide(r1))return`${REALM[r1].n} ${s1}–${s2}`;return`${rShort(r1,s1)} – ${rShort(r2,s2)}`}
 // ═════════════ แดนนอก · the Outer Realm beyond แดนเทพ: a void of stars (opens when every law and Dao path is at its peak)
 const OW=220,OH=160,OGX=16,OGY=80;
@@ -9069,14 +9069,16 @@ const SKV=2,SKI=[
  {k:'green',n:'ทุ่งออโรราเขียว',x:600,y:880,rx:330,ry:270,tint:[110,255,190,.45],c:['นครออโรรา','เมืองม่านแสง'],s:['สำนักม่านฟ้า']},
  {k:'gold',n:'ดาราจักรทองคำ',x:1600,y:1300,rx:330,ry:280,tint:[255,214,120,.55],c:['นครดาราจักรทอง'],s:['ตำหนักดาราจักร']}];
 const SKN='ทะเลดารา';
-function skyReg(){const L0=Lof(31,1),L1=Lof(31,9);
+// v117 (Kao): islands get stronger one realm each, starting at หลุดพ้น (32) on the arrival island → 37-38 at the golden centre
+const skIA=i=>Lof(32+Math.min(i,5),1),skIB=i=>i>=5?Lof(38,9):Lof(32+i,9);
+function skyReg(){const L0=Lof(32,1),L1=Lof(38,9);
  if(!WD.SKY||WD.SKY.src!==S)WD.SKY={src:S,n:SKN,g:'星',L0,L1,nC:0,nS:0,base:'m',sky:SKV,nci:SKI.map(c=>c.c.length),nsi:SKI.map(c=>c.s.length)};
  FOE.SKY=FOE.g||FOE.m;SEAFOE.SKY=FOE.SKY;OPAL.SKY=MXENC;S.unlocked.SKY=1}
 {const _r=regStars;regStars=function(){_r.apply(this,arguments);if(S&&S.skyOn)skyReg()}}
 // fixed island layout; small islets from the stock generator stay as little floating rocks
 {const _g=geo;geo=function(w){if(w!=='SKY')return _g(w);const key=w+':'+S.seed;if(GEO[key]&&GEO[key].sky===SKV)return GEO[key];const G=_g(w);
  let q=(S.seed^0x5a17)>>>0;const rr=()=>(q=(q*1664525+1013904223)>>>0)/4294967296;
- const cont=SKI.map((m,i)=>{const rot=(rr()-.5)*.5,a=Lof(31,1+i),b=Lof(31,Math.min(9,3+i));return{x:m.x,y:m.y,rx:m.rx,ry:m.ry,rot,cont:1,c:Math.cos(rot),s:Math.sin(rot),a,b,i,name:m.n,skk:m.k}});
+ const cont=SKI.map((m,i)=>{const rot=(rr()-.5)*.5,a=skIA(i),b=skIB(i);return{x:m.x,y:m.y,rx:m.rx,ry:m.ry,rot,cont:1,c:Math.cos(rot),s:Math.sin(rot),a,b,i,name:m.n,skk:m.k}});
  const lobes=[];for(const m of cont){for(let i=0;i<2;i++){const a=rr()*6.28,k=.55+rr()*.2,r=Math.min(m.rx,m.ry)*(.3+rr()*.12),x=m.x+Math.cos(a)*m.rx*k,y=m.y+Math.sin(a)*m.ry*k;const L={x,y,rx:r,ry:r*(.8+rr()*.3),rot:rr()*3,cont:1,par:m};L.c=Math.cos(L.rot);L.s=Math.sin(L.rot);lobes.push(L)}}
  const isl=G.isl.filter(I=>cont.concat(lobes).every(m=>G.ell(m,I.x,I.y)>2.1)).slice(0,18).map(I=>({...I,rx:Math.min(I.rx,26),ry:Math.min(I.ry,22)}));
  return GEO[key]={...G,cont,isl,lm:cont.concat(lobes,isl),sky:SKV}}}
@@ -11814,8 +11816,9 @@ setTimeout(()=>{if(window.__G)Object.assign(window.__G,{mkItemD:(g,s)=>mkItem(g,
 // ── v107 (Kao): monsters of the new realm scale with the player's realm — star-sea foes (zones, tower, bosses) built at
 // realm 31 levels are lifted by whole realms to the player's realm (32 … 38).
 const SZFW=['SKY','SKF','SKR','SKQ','SNL','MTW'];
-function szFoeUp(){return S&&S.p?clamp(S.p.r,31,38)-31:0}
-{const _mk=mkFoe;mkFoe=function(L,w,x,y,o){const d=SZFW.includes(w)?szFoeUp():0;if(d>0&&L>Lof(30,9)&&L<=Lof(31,9)+4)L=L+d*STG;return _mk.call(this,L,w,x,y,o)}}
+// v117: each special zone world is fixed to the realm of the island it opens from (MTW silver 32 … SKF green 36); SKY itself uses island bands (p53)
+const SZSH={MTW:1,SNL:2,SKQ:3,SKR:4,SKF:5};function szFoeUp(w){return SZSH[w]||0}
+{const _mk=mkFoe;mkFoe=function(L,w,x,y,o){const d=szFoeUp(w);if(d>0&&L>Lof(30,9)&&L<=Lof(31,9)+4)L=L+d*STG;return _mk.call(this,L,w,x,y,o)}}
 // ── v108 (Kao): ตลาดดารา — a market in the star sea (no cities there). Sells only grade 15 (มหาจักรพรรดิ) up to the player's
 // grade (16-22): ore/herbs, ผลึกทมิฬต้นกำเนิด, pills, ordinary arts, gear. Buys back materials (40%) and gear (35%).
 const SZSHN='ตลาดดารา';
@@ -11922,6 +11925,12 @@ function szPillRows(){const G=szShG();let h='';for(const k of['heal','qi','orig'
  if(k==='smith'){const h3=[...ov.querySelectorAll('h3')].find(e=>e.textContent==='ของวิเศษวางขาย'),sh=h3&&h3.nextElementSibling;if(h3)h3.textContent=`ศาสตราวางขาย · ขั้นมหาจักรพรรดิถึง${GRD[szShG()].n} (เปลี่ยนทุกวัน)`;if(sh){sh.innerHTML=szGearRows();sh.classList.add('szbx')}}
  else{const d=document.createElement('div');d.className='szbx';d.innerHTML=`<h3>ยาวางขาย · ขั้นมหาจักรพรรดิถึง${GRD[szShG()].n}</h3><div class="shop">${szPillRows()}</div>`;const h3=ov.querySelector('h3');if(h3)h3.before(d);else ov.appendChild(d)}}}catch(e){console.error(e)}return r}}
 {const _ax=actX;actX=function(k,v,x){if(k==='szb2'){const a=String(x).split('|');SZBR=v;try{actX(...a)}finally{SZBR=null}return true}return _ax.apply(this,arguments)}}
+// v117: move stored SKY levels (cities, sects, lords, rifts, lairs, sites) from the old all-r31 bands to the new island bands
+function skyLvMig(){try{const D=S&&S.W&&S.W.SKY;if(!D||D.skL2)return;const sh=i=>skIA(i)-Lof(31,1+Math.min(i,5)),isl=(o)=>o.ci!=null?o.ci:Math.max(0,SKI.indexOf(skyIs(o.x|0,o.y|0))),cap=wcap('SKY');
+ const mv=o=>{if(!o||o.L==null)return;const d=sh(isl(o));if(o.L<=Lof(31,9)+12)o.L=clamp(o.L+d,1,cap);if(o.lord&&o.lord.r!=null&&o.lord.r<=31){const[r,s]=rsOf(clamp(Lof(o.lord.r,o.lord.s)+d,1,cap));o.lord.r=r;o.lord.s=s}};
+ for(const k of['cities','sects','duns','lairs','sites'])(D[k]||[]).forEach(mv);D.skL2=1}catch(e){console.error(e)}}
+{const _u=update;update=function(){skyLvMig();return _u.apply(this,arguments)}}
+{const _gw=genWorld;genWorld=function(w){const r=_gw.apply(this,arguments);try{if(w==='SKY'&&S.W.SKY)S.W.SKY.skL2=1}catch(e){}return r}}
 // ═════════════ HUD & panel
 function updTop(){const p=S.p;$('#h-realm').innerHTML=`<span style="color:${rCol(p.r)}">${rName(p.r,p.s)}</span>${p.inj>S.t?' <small style="color:#ff8a78;font:11px var(--f-body)">บาดเจ็บ</small>':''}`;
  $('#h-hp').style.width=clamp(p.hp/PS.mhp*100,0,100)+'%';$('#h-hpt').textContent=`${nf(Math.max(0,p.hp))}/${nf(PS.mhp)}`;

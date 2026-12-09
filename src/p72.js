@@ -34,5 +34,6 @@ setTimeout(()=>{if(window.__G)Object.assign(window.__G,{mkItemD:(g,s)=>mkItem(g,
 // ── v107 (Kao): monsters of the new realm scale with the player's realm — star-sea foes (zones, tower, bosses) built at
 // realm 31 levels are lifted by whole realms to the player's realm (32 … 38).
 const SZFW=['SKY','SKF','SKR','SKQ','SNL','MTW'];
-function szFoeUp(){return S&&S.p?clamp(S.p.r,31,38)-31:0}
-{const _mk=mkFoe;mkFoe=function(L,w,x,y,o){const d=SZFW.includes(w)?szFoeUp():0;if(d>0&&L>Lof(30,9)&&L<=Lof(31,9)+4)L=L+d*STG;return _mk.call(this,L,w,x,y,o)}}
+// v117: each special zone world is fixed to the realm of the island it opens from (MTW silver 32 … SKF green 36); SKY itself uses island bands (p53)
+const SZSH={MTW:1,SNL:2,SKQ:3,SKR:4,SKF:5};function szFoeUp(w){return SZSH[w]||0}
+{const _mk=mkFoe;mkFoe=function(L,w,x,y,o){const d=szFoeUp(w);if(d>0&&L>Lof(30,9)&&L<=Lof(31,9)+4)L=L+d*STG;return _mk.call(this,L,w,x,y,o)}}

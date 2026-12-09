@@ -463,5 +463,5 @@ let wayPos=null;
 function wayTick(dt){if(S.p.r<DAO_R||!wayOn())return;if(SC&&wayPos&&wayPos.sc===SC){const d=hyp(PL.x-wayPos.x,PL.y-wayPos.y);if(d>0&&d<3)wayXp('space',d*daoRate()*.04)}wayPos={sc:SC,x:PL.x,y:PL.y}}
 
 // map level label: star-sea worlds follow the player's realm (same shift as their monsters); one realm → "realm s1–s2"
-function mapLvLab(a,b,w){try{if(typeof SZFW!=='undefined'&&SZFW.includes(w)){const d=szFoeUp();if(d>0){if(a>Lof(30,9)&&a<=Lof(31,9)+4)a+=d*STG;if(b>Lof(30,9)&&b<=Lof(31,9)+4)b+=d*STG}}}catch(e){}
+function mapLvLab(a,b,w){try{if(typeof SZFW!=='undefined'&&SZFW.includes(w)){const d=szFoeUp(w);if(d>0){if(a>Lof(30,9)&&a<=Lof(31,9)+4)a+=d*STG;if(b>Lof(30,9)&&b<=Lof(31,9)+4)b+=d*STG}}}catch(e){}
  const[r1,s1]=rsOf(a),[r2,s2]=rsOf(b);if(r1===r2&&!rHide(r1))return`${REALM[r1].n} ${s1}–${s2}`;return`${rShort(r1,s1)} – ${rShort(r2,s2)}`}
