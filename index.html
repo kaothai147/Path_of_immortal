@@ -12492,8 +12492,8 @@ function szfBang(e){const C=SZFA.C,st=[];const a0=Math.random()*6.283;for(let i=
 {const _mp=mxPanel;mxPanel=function(){_mp.apply(this,arguments);try{const el=document.getElementById('mxdemo');if(el&&!el.querySelector('[data-a="mxd:szf"]')&&!window.MX_MAIN){const b=document.createElement('button');b.className='sbtn';b.dataset.a='mxd:szf';b.textContent='源 บอสสุดท้าย (ทดสอบ)';el.appendChild(b)}}catch(e){}}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{szfGo,szfDo:(e,k)=>szfDo(e,k),szfArena})},0);
 // ═════════════ v131 (Kao): the new-grade forge (11 → 22) also works in star-sea cities; there the cap is the player's grade
-{const _c=mxFgCap;mxFgCap=function(st){if(st&&st.w!=='MX'&&mxFgW(st)){const pg=Math.min(22,gOf(S.p.r));return pg<11?0:pg}return _c.apply(this,arguments)}}
-{const _fh=forgeH;forgeH=function(st){let h=_fh.apply(this,arguments);try{if(st&&st.w!=='MX'&&mxFgW(st))h=h.replace(/เตาของ([^<]*?)หลอมได้ถึงขั้น/,'เตาของ$1(ทะเลดารา) หลอมได้ถึงขั้น').replace('ขั้นสูงขึ้นต้องไปเมืองในทวีปที่สูงกว่าและทะลวงขอบเขตให้ถึง','ขั้นสูงขึ้นต้องทะลวงขอบเขตให้ถึง')}catch(e){}return h}}
+{const _c=mxFgCap;mxFgCap=function(st){if(st&&st.w!=='MX'&&mxFgW(st)){return 22}return _c.apply(this,arguments)}}
+{const _fh=forgeH;forgeH=function(st){let h=_fh.apply(this,arguments);try{if(st&&st.w!=='MX'&&mxFgW(st))h=h.replace(/เตาของ([^<]*?)หลอมได้ทุกขั้นถึงขั้น/,'เตาของ$1(ทะเลดารา) หลอมได้ถึงขั้น').replace('ขั้นสูงขึ้นต้องไปเมืองในทวีปที่สูงกว่าและทะลวงขอบเขตให้ถึง','ขั้นสูงขึ้นต้องทะลวงขอบเขตให้ถึง')}catch(e){}return h}}
 // ═════════════ v132 (Kao): the star sea had no qi multiplier of its own (×1) — lower than the origin realm (×150-1000).
 // Each island/zone now multiplies cultivation, ×1.5 per step from ×1500 (arrival island) to ×11400 (golden centre).
 const SZQM=[1500,2250,3400,5100,7600,11400];
@@ -12522,10 +12522,10 @@ szPillRows=function(){const G=szShG();let h='';for(let g=15;g<=G;g++){h+=szGH(g)
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{furLeave,openFurShop})},0);
 // ═════════════ v136 (Kao): star-sea city alchemy halls brew with new-grade herbs (11 → player's grade, max 22) like the forge (p81),
 // and breakthrough pills for realms 27+ can be brewed there too (was MX cities only).
-{const _c=pcCap;pcCap=function(st){const c=_c.apply(this,arguments);try{if(st&&st.w!=='MX'&&mxFgW(st)&&S.prof.alch.lv>=20)return Math.max(c,Math.min(22,gOf(S.p.r)))}catch(e){}return c}}
+{const _c=pcCap;pcCap=function(st){const c=_c.apply(this,arguments);try{if(st&&st.w!=='MX'&&mxFgW(st)&&S.prof.alch.lv>=20)return Math.max(c,22)}catch(e){}return c}}
 {const _w=pbWhy;pbWhy=function(st){try{if(st&&st.w!=='MX'&&mxFgW(st)){const g=pbG();if(S.prof.alch.lv<20)return'ต้องเป็นนักปรุงยาระดับ 20';if(g>22)return'ไม่มียาทะลวงขั้นนี้';return''}}catch(e){}return _w.apply(this,arguments)}}
 {const _ah=alchH;alchH=function(st,lv){let h=_ah.apply(this,arguments);try{if(st&&st.w!=='MX'&&mxFgW(st)){const c=pcCap(st);
- h=h.replace('<h3>ปรุงยาโอสถ</h3>',`<h3>ปรุงยาโอสถ</h3><p class="note" style="color:#b8f0ff">ทะเลดารา: ${S.prof.alch.lv>=20?`ปรุงด้วยสมุนไพรขั้นใหม่ได้ถึงระดับ ${c} (${GRD[c].n}) ตามขอบเขตของท่าน · ${PK.orig.n}ปรุงได้เฉพาะสมุนไพรระดับ 11 ขึ้นไป`:'ต้องเป็นนักปรุงยาระดับ 20 จึงจะใช้สมุนไพรขั้นใหม่'}</p>`)
+ h=h.replace('<h3>ปรุงยาโอสถ</h3>',`<h3>ปรุงยาโอสถ</h3><p class="note" style="color:#b8f0ff">ทะเลดารา: ${S.prof.alch.lv>=20?`ปรุงด้วยสมุนไพรขั้นใหม่ได้ทุกขั้นถึงระดับ ${c} (${GRD[c].n}) · ${PK.orig.n}ปรุงได้เฉพาะสมุนไพรระดับ 11 ขึ้นไป`:'ต้องเป็นนักปรุงยาระดับ 20 จึงจะใช้สมุนไพรขั้นใหม่'}</p>`)
  .replace(/(เตาที่นี่รับได้ถึงระดับ )\d+/,'$1'+c).replace(/(เตาโอสถที่นี่รับสมุนไพรได้ถึงระดับ )\d+/,'$1'+c)}}catch(e){console.error(e)}return h}}
 // ═════════════ HUD & panel
 function updTop(){const p=S.p;$('#h-realm').innerHTML=`<span style="color:${rCol(p.r)}">${rName(p.r,p.s)}</span>${p.inj>S.t?' <small style="color:#ff8a78;font:11px var(--f-body)">บาดเจ็บ</small>':''}`;
