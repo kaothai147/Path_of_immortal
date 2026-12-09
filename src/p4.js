@@ -142,7 +142,7 @@ const tCap=()=>{let c=10;for(const[m,,,r]of TLV)if(S.p.r>=r)c=m;return c},tStage
 function techOf(id){return S.p.techs.find(t=>t.id===id)}
 function techM(t){return(TT[t.t].m||1)*(1+.3*(t.g-1))*(1+.12*(t.lv-1))}
 function techCd(t){return TT[t.t].cd*(1-.03*Math.min(9,t.lv-1)-.012*Math.max(0,t.lv-10))*(1-(PS?PS.A.cdr:0))*(1-wayLv('time')*.0025)}
-function cast(slot){const t=techOf(S.p.on[slot]);if(!t||S.p.hp<=0)return;const T=TT[t.t];if(T.bm&&!bmOn()){toast('ต้องสวมคัมภีร์เนตรโลหิตหลุดพ้นก่อน','war');return}if(T.crx&&!crxOn()){toast('ต้องใช้คัมภีร์ต่อสู้ผู้สรรสร้างก่อน','war');return}if(T.wsx&&!wsOn()){toast('ต้องใช้คัมภีร์กระบี่ทลายพิภพก่อน','war');return}if((PL.cds[t.id]||0)>0)return;if(S.p.sp<T.sp){toast('พลังปราณไม่พอ','war');return}
+function cast(slot){const t=techOf(S.p.on[slot]);if(!t||S.p.hp<=0)return;const T=TT[t.t];if(T.bm&&!S.bm){toast('ต้องสวมคัมภีร์เนตรโลหิตหลุดพ้นก่อน','war');return}if(T.crx&&!S.crx){toast('ต้องใช้คัมภีร์ต่อสู้ผู้สรรสร้างก่อน','war');return}if(T.wsx&&!S.ws){toast('ต้องใช้คัมภีร์กระบี่ทลายพิภพก่อน','war');return}if((PL.cds[t.id]||0)>0)return;if(S.p.sp<T.sp){toast('พลังปราณไม่พอ','war');return}
  S.p.sp-=T.sp;PL.cds[t.id]=techCd(t);daoCast(t.el);PL.med=false;const m=techM(t)*(1+PS.A.skm),el=t.el,col=ELC[el];
  const tg=nearestFoe(T.ty==='proj'||T.ty==='chain'?10:7);let dx=PL.face[0],dy=PL.face[1];if(tg){const d=hyp(tg.x-PL.x,tg.y-PL.y)||1;dx=(tg.x-PL.x)/d;dy=(tg.y-PL.y)/d;PL.face=[dx,dy]}
  if(T.bm){bmCast(t,m,tg,dx,dy);return}

@@ -70,7 +70,7 @@ const GTOP=[['bm',['cult','atk','hp','def'],1.8],['ws',['atk','skm','cr'],1.5],[
 // joystick/WASD (the body stays put), drains qi each second, hits every .12 s along a 15-tile beam; tap still casts the normal skill.
 let DSB=null;
 const dsbSlot2=i=>{const t=techOf(S.p.on[i]);return t&&t.t==='dst1'?t:null};
-{const _p=bmhPress;bmhPress=function(i,kb){try{const t=S&&dsbSlot2(i);if(t&&dsOn()&&S.p.hp>0){DSB={i,t,t0:performance.now(),on:0,pid:kb?null:BMPID,ang:Math.atan2((PL.face||[1,0])[1],(PL.face||[1,0])[0]),tick:0,hitL:new Set()};
+{const _p=bmhPress;bmhPress=function(i,kb){try{const t=S&&dsbSlot2(i);if(t&&S.dst&&S.p.hp>0){DSB={i,t,t0:performance.now(),on:0,pid:kb?null:BMPID,ang:Math.atan2((PL.face||[1,0])[1],(PL.face||[1,0])[0]),tick:0,hitL:new Set()};
   const tg=nearestFoe(14);if(tg)DSB.ang=Math.atan2(tg.y-.4-PL.y,tg.x-PL.x);return true}}catch(e){console.error(e)}return _p.apply(this,arguments)}}
 function dsbStart(){const B=DSB;if(S.p.sp<10){toast('พลังปราณไม่พอ','war');DSB=null;return}B.on=1;floatTxt(PL.x,PL.y-2.4,'✦ ดาราทมิฬสลายสวรรค์ · ลำแสงต่อเนื่อง','#d8c0ff');
  const keep=f=>{if(DSB&&DSB.fx===B.fx)f.T=f.t+1;else if(!f.e2){f.e2=1;f.T=f.t+.3}};

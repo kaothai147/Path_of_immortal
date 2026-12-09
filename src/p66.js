@@ -41,7 +41,7 @@ let szReady=0;
 {const _s=szSync;szSync=function(){try{if(S&&S.p)for(const b in SZK){let g=0;for(const a of S.p.arts)if(a.k===b)g=Math.max(g,a.g);if(!g)continue;
   SZK[b].forEach((r,i)=>{const k=r[0];if(g<SZU[i]||S.p.techs.some(t=>t.t===k))return;S.p.techs.push({id:uid(),t:k,el:'ทอง',g,lv:10});log(`${SZB[b].n} ขั้น${(GRD[SZU[i]]||{}).n} ปลดสกิล ${TT[k].n} (ตั้งบนปุ่มสกิลได้ในแท็บวิชา)`,'gold');
    if(szReady&&SC&&typeof banner==='function')setTimeout(()=>banner(SZB[b].n,`ปลดสกิล ${TT[k].n}`,SZB[b].col,3,1),900)})}}catch(e){console.error(e)}return _s.apply(this,arguments)}}
-{const _c=cast;cast=function(slot){try{const t=techOf(S.p.on[slot]),T=t&&TT[t.t];if(T&&T.szb&&T.szu>11){const a=szWorn(T.szb);if(a&&a.g<T.szu){toast(`${SZB[T.szb].n}ที่สวมต้องถึงขั้น${(GRD[T.szu]||{}).n}`,'war');return}}}catch(e){}return _c.apply(this,arguments)}}
+{const _c=cast;cast=function(slot){try{const t=techOf(S.p.on[slot]),T=t&&TT[t.t];if(T&&T.szb&&T.szu>11){const a=szHas(T.szb);if(a&&a.g<T.szu){toast(`${SZB[T.szb].n}ต้องถึงขั้น${(GRD[T.szu]||{}).n}`,'war');return}}}catch(e){}return _c.apply(this,arguments)}}
 // card: skills + grade buffs
 {const _ac=artCard;artCard=function(a,c,eq){const h=_ac.apply(this,arguments);try{if(ART[a.k]&&ART[a.k].gro&&SZB[a.k]){const B=SZB[a.k],k=a.g-11,M=SZGM[ART[a.k].c];let s='';
   if(SZK[a.k])s+=`<small>สกิล: ${SZK[a.k].map((r,i)=>`<span style="color:${a.g>=SZU[i]?B.col:'#7a8090'}">${TT[r[0]].g} ${TT[r[0]].n}${a.g>=SZU[i]?'':` (ขั้น${(GRD[SZU[i]]||{}).n})`}</span>`).join(' · ')}</small>`;

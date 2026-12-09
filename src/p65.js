@@ -35,7 +35,7 @@ function szGive(k,g){const B=SZB[k];g=clamp(g||clamp(gOf(S.p.r),11,15),11,SZMAX)
 {const _kf=killFoe;killFoe=function(e){const r=_kf.apply(this,arguments);try{if(e&&e.boss){const k=e.skfB?'szf':e.snlB?'szn':e.skrB?'szr':e.mtwB?'szm':e.skqB?'szi':null;
  if(k){if(!S.p.arts.some(a=>a.k===k)||Math.random()<.25)szGive(k);if(Math.random()<.05)szGive('szg')}}}catch(x){console.error(x)}return r}}
 // casting: the skill needs its book worn
-{const _c=cast;cast=function(slot){try{const t=techOf(S.p.on[slot]),T=t&&TT[t.t];if(T&&T.szb&&!szWorn(T.szb)){toast(`ต้องใช้${SZB[T.szb].n}ก่อน`,'war');return}}catch(e){}return _c.apply(this,arguments)}}
+{const _c=cast;cast=function(slot){try{const t=techOf(S.p.on[slot]),T=t&&TT[t.t];if(T&&T.szb&&!szHas(T.szb)){toast(`ต้องใช้${SZB[T.szb].n}ก่อน`,'war');return}}catch(e){}return _c.apply(this,arguments)}}
 {const _cn=castNew;castNew=function(ty,t,m,el,col,tg,dx,dy){if(ty==='szk'){try{szCast(t,m,tg,dx,dy)}catch(e){console.error(e)}return}return _cn.apply(this,arguments)}}
 // card: grade path line
 {const _ac=artCard;artCard=function(a,c,eq){const h=_ac.apply(this,arguments);try{if(ART[a.k]&&ART[a.k].gro){const B=SZB[a.k],cap=szCap();const line=`<small style="color:${B.col}">คัมภีร์ทะเลดารา · ${B.isle} (${B.zone}) · เติบโตได้ถึงขั้น${SZGN[6]} · ${a.g>=SZMAX?'ถึงขั้นสูงสุดแล้ว':a.g>=cap?`ขั้นถัดไปต้องถึงขอบเขต${REALM[a.g+17]?REALM[a.g+17].n:SZGN[a.g-15]}`:'ชั้น 9 แล้วฝึกต่อเพื่อทะลวงขั้น'}${B.sk?` · สกิล ${TT[B.sk].n}`:' · ไม่มีสกิล'}</small>`;return h.replace('</b><small>','</b>'+line+'<small>')}}catch(e){}return h}}

@@ -246,7 +246,7 @@ bmPanel=function(){return S.bm?'':`<h3>ตำราลับ</h3><p class="sub">
 // v57: hold the เนตรโลหิตจ้องมอง skill to channel a sweeping beam. Steer with joystick/WASD (the body stays put); drains spirit power each second, no cooldown.
 let BMH=null;
 function bmhSlot(i){const t=techOf(S.p.on[i]);return t&&t.t==='bm1'?t:null}
-function bmhPress(i,kb){const t=bmhSlot(i);if(!t||!bmOn())return false;BMH={i,t,t0:performance.now(),on:0,held:1,pid:kb?null:BMPID,ang:Math.atan2((PL.face||[1,0])[1],(PL.face||[1,0])[0]),tick:0,fx:null};
+function bmhPress(i,kb){const t=bmhSlot(i);if(!t||!S.bm)return false;BMH={i,t,t0:performance.now(),on:0,held:1,pid:kb?null:BMPID,ang:Math.atan2((PL.face||[1,0])[1],(PL.face||[1,0])[0]),tick:0,fx:null};
  const tg=nearestFoe(12);if(tg)BMH.ang=Math.atan2(tg.y-.4-PL.y,tg.x-PL.x);return true}
 function bmhRelease(){if(!BMH)return;const B=BMH;BMH=null;if(!B.on)cast(B.i);else{if(B.fx)B.fx.T=B.fx.t+.25;toast('หยุดลำแสงเนตรโลหิต','')}}
 function bmhAim(mx,my,dt){const B=BMH;if(!B)return false;if(!B.on){if(performance.now()-B.t0<260)return false;bmhStart()}if(!BMH)return false;

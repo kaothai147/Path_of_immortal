@@ -518,7 +518,7 @@ function dsCard(eq){const D=S.dst,f=D.g>=DS_MAX?1:D.xp/dsNeed(D.g),nx=D.g+1,gate
  if(dsOn()){const empty=`<div class="it"><span class="g" style="color:${ARTC.cult.c}">${ARTC.cult.g}</span><div><b>${ARTC.cult.n} · ว่าง</b>`;const i=h.indexOf(empty);if(i>=0){const j=h.indexOf('</div></div>',i)+12;h=h.slice(0,i)+dsCard(1)+h.slice(j)}else h=dsCard(1)+h}
  else{const k=h.indexOf('<h3>เคล็ดวิชาที่มี');const card=dsCard(0);if(k>=0){const e=h.indexOf('</h3>',k)+5;h=h.slice(0,e)+card+h.slice(e)}else h+=`<h3>เคล็ดวิชาที่มี</h3>`+card}return h}}
 {const _ax=actX;actX=function(k,v){if(k==='dson'){dsToggle();return true}return _ax.apply(this,arguments)}}
-{const _c=cast;cast=function(slot){const t=techOf(S.p.on[slot]);if(t&&TT[t.t]&&TT[t.t].dst&&!dsOn()){toast('ต้องสวมคัมภีร์ดาราทมิฬก่อน','war');return}return _c.apply(this,arguments)}}
+{const _c=cast;cast=function(slot){const t=techOf(S.p.on[slot]);if(t&&TT[t.t]&&TT[t.t].dst&&!S.dst){toast('ต้องสวมคัมภีร์ดาราทมิฬก่อน','war');return}return _c.apply(this,arguments)}}
 {const _cn=castNew;castNew=function(ty,t,m,el,col,tg,dx,dy){if(ty==='dstn'){try{(DSF[t&&t.t]||dsCast)(t,m,el,tg,dx,dy)}catch(e){mxErr(e)}return}return _cn.apply(this,arguments)}}
 // ---- the skill
 const DSV='180,130,255',DSL='225,210,255',DSD='90,40,200';
