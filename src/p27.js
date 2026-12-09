@@ -13,7 +13,9 @@ const plKey=(k,g,q)=>k+'|'+g+'|'+q,plParse=s=>{const[k,g,q]=s.split('|');return{
 const plName=(g,q,k)=>`${PK[k].n} ${g?GRD[g].n:'สมุนไพร'}·${QN[q]}`;
 function plCount(k){let n=0;for(const s in S.pl)if(s.startsWith(k+'|'))n+=S.pl[s];return n}
 function plAdd(k,g,q,n){const s=plKey(k,g,q);S.pl[s]=(S.pl[s]||0)+n;if(S.pl[s]<=0)delete S.pl[s];if(k==='heal'||k==='qi'){S.pill[k]=plCount(k);S.plT[k]=S.pill[k]}}
-function legG(){return S.nq&&!S.nq.out?0:clamp(gOf(Math.max(1,S.p.r)),1,10)}
+function legG(){return S.nq&&!S.nq.out?0:clamp(gOf(Math.max(1,S.p.r)),1,15)}
+// new-grade herbs (11-15) only in origin-realm cities, and only for a master alchemist (proficiency 20)
+function pcCap(st){const b=st.own?10:clamp(cityTier(st)+1,1,10);return st.w==='MX'&&S.prof.alch.lv>=20?Math.max(b,clamp(cityTier(st),1,15)):b}
 function rGOf(g){let r=1;for(let i=1;i<=MAXR;i++)if(gOf(i)<=g)r=i;return r}
 // value of one pill, used to pick which to swallow / which to drop
 function plVal(k,g,q){const p=S.p;if(k==='heal'){if(g===0)return 20;const fl=Math.min(80*POW(p.r,p.s),80*POW(rGOf(g),9));return((g<legG()?0:.2+.015*(g-1))*PS.mhp+fl)*QM[q]}
@@ -50,7 +52,7 @@ usePill=function(k){if(PK[k])plUse(k)};
 function rollQ(g){const P=S.prof.alch,over=clamp(P.lv-profReq(Math.max(1,g)),0,12),st=here(),own=st&&st.own;let x=R()+.045*over+(own?.05:0);let q=x<.2?0:x<.5?1:x<.8?2:x<.95?3:4;
  if(g>=9){if(R()<.004+.003*over)q=6;else if(R()<.025+.01*over)q=Math.max(q,5)}return q}
 function qOdds(g){const P=S.prof.alch,over=clamp(P.lv-profReq(Math.max(1,g)),0,12),s=.045*over,cdf=t=>clamp(t-s,0,1),a=[cdf(.2),cdf(.5)-cdf(.2),cdf(.8)-cdf(.5),cdf(.95)-cdf(.8),1-cdf(.95)];return{a,t5:g>=9?.025+.01*over:0,t6:g>=9?.004+.003*over:0}}
-function brewPill(k,g){const st=here();if(!st)return;const P=S.prof.alch,K=PK[k],cityCap=st.own?10:clamp(cityTier(st)+1,1,10);
+function brewPill(k,g){const st=here();if(!st)return;const P=S.prof.alch,K=PK[k],cityCap=pcCap(st);
  if(g>cityCap){toast('เตาโอสถที่นี่รับสมุนไพรระดับนี้ไม่ได้','war');return}if(K.min&&g<K.min){toast(`${K.n}ต้องใช้สมุนไพรระดับ${GRD[K.min].n}ขึ้นไป`,'war');return}
  if(!hasMat('h',g,K.h)){toast(`${matName('h',g)}ไม่พอ`,'war');return}if(K.o&&!hasMat('o',g,K.o)){toast(`${matName('o',g)}ไม่พอ`,'war');return}
  if(K.c3&&!pay({c:Math.round(K.c3*V(rGOf(g)))}))return;S.mat.h[g]-=K.h;if(K.o)S.mat.o[g]-=K.o;
@@ -59,7 +61,7 @@ function brewPill(k,g){const st=here();if(!st)return;const P=S.prof.alch,K=PK[k]
  toast(`ปรุงสำเร็จ: ${plName(g,q,k)} ×${n}`,q>=3?'gold':'');if(q>=4)log(`ปรุง${plName(g,q,k)} ×${n}`,'gold');openBld('alch');save()}
 {const _d=doAlch;doAlch=function(v){if(PK[v])return brewPill(v,PSEL);return _d.apply(this,arguments)}}
 {const _ax=actX;actX=function(k,v,x){if(k==='psel'){PSEL=+v;openBld('alch');return true}if(k==='plu'){const P=plParse(v);plUse(P.k,v);return true}return _ax.apply(this,arguments)}}
-function pillShopH(st){const P=S.prof.alch,cityCap=st.own?10:clamp(cityTier(st)+1,1,10);PSEL=clamp(PSEL,1,cityCap);const g=PSEL,ch=Math.round(profChance(P.lv,g)*100),O=qOdds(g);
+function pillShopH(st){const P=S.prof.alch,cityCap=pcCap(st);PSEL=clamp(PSEL,1,cityCap);const g=PSEL,ch=Math.round(profChance(P.lv,g)*100),O=qOdds(g);
  let h=`<h3>ปรุงยาโอสถ</h3><p class="note">เลือกระดับสมุนไพร (เตาที่นี่รับได้ถึงระดับ ${cityCap}) · ยิ่งฝีมือสูงกว่าระดับ ยิ่งได้คุณภาพดี · คุณภาพ ฟ้าดิน/เทพ ปรุงได้เฉพาะสมุนไพรเหนือขั้นบรรพกาล (ดาราจักร สรรสร้าง)</p>${tierSel(g,cityCap,'psel')}
  <p class="note">โอกาสคุณภาพที่ระดับนี้: ${O.a.map((v,i)=>`<span style="color:${QC[i]}">${QN[i]} ${Math.round(v*100)}%</span>`).join(' · ')}${O.t5?` · <span style="color:${QC[5]}">ฟ้าดิน ${(O.t5*100).toFixed(1)}%</span> · <span style="color:${QC[6]}">เทพ ${(O.t6*100).toFixed(1)}%</span>`:''}</p><div class="acts">`;
  for(const k of PKK){const K=PK[k],bad=K.min&&g<K.min;h+=`<button class="act ${bad?'dis':''}" data-a="alc:${k}"><span class="g" style="color:${K.c}">${K.g}</span><span><b>${K.n} ×${K.mk(P.lv)}</b><small>${bad?`ต้องสมุนไพรระดับ ${K.min} ขึ้นไป`:`${matH('h',g,K.h)}${K.o?' '+matH('o',g,K.o):''}${K.c3?' '+costH({c:Math.round(K.c3*V(rGOf(g)))}):''} · สำเร็จ ${ch}% · ${plDesc(k,g,2)}`}</small></span></button>`}

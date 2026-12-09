@@ -110,7 +110,7 @@ function uaUlt(e){const T=4.6,B=SC.bossAt,SR=6.5;shake(10);oaFlash(.6,'255,236,2
  setTimeout(()=>{if(!uaOK(e))return;shake(30);UAPUNCH=1;oaFlash(.55,'255,236,210');shock(B.x,B.y,'#ffd890',24,1.1,0,7);shock(B.x,B.y,'#ff9a40',32,1.4,.1,6);sparks(B.x,B.y-8,'#fff1d0',90,1,16);if(hyp(PL.x-B.x,PL.y-B.y)>SR)hurtMe(e,2.8);else floatTxt(PL.x,PL.y-2,'เสาแสงคุ้มกัน','#fff4d0')},T*1000)}
 // ── victory: every galaxy and every star is fused
 function uaFuseAll(){const G=S.GX;if(!G)return 0;let n=0;for(const g of G.gals){if(g.our)G.ourFused=1;else g.fused=1;n+=galStarsFuse(g)||0}G.oh.found=1;G.oh.fused=1;if(G.ostar){G.ostar.lord=1;G.ostar.own=1}G.uniF=1;S.gmap=1;return n}
-{const _f=galFuseFix;galFuseFix=function(){try{if(S&&S.GX&&S.GX.uniF)uaFuseAll()}catch(e){}return _f.apply(this,arguments)}}
+{const _f=galFuseFix;galFuseFix=function(){try{if(S&&S.GX&&S.GX.uniF)S.gmap=1}catch(e){}return _f.apply(this,arguments)}}
 {const _bd=bossDown;bossDown=function(e){if(!(SC&&SC.ua&&e.uaB))return _bd(e);const n=uaFuseAll(),ng=S.GX?S.GX.gals.length:0;
  const got=[];for(let i=0;i<3;i++){try{const it=mkItem(15,['wpn','arm','acc'][i]);it.pot=5;S.inv.push(it);got.push(it.n)}catch(x){}}try{const D=dkS();D.osh=(D.osh|0)+30;got.push('ผลึกทมิฬต้นกำเนิด ×30')}catch(x){}
  banner('หลอมจักรวาล',`ดาราจักร ${ng} แห่งและดวงดาวทุกดวงหลอมรวมเป็นหนึ่งเดียวกับท่าน`,'#ffe0a8',5,1);log(`ปราบ${UAN} · หลอมรวมจักรวาล: ดาราจักรทั้ง ${ng} แห่งและดวงดาว${n?` ${n} ดวงที่เหลือ`:'ทุกดวง'}กลายเป็นของท่าน · ได้รับ ${got.join(', ')}`,'gold');
