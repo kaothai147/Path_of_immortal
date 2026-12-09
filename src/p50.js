@@ -6,7 +6,7 @@
 const UVL=[{k:'qi',g:'氣',n:'ความเข้มปราณ',d:l=>`บำเพ็ญเร็วขึ้น +${l*30}%`,c:'#9fe8ff'},{k:'pros',g:'富',n:'ความรุ่งเรือง',d:l=>`ทุกดาวส่งบรรณาการหินวิญญาณรายวัน ×${l}`,c:'#ffd27a'},
  {k:'body',g:'體',n:'กายาจักรวาล',d:l=>`โจมตี ป้องกัน โลหิต +${l*8}%`,c:'#ff9a7a'},{k:'shield',g:'盾',n:'เกราะจักรวาล',d:l=>`ผู้รุกรานมาช้าลง ${l*2} วัน และอ่อนลง ${l*5}%`,c:'#b8a8ff'}];
 const UVMAX=10;
-const UVK=[{n:'ทูตแห่งความว่างเปล่า',u:'จักรวาลไร้ปราณ',rule:'ใช้สกิลไม่ได้ สู้ได้ด้วยการโจมตีปกติเท่านั้น',c:'#a8a8c0',c2:'40,40,56',pal:['#1a1a24','#c8c8e0'],sk:'ความว่างเปล่ากลืนกิน'},
+const UVK=[{n:'ทูตแห่งความว่างเปล่า',u:'จักรวาลไร้ปราณ',rule:'ใช้สกิลไม่ได้ สู้ได้ด้วยการโจมตีปกติเท่านั้น แต่ดาบแรงขึ้น ×6 และทุกครั้งที่ฟันจะตัดโลหิตผู้รุกรานอย่างน้อย 1.25% (ผู้รุกรานและทหารโลหิตเหลือ 30%)',c:'#a8a8c0',c2:'40,40,56',pal:['#1a1a24','#c8c8e0'],sk:'ความว่างเปล่ากลืนกิน'},
  {n:'จ้าวนาฬิกาแตกสลาย',u:'จักรวาลกาลเวลาบิด',rule:'ศัตรูเร็วขึ้นเกือบสองเท่า บอสร่ายสกิลถี่ขึ้น',c:'#7fd8ff',c2:'20,60,90',pal:['#0a2a3a','#9fe8ff'],sk:'หยุดกาล'},
  {n:'เงาสะท้อนของท่าน',u:'จักรวาลกระจก',rule:'บอสคือเงาของท่านเอง และแตกร่างเงาออกมาเรื่อย ๆ',c:'#e0e0ff',c2:'30,30,50',pal:['#0a0a14','#e8e8ff'],sk:'กระจกแตก'},
  {n:'ราชันโลหิตไร้ฟ้า',u:'จักรวาลโลหิต',rule:'บอสฟื้นเลือดตลอดเวลาถ้าไม่ถูกโจมตีต่อเนื่อง',c:'#ff5a70',c2:'70,10,20',pal:['#3a0610','#ff6a7a'],sk:'ธารโลหิต'},
@@ -64,8 +64,8 @@ function uvScene(inv,ret){const{W,H,C,R:RR,ST}=UVG,K=UVK[inv.k],sc=mkScene('dun'
  sc.start={x:ST.x,y:ST.y};sc.bossAt={x:C.x,y:C.y};sc.name=K.u;bakeInterior(sc);uvPaint(sc,K);sc.objs.push({k:'exit',x:ST.x,y:ST.y+3,r:1.3,portal:1});
  const shield=uvLv('shield'),hm=1000*(1+.3*(inv.lv|0))*(1-.05*shield);
  MXFT=4;const e=mkFoe(Lof(31,9),'MX',C.x,C.y,{boss:1,T:{n:K.n,sp:'man',hum:1,pal:K.pal,hp:4,at:1.8,df:1.7},name:K.n});MXFT=null;
- e.uvB=1;e.uvK=inv.k;e.mhp*=hm;e.hp=e.mhp;e.uvW=0;e.stun=1e9;e.fsk=1e9;e.mxtg=15;e.dark=2;e.uvS=3;e.uvI=-1;if(inv.k===1&&e.spd)e.spd*=1.8;sc.foes.push(e);
- for(let i=0;i<6;i++){const a=i/6*6.283,p=nearWalk(sc,C.x+Math.cos(a)*12,C.y+Math.sin(a)*12);MXFT=4;const m=mkFoe(Lof(31,5),'MX',p.x,p.y,{T:{n:'ทหาร'+K.u.replace('จักรวาล',''),sp:'man',hum:1,pal:K.pal,hp:1.2,at:1.2,df:1.2},name:'ทหารจาก'+K.u});MXFT=null;m.uvM=1;m.mhp*=hm*.002;m.hp=m.mhp;m.dark=2;m.mxtg=14;if(inv.k===1&&m.spd)m.spd*=1.8;sc.foes.push(m)}
+ e.uvB=1;e.uvK=inv.k;e.mhp*=hm*(inv.k===0?.3:1);e.hp=e.mhp;e.uvW=0;e.stun=1e9;e.fsk=1e9;e.mxtg=15;e.dark=2;e.uvS=3;e.uvI=-1;if(inv.k===1&&e.spd)e.spd*=1.8;sc.foes.push(e);
+ for(let i=0;i<6;i++){const a=i/6*6.283,p=nearWalk(sc,C.x+Math.cos(a)*12,C.y+Math.sin(a)*12);MXFT=4;const m=mkFoe(Lof(31,5),'MX',p.x,p.y,{T:{n:'ทหาร'+K.u.replace('จักรวาล',''),sp:'man',hum:1,pal:K.pal,hp:1.2,at:1.2,df:1.2},name:'ทหารจาก'+K.u});MXFT=null;m.uvM=1;m.mhp*=hm*.002*(inv.k===0?.3:1);m.hp=m.mhp;m.dark=2;m.mxtg=14;if(inv.k===1&&m.spd)m.spd*=1.8;sc.foes.push(m)}
  return sc}
 function uvPaint(sc,K){const{W,H,C,R:RR}=UVG,c=sc.cv.getContext('2d'),T8=TS,X=C.x*T8,Y=C.y*T8;let sd=5+sc.uvK;const rr=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};c.save();
  c.globalCompositeOperation='lighter';for(let i=0;i<9;i++){const x=rr()*W*T8,y=rr()*H*T8,r=(10+rr()*25)*T8,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${K.c2},.5)`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}

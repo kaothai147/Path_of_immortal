@@ -27,3 +27,7 @@ function pbWhy(st){const g=pbG();if(st.w!=='MX')return'ต้องปรุง�
  const ok=R()<profChance(S.prof.alch.lv,g);profGain('alch',Math.min(10,g),ok);if(!ok){toast('ปรุงยาล้มเหลว ตัวยาไหม้เป็นเถ้า','war');openBld('alch');return}
  S.pill.brk[R1]=(S.pill.brk[R1]||0)+1;sparks(PL.x,PL.y,'#c79bff',30,1,3);banner('ยาทะลวง',REALM[R1].n,'#c79bff',2,1);log(`ปรุงยาทะลวง${REALM[R1].n}สำเร็จ`,'gold');openBld('alch');save()}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{pcCap,plUse,brewPill,doAlch,alchH,plVal})},0);
+// ── v197 void universe (UVK 0, skills sealed): sword hits ×6 and every hit takes at least 1/80 of the invader life (1/5 for minions); void foes also have 30% life (p50)
+let UVVC=0;{const _t=udCompTick;udCompTick=function(){UVVC=1;try{return _t.apply(this,arguments)}finally{UVVC=0}}}
+{const _hf=hurtFoe;hurtFoe=function(e,m,el,np){if(!(SC&&SC.uv&&SC.uvK===0&&!UVVC&&e&&(e.uvB||e.uvM)))return _hf.apply(this,arguments);const h0=e.hp;const r=_hf.call(this,e,(m||1)*6,el,np);
+ try{if(!e.dead&&e.hp>0){const need=e.mhp*(e.uvB?1/80:1/5),done=h0-e.hp;if(done<need){e.hp=Math.max(0,h0-need);if(e.hp<=0&&typeof killFoe==='function')killFoe(e)}}}catch(x){}return r}}
