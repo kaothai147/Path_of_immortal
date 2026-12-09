@@ -34,9 +34,10 @@ function mxDropTech(g){const L=MXSK.filter(s=>s[4]<=g),s=L.length?pick(L):null;i
   if(got.length){const L=got.filter(Boolean);if(L.length){banner('ของขั้นใหม่',L.join(' · '),`rgb(${mxCol(g)})`,big?3:2,!big);log('ได้รับ '+L.join(' · '),'gold');dirty=1}}}}catch(err){console.error(err)}return r}}
 // ── forging new-grade gear at the realm's smiths: needs the matching realm, origin dark crystals and spirit stones
 const mxFgCost=g=>({osh:g-10,s:Math.round(matPrice(10)*6*Math.pow(3,g-10))});
-function mxFgCap(st){if(!st||st.w!=='MX')return 0;const pg=gOf(S.p.r);if(pg<11)return 0;return Math.min(pg,11+clamp(st.ci|0,0,4))}
+function mxFgW(st){if(!st)return false;if(st.w==='MX')return true;try{return SZFW.includes(st.w)}catch(e){return false}}
+function mxFgCap(st){if(!mxFgW(st))return 0;const pg=gOf(S.p.r);if(pg<11)return 0;return Math.min(pg,11+clamp(st.ci|0,0,4))}
 let MXFG=11;
-{const _fh=forgeH;forgeH=function(st){const h=_fh.apply(this,arguments);try{if(!st||st.w!=='MX')return h;const cap=mxFgCap(st),D=dkS(),pg=gOf(S.p.r);
+{const _fh=forgeH;forgeH=function(st){const h=_fh.apply(this,arguments);try{if(!mxFgW(st))return h;const cap=mxFgCap(st),D=dkS(),pg=gOf(S.p.r);
   if(!cap)return h+`<h3>หลอมศาสตราขั้นใหม่</h3><p class="note">ต้องทะลวงถึง${REALM[GMAXR+1].n}ก่อน จึงจะหลอมของขั้น${MXGN[0]}ได้ (ตอนนี้ ${rShort(S.p.r,S.p.s)})</p>`;
   MXFG=clamp(MXFG,11,cap);const g=MXFG,c=mxFgCost(g);
   let x=`<h3>หลอมศาสตราขั้นใหม่</h3><p class="note">เตาของ${st.name}หลอมได้ถึงขั้น${MXGN[cap-11]} · ใช้ผลึกทมิฬต้นกำเนิด (มี ${D.osh|0}) · ขั้นสูงขึ้นต้องไปเมืองในทวีปที่สูงกว่าและทะลวงขอบเขตให้ถึง</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">`;
