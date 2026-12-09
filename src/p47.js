@@ -265,7 +265,7 @@ setTimeout(()=>{if(window.__G)Object.assign(window.__G,{forgeHD:st=>forgeH(st),s
 {const _mk=mkFoe;mkFoe=function(L,w,x,y,o){const e=_mk.apply(this,arguments);try{if(e&&!e.civ&&w==='MX'&&!e.mxx){e.mxx=1;const m=(e.boss||e.lord||e.king)?100:10;e.atk*=m;e.def*=m;e.hp*=m;e.mhp*=m}}catch(x){}return e}}
 // ═════════════ v169 (Kao): new-grade forge — potential roll, chance of one grade higher, batch forge with keep-potential filter;
 // the two spirit scriptures (โอสถ/หลอมศัสตรา) grow past เหนือดาราจักร (11) through the five new grades (12-16 = ตื่นรู้…มหาจักรพรรดิ) at realms 27-31.
-const GSMX=16;GSGN.push(...MXGN);GSGC.push(...MXGC);Object.assign(GS_NEEDR,{12:27,13:28,14:29,15:30,16:31});
+const GSMX=23;GSGN.push(...MXGN);GSGC.push(...MXGC);Object.assign(GS_NEEDR,{12:27,13:28,14:29,15:30,16:31});
 gsXp=function(k,v){const C=gsS()[k];if(!C||C.g>=GSMX)return;C.xp+=v;const nm=k==='a'?GSA_N:GSF_N;
  while(C.g<GSMX&&C.xp>=gsNeed(C.g)){if(S.p.r<GS_NEEDR[C.g+1]){C.xp=gsNeed(C.g);break}C.xp-=gsNeed(C.g);C.g++;banner(nm,`ตื่นขึ้นสู่ขั้น ${C.g} · ${GSGN[C.g]}`,GSGC[C.g],3,1);log(`${nm}ตื่นขึ้นสู่ขั้น ${C.g} ${GSGN[C.g]}`,'gold');if(SC)pillar(PL.x,PL.y,GSGC[C.g],1.4,.8)}dirty=1};
 {const _c=gsCard;gsCard=function(k){const C=gsS()[k];if(!C)return'';let h=_c.apply(this,arguments);const g=C.g;

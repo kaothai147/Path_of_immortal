@@ -205,7 +205,7 @@ function openMap(){if(!SC||SC.kind!=='world'){toast('แผนที่โลก
  for(const d of D.duns)dot(d.x,d.y,d.sea?'#7ad0ff':d.kind==='rift'?'#c39bff':'#ff8a5a',2*k2);for(const l of D.lairs||[])dot(l.x,l.y,S.day<l.until?'#6a4a40':'#ff3a3a',2.5*k2);for(const s of D.sites||[])dot(s.x,s.y,S.day<s.until?'#4a5a58':SITE[s.kind].c,2.2*k2);dot(D.plat.x,D.plat.y,'#fff',3*k2);if(typeof xMapDots==='function')xMapDots(D,dot,k2);
  for(const st of D.cities.concat(D.sects)){const col=st.own?'#7fe0a0':st.kind==='city'?'#ffd27a':'#c39bff';dot(st.x,st.y,col,(st.kind==="city"?3:2.5)*k2);if(!st.own&&!S.visited.includes(st.id))continue;g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(st.name.replace(/^เมือง/,''),st.x*s,st.y*s-4*k2);g.fillStyle=col;g.fillText(st.name.replace(/^เมือง/,''),st.x*s,st.y*s-4*k2)}
  for(const q of S.q)if(q.k==='bounty'&&q.w===SC.w){g.strokeStyle='#ff4a3a';g.lineWidth=2*k2;g.beginPath();g.arc(q.x*s,q.y*s,6*k2,0,6.28);g.stroke()}
- g.textBaseline='middle';const G=geo(SC.w);for(const m of G.cont){const big=Math.round(15*k2);g.font=`700 ${big}px Anuphan, sans-serif`;g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.55)';g.fillStyle='rgba(255,246,220,.85)';const lab=m.name,X=m.x*s,Y=(m.y-m.ry*.9)*s;g.strokeText(lab,X,Y);g.fillText(lab,X,Y);g.font=`${Math.round(10*k2)}px Anuphan, sans-serif`;const L2=`${rShort(...rsOf(m.a))} – ${rShort(...rsOf(m.b))}`;g.strokeText(L2,X,Y+big);g.fillStyle=rCol(rsOf(m.b)[0]);g.fillText(L2,X,Y+big)}
+ g.textBaseline='middle';const G=geo(SC.w);for(const m of G.cont){const big=Math.round(15*k2);g.font=`700 ${big}px Anuphan, sans-serif`;g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.55)';g.fillStyle='rgba(255,246,220,.85)';const lab=m.name,X=m.x*s,Y=(m.y-m.ry*.9)*s;g.strokeText(lab,X,Y);g.fillText(lab,X,Y);g.font=`${Math.round(10*k2)}px Anuphan, sans-serif`;const L2=mapLvLab(m.a,m.b,SC.w);g.strokeText(L2,X,Y+big);g.fillStyle=rCol(rsOf(m.b)[0]);g.fillText(L2,X,Y+big)}
  
  g.fillStyle='#fff';g.beginPath();g.arc(PL.x*s,PL.y*s,4.5*k2,0,6.28);g.fill();g.strokeStyle='#e2533f';g.lineWidth=2*k2;g.stroke();
  c.onclick=ev=>{const b=c.getBoundingClientRect(),x=(ev.clientX-b.left)/b.width*SC.W,y=(ev.clientY-b.top)/b.height*SC.H;let best=null,bd=14*SC.W/b.width;for(const o of SC.objs){const d=hyp(o.x-x,o.y-y);if(d<bd&&(o.k==='city'||o.k==='sect'||o.k==='dun'||o.k==='plat'||o.k==='site')){bd=d;best=o}}
@@ -461,3 +461,7 @@ function wayPanel(){if(!wayOn())return`<h3>เต๋าแห่งวิถี<
  return h+'</div>'}
 let wayPos=null;
 function wayTick(dt){if(S.p.r<DAO_R||!wayOn())return;if(SC&&wayPos&&wayPos.sc===SC){const d=hyp(PL.x-wayPos.x,PL.y-wayPos.y);if(d>0&&d<3)wayXp('space',d*daoRate()*.04)}wayPos={sc:SC,x:PL.x,y:PL.y}}
+
+// map level label: star-sea worlds follow the player's realm (same shift as their monsters); one realm → "realm s1–s2"
+function mapLvLab(a,b,w){try{if(typeof SZFW!=='undefined'&&SZFW.includes(w)){const d=szFoeUp();if(d>0){if(a>Lof(30,9)&&a<=Lof(31,9)+4)a+=d*STG;if(b>Lof(30,9)&&b<=Lof(31,9)+4)b+=d*STG}}}catch(e){}
+ const[r1,s1]=rsOf(a),[r2,s2]=rsOf(b);if(r1===r2&&!rHide(r1))return`${REALM[r1].n} ${s1}–${s2}`;return`${rShort(r1,s1)} – ${rShort(r2,s2)}`}

@@ -42,5 +42,4 @@ function szShDraw(o,t){const z=TZ(),X=sx(o.x),Y=sy(o.y);ctx.save();ctx.globalCom
  ctx.fillStyle='#ffe08a';ctx.font=`bold ${Math.round(z*.7)}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('星市',X,Y-z*3.15);
  ctx.globalCompositeOperation='lighter';glowDot(X,Y-z*3.6,z*1.2,'#9ad0ff',.35+.1*Math.sin(t*2));for(let i=0;i<4;i++){const q=(t*.4+i/4)%1;glowDot(X+Math.sin(i*2.3+t)*z*1.6,Y-z*1.5-q*z*2.5,z*.18,'#ffe8a0',(1-q)*.8)}
  ctx.restore()}
-{const _r=refreshWorldObjsOf;refreshWorldObjsOf=function(sc){const r=_r.apply(this,arguments);try{if(sc&&sc.objs&&sc.kind==='world'&&sc.w==='SKY'&&!sc.objs.some(o=>o.k==='szsh')){const D=S.W.SKY,p=D&&D.spawn;if(p){let x=Math.round(p.x)+5,y=Math.round(p.y)-2;sc.objs.push({k:'szsh',x:x+.5,y:y+.5,r:2.6,mc:'#9ad0ff',lab:SZSHN,use:()=>openSzShop(),draw:szShDraw})}}}catch(e){console.error(e)}return r}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{openSzShop:t=>openSzShop(t),szShop:()=>szShop()})},0);
