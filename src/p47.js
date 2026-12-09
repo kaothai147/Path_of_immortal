@@ -2,18 +2,18 @@
 // and can be called out to fight beside them. S.mxSouls[t] = souls held per continent tier (0 jade … 4 centre).
 // passive: atk/def/hp ×(1 + Σ .06·(t+1)·min(n_t,20)) · summon (key V or the 魂 button): the strongest soul fights for 25 s, cooldown 60 s.
 const SOUL_CAP=20,SOUL_DUR=25,SOUL_CD=60;
-function soulS(){if(!S)return[0,0,0,0,0];if(!Array.isArray(S.mxSouls)){S.mxSouls=[0,0,0,0,0];if(S.mxSoul){S.mxSouls[1]+=S.mxSoul|0;S.mxSoul=0}}return S.mxSouls}
+function soulS(){if(!S)return[0,0,0,0,0,0];if(!Array.isArray(S.mxSouls)){S.mxSouls=[0,0,0,0,0,0];if(S.mxSoul){S.mxSouls[1]+=S.mxSoul|0;S.mxSoul=0}}return S.mxSouls}
 const soulN=()=>soulS().filter(x=>x>0).length;
 // v174 (Kao): each soul is owned once (no duplicates), one is equipped, it grows ตื่นรู้(11) → player's grade through combat and meditation while equipped.
 // higher grade = longer summon + stronger; at มหาจักรพรรดิฯ (15) it stays out permanently (toggle on/off).
-const SOUL_G0=11,SOUL_GM=15,soulNeed=g=>Math.round(200000*Math.pow(3,g-SOUL_G0)),soulPG=()=>S?clamp(S.p.r-16,SOUL_G0,SOUL_GM):SOUL_G0;
-const SOUL_DURS={11:25,12:40,13:60,14:90};const soulDur=g=>g>=SOUL_GM?Infinity:SOUL_DURS[g]||25;
-function soulD(){if(!S)return null;const L=soulS();if(!S.soul2){const o={own:{},eq:-1,on:0};for(let t=0;t<5;t++)if(L[t]>0){o.own[t]={g:SOUL_G0,xp:0};o.eq=t}S.soul2=o}
- for(let t=0;t<5;t++){if(L[t]>1)L[t]=1;if(L[t]>0&&!S.soul2.own[t])S.soul2.own[t]={g:SOUL_G0,xp:0}}if(S.soul2.eq>=0&&!S.soul2.own[S.soul2.eq])S.soul2.eq=-1;return S.soul2}
+const SOUL_G0=11,SOUL_GM=22,SOUL_GP=15,soulNeed=g=>Math.round(200000*Math.pow(3,g-SOUL_G0)),soulPG=()=>S?clamp(S.p.r-16,SOUL_G0,SOUL_GM):SOUL_G0;
+const SOUL_DURS={11:25,12:40,13:60,14:90};const soulDur=g=>g>=SOUL_GP?Infinity:SOUL_DURS[g]||25;
+function soulD(){if(!S)return null;const L=soulS();if(!S.soul2){const o={own:{},eq:-1,on:0};for(let t=0;t<6;t++)if(L[t]>0){o.own[t]={g:SOUL_G0,xp:0};o.eq=t}S.soul2=o}
+ for(let t=0;t<6;t++){if(L[t]>1)L[t]=1;if(L[t]>0&&!S.soul2.own[t])S.soul2.own[t]={g:SOUL_G0,xp:0}}if(S.soul2.eq>=0&&!S.soul2.own[S.soul2.eq])S.soul2.eq=-1;return S.soul2}
 const soulEqS=()=>{const D=soulD();return D&&D.eq>=0?{t:D.eq,...D.own[D.eq]}:null};
 function soulXp(n){const D=soulD();if(!D||D.eq<0)return;const o=D.own[D.eq];if(!o||o.g>=SOUL_GM)return;o.xp+=n*(typeof RMx==='function'?RMx():1);const cap=soulPG();
  while(o.g<SOUL_GM&&o.xp>=soulNeed(o.g)){if(o.g>=cap){o.xp=Math.min(o.xp,soulNeed(o.g));break}o.xp-=soulNeed(o.g);o.g++;PS=pst();dirty=1;const T=MXT[D.eq];
-  banner('魂 วิญญาณเทพพัฒนา',`${soulName(D.eq)} · ขั้น${MXGN[o.g-11]}${o.g>=SOUL_GM?' · อยู่เคียงข้างถาวร':''}`,T.c,3,1);log(`วิญญาณ${soulName(D.eq)}พัฒนาสู่ขั้น${MXGN[o.g-11]}`,'gold');if(SOUL.on&&SOUL.t===D.eq){SOUL.g=o.g;SOUL.until=performance.now()/1000+soulDur(o.g)}}if(o.g>=SOUL_GM)o.xp=0}
+  banner('魂 วิญญาณเทพพัฒนา',`${soulName(D.eq)} · ขั้น${MXGN[o.g-11]}${o.g===SOUL_GP?' · อยู่เคียงข้างถาวร':''}`,T.c,3,1);log(`วิญญาณ${soulName(D.eq)}พัฒนาสู่ขั้น${MXGN[o.g-11]}`,'gold');if(SOUL.on&&SOUL.t===D.eq){SOUL.g=o.g;SOUL.until=performance.now()/1000+soulDur(o.g)}}if(o.g>=SOUL_GM)o.xp=0}
 function soulEquip(t){const D=soulD();if(!D||!D.own[t])return;if(SOUL.on){SOUL.on=0;if(SC)sparks(SOUL.x,SOUL.y,MXT[SOUL.t].c,20,1,3)}D.eq=t;D.on=0;PS=pst();dirty=1;toast(`สวมวิญญาณ${soulName(t)}`,'gold');soulBtn()}
 function soulMul(){const e=soulEqS();return e?1+.4*(e.t+1)*(e.g-10):1}
 const soulName=t=>{try{return MXV.BOSS[t].n}catch(e){return MXT[t].n}};
@@ -25,8 +25,8 @@ function soulGive(t,n,why){const L=soulS(),D=soulD();if(D.own[t]){log(`วิญ
 {const _ps=pst;pst=function(){const o=_ps.apply(this,arguments);try{const m=soulMul();if(m>1){o.atk*=m;o.def*=m;o.mhp*=m}}catch(e){}return o}}
 // ── the summoned soul
 const SOUL={on:0,t:0,x:0,y:0,until:0,ready:0,k:1,B:null,face:1,a:0};
-const soulBest=()=>{const L=soulS();for(let t=4;t>=0;t--)if(L[t]>0)return t;return -1};
-function soulSummon(auto){if(!S||!SC)return;const E=soulEqS(),D=soulD();if(!E){toast(soulN()?'ยังไม่ได้สวมวิญญาณ · เลือกที่แผงวิถีสวรรค์':'ยังไม่มีวิญญาณเทพ · ปราบบอสแท่งหินในแดนต้นกำเนิดเส้นทางสวรรค์','war');return}const t=E.t,perm=E.g>=SOUL_GM;
+const soulBest=()=>{const L=soulS();for(let t=5;t>=0;t--)if(L[t]>0)return t;return -1};
+function soulSummon(auto){if(!S||!SC)return;const E=soulEqS(),D=soulD();if(!E){toast(soulN()?'ยังไม่ได้สวมวิญญาณ · เลือกที่แผงวิถีสวรรค์':'ยังไม่มีวิญญาณเทพ · ปราบบอสแท่งหินในแดนต้นกำเนิดเส้นทางสวรรค์','war');return}const t=E.t,perm=E.g>=SOUL_GP;
  const now=performance.now()/1000;if(perm&&!auto&&(SOUL.on||D.on)){D.on=0;if(SOUL.on){SOUL.on=0;sparks(SOUL.x,SOUL.y,MXT[t].c,24,1,3)}toast(`เก็บวิญญาณ${soulName(t)}กลับ`,'');soulBtn();return}if(perm)D.on=1;if(SOUL.on){toast(`วิญญาณ${soulName(SOUL.t)}ยังสู้อยู่`,'');return}if(!perm&&now<SOUL.ready){toast(`เรียกวิญญาณได้อีกครั้งใน ${Math.ceil(SOUL.ready-now)} วินาที`,'war');return}
  if(SC.kind==='city'||SC.kind==='sect'){if(!auto)toast(perm?'วิญญาณจะออกมาเองเมื่อออกจากเมือง':'เรียกวิญญาณในเมืองหรือสำนักไม่ได้','war');return}
  Object.assign(SOUL,{on:1,t,x:PL.x-2.5,y:PL.y-1,until:now+soulDur(E.g),ready:perm?0:now+soulDur(E.g)+SOUL_CD,g:E.g,k:1.2,face:1,a:0,B:Object.assign({},MXV.BOSS[t],{atk:0,atkPose:0})});
@@ -51,16 +51,16 @@ function soulTick(dt){if(!SOUL.on)return;const now=performance.now()/1000;if(!S|
 function soulBtn(){let b=document.getElementById('soulb');const n=S?soulN():0;if(!n){if(b)b.style.display='none';return}
  if(!b){b=document.createElement('button');b.id='soulb';b.title='เรียกวิญญาณเทพ (V)';b.style.cssText='position:fixed;left:14px;bottom:150px;z-index:4;width:54px;height:54px;border-radius:50%;border:2px solid #9fe8ff;background:rgba(12,18,34,.82);color:#cfefff;font:700 22px serif;box-shadow:0 0 14px rgba(120,200,255,.45);cursor:pointer;padding:0';
   b.onclick=e=>{e.stopPropagation();soulSummon()};document.body.appendChild(b)}
- const now=performance.now()/1000,cd=!SOUL.on&&now<SOUL.ready?Math.ceil(SOUL.ready-now):0;b.style.display=typeof ovlOpen!=='undefined'&&ovlOpen?'none':'block';const pm=(soulEqS()||{}).g>=SOUL_GM;b.style.opacity=(SOUL.on&&!pm)||cd?.55:1;b.style.boxShadow=pm&&SOUL.on?'0 0 14px #9fe8ff':'';b.innerHTML=cd?`<span style="font:700 15px Anuphan,sans-serif">${cd}</span>`:'魂'}
+ const now=performance.now()/1000,cd=!SOUL.on&&now<SOUL.ready?Math.ceil(SOUL.ready-now):0;b.style.display=typeof ovlOpen!=='undefined'&&ovlOpen?'none':'block';const pm=(soulEqS()||{}).g>=SOUL_GP;b.style.opacity=(SOUL.on&&!pm)||cd?.55:1;b.style.boxShadow=pm&&SOUL.on?'0 0 14px #9fe8ff':'';b.innerHTML=cd?`<span style="font:700 15px Anuphan,sans-serif">${cd}</span>`:'魂'}
 setInterval(()=>{try{if(S)soulBtn()}catch(e){}},500);
 addEventListener('keydown',e=>{if(!S||(typeof ovlOpen!=='undefined'&&ovlOpen))return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;if(e.repeat)return;if(e.key==='v'||e.key==='V'||e.key==='ว')soulSummon()});
 // ── panel on the character tab
 function soulH(){if(!S||!soulN())return'';const D=soulD(),E=soulEqS(),m=soulMul(),cap=soulPG();let rows='';
- for(let t=0;t<5;t++){const o=D.own[t];if(!o)continue;const eq=D.eq===t,T=MXT[t],f=o.g>=SOUL_GM?1:Math.min(1,o.xp/soulNeed(o.g)),gate=o.g<SOUL_GM&&o.g>=cap;
+ for(let t=0;t<6;t++){const o=D.own[t];if(!o)continue;const eq=D.eq===t,T=MXT[t],f=o.g>=SOUL_GM?1:Math.min(1,o.xp/soulNeed(o.g)),gate=o.g<SOUL_GM&&o.g>=cap;
   rows+=`<div style="margin:6px 0;padding:6px 8px;border:1px solid ${eq?T.c:'#ffffff22'};border-radius:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span style="color:${T.c}"><b>${soulName(t)}</b> <small>ขั้น${MXGN[o.g-11]}</small></span>${eq?'<small style="color:#9fe8ff">✓ สวมอยู่</small>':`<button class="sbtn" data-a="soulEq:${t}">สวม</button>`}</div>
   <div style="height:5px;background:#ffffff18;border-radius:3px;margin-top:4px"><div style="height:100%;width:${(f*100).toFixed(1)}%;background:${T.c};border-radius:3px"></div></div>
-  <small class="sub">${o.g>=SOUL_GM?'ขั้นสูงสุด · อยู่เคียงข้างถาวร':`${nf(o.xp)}/${nf(soulNeed(o.g))}${gate?` · ต้องทะลวงถึงขอบเขต${REALM[o.g+17]||''}ก่อน`:''}`} · ออกสู้ ${o.g>=SOUL_GM?'ถาวร':soulDur(o.g)+' วิ'} · พลังโจมตีวิญญาณ ×${((4+2*t)*(1+.6*(o.g-SOUL_G0))).toFixed(1)} · ติดตัว ×${(1+.4*(t+1)*(o.g-10)).toFixed(1)}</small></div>`}
- return`<h3>วิญญาณเทพ <small style="color:#9fe8ff">${E?`โจมตี ป้องกัน โลหิต ×${m.toFixed(2)}`:'ยังไม่ได้สวม'}</small></h3>${rows}<p class="note">สวมได้ทีละดวง · วิญญาณที่สวมอยู่โตจากการต่อสู้และบำเพ็ญ ไม่เกินขั้นของท่าน · กด V หรือปุ่ม 魂 เพื่อเรียกออกมาสู้${E&&E.g>=SOUL_GM?' (ขั้นสูงสุด: กดอีกครั้งเพื่อเก็บกลับ)':` (พัก ${SOUL_CD} วิ)`} · วิญญาณแต่ละดวงเก็บได้ครั้งเดียว</p>`}
+  <small class="sub">${o.g>=SOUL_GM?'ขั้นสูงสุด · อยู่เคียงข้างถาวร':`${nf(o.xp)}/${nf(soulNeed(o.g))}${gate?` · ต้องทะลวงถึงขอบเขต${REALM[o.g+17]||''}ก่อน`:''}`} · ออกสู้ ${o.g>=SOUL_GP?'ถาวร':soulDur(o.g)+' วิ'} · พลังโจมตีวิญญาณ ×${((4+2*t)*(1+.6*(o.g-SOUL_G0))).toFixed(1)} · ติดตัว ×${(1+.4*(t+1)*(o.g-10)).toFixed(1)}</small></div>`}
+ return`<h3>วิญญาณเทพ <small style="color:#9fe8ff">${E?`โจมตี ป้องกัน โลหิต ×${m.toFixed(2)}`:'ยังไม่ได้สวม'}</small></h3>${rows}<p class="note">สวมได้ทีละดวง · วิญญาณที่สวมอยู่โตจากการต่อสู้และบำเพ็ญ ไม่เกินขั้นของท่าน · กด V หรือปุ่ม 魂 เพื่อเรียกออกมาสู้${E&&E.g>=SOUL_GP?' (อยู่ถาวร: กดอีกครั้งเพื่อเก็บกลับ)':` (พัก ${SOUL_CD} วิ)`} · วิญญาณแต่ละดวงเก็บได้ครั้งเดียว</p>`}
 {const _h=hwPanel;hwPanel=function(){let h='';try{h=_h.apply(this,arguments)}catch(e){}try{return h+soulH()}catch(e){return h}}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{soulGive,soulSummon,soulMul,soulS,SOUL})},0);
 // ── v151: growing scriptures at their top grade (เหนือดาราจักร = grade 11) must beat the new grade-11 arts of their slot by ≥ ×1.5
@@ -345,7 +345,7 @@ dsTitle=function(k){fxAdd({layer:'s',T:2.4,x:PL.x,y:PL.y,draw(f,p){const e=p<.12
 // v174 hooks: soul xp while equipped (kills + meditation), permanent soul re-summons itself, equip action
 {const _kf=killFoe;killFoe=function(e){_kf.apply(this,arguments);try{if(soulEqS())soulXp((e.boss||e.king||e.lord?400:30)*(1+(e.L||1)*.1))}catch(x){}}}
 {const _ot=outerTick;outerTick=function(dt){_ot(dt);try{if(S&&PL&&PL.med&&soulEqS())soulXp(dt*.5*Math.pow(1+S.p.r,2));const E=soulEqS(),D=S&&S.soul2;
- if(E&&E.g>=SOUL_GM&&D&&D.on&&!SOUL.on&&SC&&SC.kind!=='city'&&SC.kind!=='sect'&&S.p.hp>0)soulSummon(1)}catch(x){}}}
+ if(E&&E.g>=SOUL_GP&&D&&D.on&&!SOUL.on&&SC&&SC.kind!=='city'&&SC.kind!=='sect'&&S.p.hp>0)soulSummon(1)}catch(x){}}}
 {const _ax=actX;actX=function(k,v,x){if(k==='soulEq'){soulEquip(+v);dirty=1;return true}return _ax.apply(this,arguments)}}
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{soulD,soulXp,soulEquip,soulH:()=>soulH(),soulPG})},0);
 setTimeout(()=>{if(window.__G)Object.assign(window.__G,{rName,rShort})},0);

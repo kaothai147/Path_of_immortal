@@ -33,7 +33,8 @@ function skyLvMig(){try{const D=S&&S.W&&S.W.SKY;if(!D||D.skL2)return;const sh=i=
 {const _gw=genWorld;genWorld=function(w){const r=_gw.apply(this,arguments);try{if(w==='SKY'&&S.W.SKY)S.W.SKY.skL2=1}catch(e){}return r}}
 // v118 (Kao): breakthrough conditions follow the island ladder: reaching R needs the boss of the zone opened from island R (zones fixed in v117)
 {const zc=i=>[`ปราบบอส${SZZB[i][2]}`,()=>szZoneDone(i),()=>szZoneDone(i)?'✓':'ยังไม่ได้ปราบ'];
- SZRC[32]=[zc(3),SZRC[32][1]];SZRC[33].unshift(zc(1));SZRC[34].unshift(zc(4));SZRC[35].unshift(zc(2));SZRC[36].unshift(zc(0))}
+ SZRC[32]=[SZRC[32][1]];SZRC[33].unshift(zc(3));SZRC[34].unshift(zc(1));SZRC[35].unshift(zc(4));SZRC[36].unshift(zc(2));SZRC[37].unshift(zc(0))}
+// v123 (Kao): the boss of the island you are on opens the next realm: silver/MTW(32)→33, SNL(33)→34, SKQ(34)→35, SKR(35)→36, SKF(36)→37
 // v119 (Kao): หลุดพ้น (32) needs no zone boss — the trial is fighting your own shadow in the illusion dimension (มิติมายา)
 SZRC[32]=SZRC[32].filter(c=>!/^ปราบบอส/.test(c[0]));
 Object.assign(SZTR[32],{n:'ร่างเงาแห่งมิติมายา',g:'鏡',c:'#b07aff',c2:[150,100,240],gl:'鏡幻影我心魔虛像',
