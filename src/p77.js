@@ -6,9 +6,9 @@ const SZG_N='มหาเทพีธาราพหุจักรวาล',SZ
 const SZG_SK=['ธาราดาราท่วมฟ้า','วงแหวนดาวเคราะห์ถล่ม','ฮาโลทองพิพากษา','เกศาจักรวาลฟาดฟ้า','พหุจักรวาลหลอมละลาย'];
 const SZG_C=['#5ad8ff','#2a6cff','#ffd36a','#fff4d6','#c48cff','#ff9ad0','#7affe0'];
 const szgL=()=>clamp(Lof(37,9),1,wcap('SKY'));
-let SZGSPR=null;
+let SZGSPR=null,SZGSPF=null;
 // ── pre-rendered body (units: 100 = full height, origin = where the dissolving lower body meets the ground)
-function szgSprite(){if(SZGSPR)return SZGSPR;const U=10,W=900,H=1220,OX=450,OY=1120,mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
+function szgSprite(full){if(full?SZGSPF:SZGSPR)return full?SZGSPF:SZGSPR;const U=10,W=900,H=1220,OX=450,OY=1120,mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
  const P=(px,py)=>[OX+px*U,OY+py*U];let sd=77;const rr=()=>(sd=(sd*16807)%2147483647)/2147483647;
  const smooth=(x,pts)=>{const n=pts.length,Q=pts.map(p=>P(...p));x.moveTo(...Q[0]);for(let i=0;i<n;i++){const p0=Q[(i-1+n)%n],p1=Q[i],p2=Q[(i+1)%n],p3=Q[(i+2)%n];x.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1])}x.closePath()};
  const TORSO=[[-1.8,-83],[-9.6,-78.6],[-8.4,-73],[-7.3,-66],[-5.5,-59],[-10.6,-49],[-10.2,-40],[-7.8,-27],[-6.8,-16],[-4,-4],[0,-1],[4.4,-4],[7.2,-16],[8.4,-27],[11,-40],[11.4,-49],[6.3,-59],[8.9,-66.5],[9.4,-73],[10.2,-78.6],[3.6,-83]];
@@ -51,13 +51,13 @@ function szgSprite(){if(SZGSPR)return SZGSPR;const U=10,W=900,H=1220,OX=450,OY=1
  x.strokeStyle='#ffd46a';x.lineWidth=.55*U;x.beginPath();x.moveTo(...P(-2.4,-81.4));x.quadraticCurveTo(...P(2,-75),...P(6.6,-80));x.stroke();x.lineWidth=.3*U;x.beginPath();x.moveTo(...P(2,-77.5));x.quadraticCurveTo(...P(1.2,-71),...P(3,-66.5));x.stroke();
  x.fillStyle='#fff1b0';x.beginPath();x.arc(...P(3,-66.2),.7*U,0,6.283);x.fill();
  // incomplete form: the lower body dissolves into the tide
- x.globalCompositeOperation='destination-out';const dg=x.createLinearGradient(0,OY-32*U,0,OY-2*U);dg.addColorStop(0,'rgba(0,0,0,0)');dg.addColorStop(.5,'rgba(0,0,0,.5)');dg.addColorStop(1,'rgba(0,0,0,1)');x.fillStyle=dg;x.fillRect(0,OY-32*U,W,40*U);
+ if(!full){x.globalCompositeOperation='destination-out';const dg=x.createLinearGradient(0,OY-32*U,0,OY-2*U);dg.addColorStop(0,'rgba(0,0,0,0)');dg.addColorStop(.5,'rgba(0,0,0,.5)');dg.addColorStop(1,'rgba(0,0,0,1)');x.fillStyle=dg;x.fillRect(0,OY-32*U,W,40*U);
  for(let i=0;i<80;i++){const px=-12+rr()*24,py=-36+rr()*32,r=(.4+rr()*1.7)*U;x.globalAlpha=.45+rr()*.55;x.beginPath();x.arc(...P(px,py),r,0,6.283);x.fill()}
  // a few holes higher up: the form is still unfinished
  for(let i=0;i<10;i++){const px=-8+rr()*17,py=-60+rr()*26;x.globalAlpha=.35+rr()*.4;x.beginPath();x.arc(...P(px,py),(.3+rr()*.8)*U,0,6.283);x.fill()}
- x.globalAlpha=1;x.globalCompositeOperation='source-over';
- const cracks=[];for(let i=0;i<10;i++){let px=-7+rr()*15,py=-74+rr()*48;const s=[[px,py]];for(let k=0;k<5;k++){px+=(rr()-.5)*4;py+=(rr()-.2)*4;s.push([px,py])}cracks.push(s)}
- return SZGSPR={c,U,OX,OY,cracks}}
+ }x.globalAlpha=1;x.globalCompositeOperation='source-over';
+ const cracks=[];if(!full)for(let i=0;i<10;i++){let px=-7+rr()*15,py=-74+rr()*48;const s=[[px,py]];for(let k=0;k<5;k++){px+=(rr()-.5)*4;py+=(rr()-.2)*4;s.push([px,py])}cracks.push(s)}
+ const o={c,U,OX,OY,cracks};if(full)SZGSPF=o;else SZGSPR=o;return o}
 // ── animated layers
 let szx=ctx;function gDot(X,Y,r,c,a){szx.globalAlpha=a;const g=szx.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.25,c);g.addColorStop(1,'rgba(0,0,0,0)');szx.fillStyle=g;szx.fillRect(X-r,Y-r,r*2,r*2);szx.globalAlpha=1}
 // v127 (Kao: lag while she casts): her big effects draw into one low-resolution buffer per layer and are blitted once ('lighter').
@@ -95,7 +95,7 @@ function szgHalo(X,Y,u,t,K){const cx=X+3*u,cy=Y-97*u,r=12*u;szx.save();szx.trans
 function szgPlanet(X,Y,R,t,ring,c1,c2,al){szx.save();szx.globalAlpha=al;const g=szx.createRadialGradient(X-R*.35,Y-R*.35,R*.1,X,Y,R);g.addColorStop(0,c1);g.addColorStop(1,c2);szx.fillStyle=g;szx.beginPath();szx.arc(X,Y,R,0,6.283);szx.fill();
  szx.save();szx.beginPath();szx.arc(X,Y,R,0,6.283);szx.clip();szx.globalAlpha=al*.35;for(let i=-3;i<=3;i++){szx.fillStyle=i%2?'#fff2c0':'#a05a20';szx.fillRect(X-R,Y+i*R*.28+Math.sin(t+i)*R*.05,R*2,R*.1)}szx.restore();
  if(ring){szx.globalAlpha=al*.8;szx.strokeStyle='#ffe0a0';szx.lineWidth=Math.max(1,R*.08);szx.beginPath();szx.ellipse(X,Y,R*2.1,R*.5,-.25,0,6.283);szx.stroke();szx.strokeStyle='rgba(255,200,120,.5)';szx.lineWidth=Math.max(1,R*.2);szx.beginPath();szx.ellipse(X,Y,R*1.7,R*.4,-.25,0,6.283);szx.stroke()}szx.restore()}
-function szgDrawFigure(X,Y,u,t,K,al,face){const SP=szgSprite(),k=u/SP.U;szx.save();szx.translate(X,Y);szx.scale(face,1);szx.translate(-X,-Y);
+function szgDrawFigure(X,Y,u,t,K,al,face,full){const SP=szgSprite(full),k=u/SP.U;szx.save();szx.translate(X,Y);szx.scale(face,1);szx.translate(-X,-Y);
  {szx.save();szx.globalCompositeOperation='lighter';const ng=szx.createRadialGradient(X,Y-55*u,4*u,X,Y-55*u,70*u);ng.addColorStop(0,`rgba(255,226,160,${.35*al})`);ng.addColorStop(.35,`rgba(70,120,255,${.25*al})`);ng.addColorStop(.7,`rgba(150,80,220,${.12*al})`);ng.addColorStop(1,'rgba(0,0,0,0)');szx.fillStyle=ng;szx.fillRect(X-75*u,Y-130*u,150*u,140*u);szx.restore()}
  // great ringed planet behind her
  szgPlanet(X+26*u,Y-62*u,30*u,t*.2,1,'#ffe6a8','#7a3a14',.45*al);
