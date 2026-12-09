@@ -13,7 +13,7 @@ const plKey=(k,g,q)=>k+'|'+g+'|'+q,plParse=s=>{const[k,g,q]=s.split('|');return{
 const plName=(g,q,k)=>`${PK[k].n} ${g?GRD[g].n:'สมุนไพร'}·${QN[q]}`;
 function plCount(k){let n=0;for(const s in S.pl)if(s.startsWith(k+'|'))n+=S.pl[s];return n}
 function plAdd(k,g,q,n){const s=plKey(k,g,q);S.pl[s]=(S.pl[s]||0)+n;if(S.pl[s]<=0)delete S.pl[s];if(k==='heal'||k==='qi'){S.pill[k]=plCount(k);S.plT[k]=S.pill[k]}}
-function legG(){return S.nq&&!S.nq.out?0:clamp(gOf(Math.max(1,S.p.r)),1,15)}
+function legG(){return S.nq&&!S.nq.out?0:clamp(gOf(Math.max(1,S.p.r)),1,22)}
 // new-grade herbs (11-15) only in origin-realm cities, and only for a master alchemist (proficiency 20)
 function pcCap(st){const b=st.own?10:clamp(cityTier(st)+1,1,10);return st.w==='MX'&&S.prof.alch.lv>=20?Math.max(b,clamp(cityTier(st),1,15)):b}
 function rGOf(g){let r=1;for(let i=1;i<=MAXR;i++)if(gOf(i)<=g)r=i;return r}

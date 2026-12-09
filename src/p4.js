@@ -1,5 +1,5 @@
 // ═════════════ player stats
-const gOf=r=>r>=27?Math.min(15,r-16):r>=26?10:r>=23?9:clamp(1+Math.floor((r-1)/2),1,8);
+const gOf=r=>r>=27?Math.min(22,r-16):r>=26?10:r>=23?9:clamp(1+Math.floor((r-1)/2),1,8);
 function matchEl(el){return!!(S&&S.p.root.el.includes(el))}
 function eqItems(){return['wpn','arm','acc'].map(s=>S.inv.find(i=>i.id===S.p.eq[s])).filter(Boolean)}
 function eqB(k){let v=0;for(const it of eqItems())v+=(it[k]||0)*itMul(it)*(matchEl(it.el)?1.5:1);return v}

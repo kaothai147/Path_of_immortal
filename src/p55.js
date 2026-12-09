@@ -216,7 +216,7 @@ function skfMed(hid){PL.path=null;PL.dest=null;PL.med=true;toast(`${hid?SKFH[2].
 function skfDigDraw(o,t){const z=TZ(),X=sx(o.x),Y=sy(o.y);if(X<-z||X>cw+z||Y<-z||Y>ch+z)return;ctx.save();ctx.globalCompositeOperation='lighter';const a=.35+.35*Math.max(0,Math.sin(t*2.6+o.x));glowDot(X,Y,z*.7,'#ffe8a0',a);ctx.strokeStyle=`rgba(255,240,200,${a})`;ctx.lineWidth=1;const r=z*.5*(1+.3*Math.sin(t*5+o.y));ctx.beginPath();ctx.moveTo(X-r,Y);ctx.lineTo(X+r,Y);ctx.moveTo(X,Y-r);ctx.lineTo(X,Y+r);ctx.stroke();ctx.restore()}
 function skfDig(o){const s=skfS();if(s.got.includes(o.id))return;s.got.push(o.id);SC.objs=SC.objs.filter(x=>x!==o);const r0=rsOf(SKFL())[0],q=Math.random();let txt;
  if(q<.2){const c=nearWalk(SC,o.x,o.y);SC.items.push({k:'chest',x:c.x,y:c.y});txt='พบหีบสมบัติที่ฝังไว้!'}
- else if(q<.55){const g=clamp(12+Math.floor(Math.random()*4),1,15),k=Math.random()<.5?'h':'o',n=ri(2,5);addMat(k,g,n);txt=`+${matName(k,g)} ×${n}`}
+ else if(q<.55){const g=clamp(szMB()+Math.floor(Math.random()*4),1,22),k=Math.random()<.5?'h':'o',n=ri(2,5);addMat(k,g,n);txt=`+${matName(k,g)} ×${n}`}
  else{const st=Math.round(80*V(r0)*(.8+Math.random()*.6)*RMd());S.res.s+=st;txt=`หินวิญญาณ ${nf(st)}`}
  floatTxt(o.x,o.y-.8,txt,'#ffe8a0');sparks(o.x,o.y,'#ffe8a0',20,1,3);dirty=1}
 function skfHintDraw(o,t){const s=skfS();if(s.sec>>o.h.role&1)return;const z=TZ(),X=sx(o.x),Y=sy(o.y);if(X<-z*4||X>cw+z*4||Y<-z*4||Y>ch+z*4)return;ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<7;i++){const a=t*(.8+i*.13)+i*.9,r=z*(.8+.6*Math.sin(t*.7+i));glowDot(X+Math.cos(a)*r,Y-z*1.2+Math.sin(a*1.3)*r*.6,z*.3,'#ffd86a',.55+.35*Math.sin(t*3+i))}ctx.restore()}
@@ -234,7 +234,7 @@ function skfSword(o,t,lit){const z=TZ(),X=sx(o.x),Y=sy(o.y);ctx.save();const g=c
 function skfFound(i){const s=skfS();if(s.sec>>i&1)return;s.sec|=1<<i;const H=SKFH[i];banner('ค้นพบสถานที่ลับ',`${H.n} · ${skfSecN()}/${SKFH.length}`,H.c,3.2,1);log(`ค้นพบสถานที่ลับในป่าดารา: ${H.n}`,'gold');sparks(PL.x,PL.y,H.c,30,1,4);save()}
 {const _fp=findPath;findPath=function(sc){if(!(sc&&sc.skf&&sc.hid))return _fp.apply(this,arguments);const s=skfS(),off=[];for(const h of sc.hid)if(!(s.sec>>h.role&1))for(const j of h.pass)if(sc.walk[j]){sc.walk[j]=0;off.push(j)}try{return _fp.apply(this,arguments)}finally{for(const j of off)sc.walk[j]=1}}}
 {const _sg=siteGather;siteGather=function(it){if(!(SC&&SC.skf&&it&&it.skf!=null))return _sg.apply(this,arguments);const s=skfS();SC.items=SC.items.filter(x=>x!==it);s.got.push(it.skf);
- const r=Math.random(),g=clamp(12+(r<.45?0:r<.75?1:r<.92?2:3),1,15),k=it.k==='ore'?'o':'h',n=ri(2,4)*RMd();addMat(k,g,n);floatTxt(it.x,it.y-.6,`+${matName(k,g)} ×${n}`,GRD[g]?GRD[g].c:'#fff');sparks(it.x,it.y,k==='o'?'#ffd27a':'#9fffd0',8,1,2)}}
+ const r=Math.random(),g=clamp(szMB()+(r<.45?0:r<.75?1:r<.92?2:3),1,22),k=it.k==='ore'?'o':'h',n=ri(2,4)*RMd();addMat(k,g,n);floatTxt(it.x,it.y-.6,`+${matName(k,g)} ×${n}`,GRD[g]?GRD[g].c:'#fff');sparks(it.x,it.y,k==='o'?'#ffd27a':'#9fffd0',8,1,2)}}
 
 // ═════════════ tick: secrets, waking the boss, respawns, boss skills
 let SKFRT=0;
@@ -265,11 +265,11 @@ function skfName(n){fxAdd({layer:'s',T:1.8,draw(f,p){ctx.save();ctx.setTransform
 {const _bd=bossDown;bossDown=function(e){if(!(SC&&SC.skf&&e&&(e.skfB||e.skfK)))return _bd.apply(this,arguments);const s=skfS();
  if(e.skfK){s.kg=S.day+3;const c=nearWalk(SC,e.x,e.y+1.5);SC.items.push({k:'chest',x:c.x,y:c.y});banner('ปราบ'+SKFKT.n,'หีบสมบัติในรัง',SKFH[4].c,2.6,1);save();return}
  s.bu=S.day+3;for(let k=0;k<4;k++){const c=nearWalk(SC,e.x+(k-1.5)*1.8,e.y+2);SC.items.push({k:'chest',x:c.x,y:c.y})}const got=[];
- try{const g=clamp(gOf(e.r)+1,1,15),it=mkItem(g,pick(['wpn','arm','acc']));it.pot=Math.max(it.pot||0,4);S.inv.push(it);got.push(it.n)}catch(x){}try{const n=ri(6,10);addMat('h',15,n);got.push(`${matName('h',15)} ×${n}`)}catch(x){}
+ try{const g=clamp(Math.max(gOf(e.r)+1,gOf(S.p.r)),1,22),it=mkItem(g,pick(['wpn','arm','acc']));it.pot=Math.max(it.pot||0,4);S.inv.push(it);got.push(it.n)}catch(x){}try{const n=ri(6,10);addMat('h',szMT(),n);got.push(`${matName('h',szMT())} ×${n}`)}catch(x){}
  banner('ปราบ'+SKFBT.n,'ป่าดาราสงบลง · จะตื่นอีกครั้งในอีก 3 วัน','#7affc8',4,1);log(`ปราบ${SKFBT.n} ได้รับ ${got.join(', ')}`,'gold');pillar(e.x,e.y,'#b8ffd8',3,2);sparks(e.x,e.y-8,'#b8ffd8',120,1,12);shake(22);
  const p=nearWalk(SC,e.x+4,e.y+5);SC.objs.push({k:'exit',x:p.x,y:p.y,r:1.3,portal:1});dirty=1;save()}}
 // stronger forest beasts drop herbs of high grades
-{const _kf=killFoe;killFoe=function(e){const r=_kf.apply(this,arguments);try{if(SC&&SC.skf&&e&&e.T&&e.T.skf!=null&&!e.boss&&Math.random()<.22){const g=clamp(12+Math.floor(Math.random()*3),1,15),k=Math.random()<.6?'h':'o';addMat(k,g,1);floatTxt(e.x,e.y-1.4,`+${matName(k,g)}`,'#9fffd0')}}catch(x){}return r}}
+{const _kf=killFoe;killFoe=function(e){const r=_kf.apply(this,arguments);try{if(SC&&SC.skf&&e&&e.T&&e.T.skf!=null&&!e.boss&&Math.random()<.22){const g=clamp(szMB()+Math.floor(Math.random()*3),1,22),k=Math.random()<.6?'h':'o';addMat(k,g,1);floatTxt(e.x,e.y-1.4,`+${matName(k,g)}`,'#9fffd0')}}catch(x){}return r}}
 // camera pulls back near the boss
 {const _cc=clampCam;clampCam=function(snap){const b=SC&&SC.skf&&SC.foes.find(e=>e.skfB&&!e.dead&&e.skfIn);if(!b)return _cc.apply(this,arguments);const d=hyp(b.x-PL.x,b.y-PL.y);if(d>40)return _cc.apply(this,arguments);
  const k=clamp((40-d)/12,0,1),z=baseZ()*(1-.42*k);cam.z=z;const vw=cw/z,vh=ch/z,W=SC.W*TS,H=SC.H*TS;let tx=(PL.x+(b.x-PL.x)*.45*k)*TS,ty=(PL.y+(b.y-7-PL.y)*.55*k)*TS;tx=clamp(tx,vw/2,W-vw/2);ty=clamp(ty,vh/2,H-vh/2);if(snap){cam.x=tx;cam.y=ty}else{cam.x+=(tx-cam.x)*.2;cam.y+=(ty-cam.y)*.2}}}

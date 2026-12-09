@@ -14,7 +14,7 @@ const pgV=(g,q)=>(.15+.05*(g-10))*QM[q];
 {const _q=rollQ;rollQ=function(g){let q=_q.apply(this,arguments);if(g>10&&q<6){if(R()<.004*(g-10))q=6;else if(R()<.02*(g-10))q=Math.max(q,5)}return q}}
 {const _o=qOdds;qOdds=function(g){const o=_o.apply(this,arguments);if(g>10){o.t5+=.02*(g-10);o.t6+=.004*(g-10)}return o}}
 // tier picker goes past 10 when the furnace allows it
-{const _t=tierSel;tierSel=function(cur,cap,key){if(cap<=10)return _t.apply(this,arguments);let h='<div class="tsel">';for(let g=1;g<=15;g++)h+=`<button class="sbtn ${g===cur?'hot':''} ${g>cap?'dis':''}" data-a="${key}:${g}" style="color:${g===cur?'':GRD[g].c}">${g}</button>`;return h+'</div>'}}
+{const _t=tierSel;tierSel=function(cur,cap,key){if(cap<=10)return _t.apply(this,arguments);let h='<div class="tsel">';for(let g=1;g<=Math.max(15,cap);g++)h+=`<button class="sbtn ${g===cur?'hot':''} ${g>cap?'dis':''}" data-a="${key}:${g}" style="color:${g===cur?'':GRD[g].c}">${g}</button>`;return h+'</div>'}}
 // breakthrough pills for realms 27-31
 const pbR=()=>Math.min(MAXR,S.p.r+1),pbG=()=>gOf(pbR()),pbCost=()=>({c:Math.round(15*V(pbR())),s:Math.round(40*V(pbR()))});
 function pbWhy(st){const g=pbG();if(st.w!=='MX')return'ต้องปรุงในเมืองแดนต้นกำเนิด';if(S.prof.alch.lv<20)return'ต้องเป็นนักปรุงยาระดับ 20';if(pcCap(st)<g)return`เตาที่นี่รับ${matName('h',g)}ไม่ได้ (ต้องเมืองที่ขายสมุนไพรระดับ ${g})`;return''}

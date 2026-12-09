@@ -79,9 +79,9 @@ function skfwHid(h,i){const s=skfWS(),H=SKFH[h.role],x=h.x,y=h.y,seen=()=>(s.sec
 {const _p=pst;pst=function(){const o=_p.apply(this,arguments);try{const w=S&&S.skf&&S.skf.w;if(w&&w.st){let n=0;for(let i=0;i<12;i++)if(w.st>>i&1)n++;const k=1+.03*n;o.atk*=k;o.def*=k;o.mhp*=k}}catch(e){}return o}}
 {const _mm=medMul;medMul=function(){const m=_mm.apply(this,arguments);try{if(skfW())for(const o of SC.objs)if(o.k==='skfpool'&&hyp(PL.x-o.x,PL.y-o.y)<3.6&&(!o.hp||o.r))return m*(o.hp?12:5)}catch(e){}return m}}
 {const _sg=siteGather;siteGather=function(it){if(!(skfW()&&it&&it.skfw!=null))return _sg.apply(this,arguments);const s=skfWS();SC.items=SC.items.filter(x=>x!==it);s.got.push(it.skfw);
- const r=Math.random(),g=clamp(12+(r<.45?0:r<.75?1:r<.92?2:3),1,15),k=it.k==='ore'?'o':'h',n=ri(2,4)*RMd();addMat(k,g,n);floatTxt(it.x,it.y-.6,`+${matName(k,g)} ×${n}`,GRD[g]?GRD[g].c:'#fff');sparks(it.x,it.y,k==='o'?'#ffd27a':'#9fffd0',8,1,2)}}
+ const r=Math.random(),g=clamp(szMB()+(r<.45?0:r<.75?1:r<.92?2:3),1,22),k=it.k==='ore'?'o':'h',n=ri(2,4)*RMd();addMat(k,g,n);floatTxt(it.x,it.y-.6,`+${matName(k,g)} ×${n}`,GRD[g]?GRD[g].c:'#fff');sparks(it.x,it.y,k==='o'?'#ffd27a':'#9fffd0',8,1,2)}}
 {const _oc=openChest;openChest=function(it){if(!skfW())return _oc.apply(this,arguments);const r0=SC.ref;SC.ref={L:WD.SKF.L1,kind:'rift',w:'SKF'};try{return _oc.apply(this,arguments)}finally{SC.ref=r0}}}
-{const _kf=killFoe;killFoe=function(e){const r=_kf.apply(this,arguments);try{if(skfW()&&e&&e.T&&e.T.skf!=null&&!e.boss&&Math.random()<.18){const g=clamp(12+Math.floor(Math.random()*3),1,15),k=Math.random()<.6?'h':'o';addMat(k,g,1);floatTxt(e.x,e.y-1.4,`+${matName(k,g)}`,'#9fffd0')}}catch(x){}return r}}
+{const _kf=killFoe;killFoe=function(e){const r=_kf.apply(this,arguments);try{if(skfW()&&e&&e.T&&e.T.skf!=null&&!e.boss&&Math.random()<.18){const g=clamp(szMB()+Math.floor(Math.random()*3),1,22),k=Math.random()<.6?'h':'o';addMat(k,g,1);floatTxt(e.x,e.y-1.4,`+${matName(k,g)}`,'#9fffd0')}}catch(x){}return r}}
 // ── tick: trees near the camera, zone names, hidden places, the king, the boss of the heart
 let SKFZ=-1,SKFWT=0;
 function skfwTick(dt){if(!skfW()||!S||S.p.hp<=0)return;skfwTrees();const D=S.W.SKF,O=D.skfo,s=skfWS();if(!O)return;
@@ -96,7 +96,7 @@ function skfwTick(dt){if(!skfW()||!S||S.p.hp<=0)return;skfwTrees();const D=S.W.S
 {const _bd=bossDown;bossDown=function(e){if(!(skfW()&&e&&(e.skfB||e.skfK)))return _bd.apply(this,arguments);const s=skfWS();
  if(e.skfK){s.kg[e.skfK-1]=S.day+3;const c=nearWalk(SC,e.x,e.y+1.5);SC.items.push({k:'chest',x:c.x,y:c.y});banner('ปราบ'+SKFKT.n,'หีบสมบัติในรัง',SKFH[4].c,2.6,1);save();return}
  s.bu=S.day+3;for(let k=0;k<4;k++){const c=nearWalk(SC,e.x+(k-1.5)*1.8,e.y+2);SC.items.push({k:'chest',x:c.x,y:c.y})}const got=[];
- try{const g=clamp(gOf(e.r)+1,1,15),it=mkItem(g,pick(['wpn','arm','acc']));it.pot=Math.max(it.pot||0,4);S.inv.push(it);got.push(it.n)}catch(x){}try{const n=ri(6,10);addMat('h',15,n);got.push(`${matName('h',15)} ×${n}`)}catch(x){}
+ try{const g=clamp(Math.max(gOf(e.r)+1,gOf(S.p.r)),1,22),it=mkItem(g,pick(['wpn','arm','acc']));it.pot=Math.max(it.pot||0,4);S.inv.push(it);got.push(it.n)}catch(x){}try{const n=ri(6,10);addMat('h',szMT(),n);got.push(`${matName('h',szMT())} ×${n}`)}catch(x){}
  banner('ปราบ'+SKFBT.n,'ป่าดาราสงบลง · จะตื่นอีกครั้งในอีก 3 วัน','#7affc8',4,1);log(`ปราบ${SKFBT.n} ได้รับ ${got.join(', ')}`,'gold');pillar(e.x,e.y,'#b8ffd8',3,2);sparks(e.x,e.y-8,'#b8ffd8',120,1,12);shake(22);dirty=1;save()}}
 {const _cc=clampCam;clampCam=function(snap){const b=skfW()&&SC.foes.find(e=>e.skfB&&!e.dead&&e.skfIn);if(!b)return _cc.apply(this,arguments);const d=hyp(b.x-PL.x,b.y-PL.y);if(d>40)return _cc.apply(this,arguments);
  const k=clamp((40-d)/12,0,1),z=baseZ()*(1-.42*k);cam.z=z;let tx=(PL.x+(b.x-PL.x)*.45*k)*TS,ty=(PL.y+(b.y-7-PL.y)*.55*k)*TS;if(snap){cam.x=tx;cam.y=ty}else{cam.x+=(tx-cam.x)*.2;cam.y+=(ty-cam.y)*.2}}}

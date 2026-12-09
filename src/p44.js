@@ -461,7 +461,7 @@ const mxAM=(g,lv)=>(1+.45*(mxGe(g)-1))*(1+.14*(lv-1)),mxAM10=lv=>(1+.45*9)*(1+.1
 // five signature skills, one per new grade, cast with the ancient gods' techniques from the preview
 const MXSK=[['mx11','覺','ประทีปตื่นรู้ส่องสวรรค์','sunray',11,6,9,45,'ลำแสงตื่นรู้สาดลงจากฟ้า แผดเผาศัตรูทั้งแนว'],['mx12','魂','มังกรวิญญาณเทพคู่','dragons',12,8,10,60,'เรียกมังกรวิญญาณเทพพุ่งพันศัตรู'],['mx13','變','ดาราจักรแปรเปลี่ยน','domain',13,10,12,75,'กางอาณาเขตดาราจักร ทุกสิ่งในวงถูกบดขยี้'],['mx14','超','ฝนดาราเหนือสรรพสิ่ง','meteor',14,13,13,95,'ดาราจักรร่วงลงมาเป็นฝน'],['mx15','帝','สวรรค์แยก หมื่นกระบี่จักรพรรดิ','judge',15,18,16,120,'ฟ้าแยกออก หมื่นกระบี่แห่งมหาจักรพรรดิร่วงลงพิพากษา']];
 for(const[k,g,n,key,gr,m,cd,sp,d]of MXSK)TT[k]={n,g,ty:'mxn',m,cd,sp,mxk:key,mxg:gr,g0:gr,d:d+` (วิชาขั้น${MXGN[gr-11]})`};
-const mxCol=g=>({11:'255,217,160',12:'159,232,255',13:'200,160,255',14:'255,255,255',15:'255,211,106'})[g]||'255,220,150';
+const mxCol=g=>({11:'255,217,160',12:'159,232,255',13:'200,160,255',14:'255,255,255',15:'255,211,106'})[g]||(GRD[g]&&/^#[0-9a-f]{6}$/i.test(GRD[g].c)?[1,3,5].map(i=>parseInt(GRD[g].c.substr(i,2),16)).join(','):'255,220,150');
 function mxPBoom(x,y,sz,a){if(!SC)return;const wx=((x-cw/2)/a.z+a.x)/TS,wy=((y-ch/2)/a.z+a.y)/TS,R0=1.6+1.6*Math.min(2.4,sz),now=performance.now();
  for(const e of SC.foes){if(e.dead||e.civ||e.hp<=0)continue;if(hyp(e.x-wx,e.y-wy)>R0+(e.boss?2:0))continue;const h=a.hit.get(e)||{t:0,n:0};if(now-h.t<280||h.n>=8)continue;h.t=now;h.n++;a.hit.set(e,h);hurtFoe(e,a.m*(.6+.25*Math.min(2.4,sz)),a.el)}}
 function mxPCast(t,m,el,col,tg,dx,dy){const T=TT[t.t];if(!tg)tg=nearestFoe(14);const z=TZ(),tx=tg?tg.x:PL.x+dx*6,ty=tg?tg.y:PL.y+dy*6;

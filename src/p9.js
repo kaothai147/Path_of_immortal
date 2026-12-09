@@ -91,7 +91,7 @@ function artsPanel(){const p=S.p;let h=`<h3>ช่องเคล็ดวิช
 let FSEL=1,ASEL=1;
 function matShopH(st){const T=cityTier(st);let h=`<h3>วัตถุดิบ · เมืองระดับ${GRD[T].n} ขายถึงระดับ ${T}</h3><div class="shop">`;
  for(let g=1;g<=T;g++)for(const k of['o','h']){const c=matPrice(g);h+=`<div class="it" style="--gc:${GRD[g].c}"><span class="g" style="color:${GRD[g].c}">${k==='o'?'鐵':'藥'}</span><div><b style="color:${GRD[g].c}">${matName(k,g)}</b><small>${k==='o'?'แร่หลอมศาสตรา':'สมุนไพรปรุงยา'} ระดับ${GRD[g].n} · มีอยู่ ${nf(S.mat[k][g]||0)}</small></div><div class="bs"><button class="sbtn hot" data-a="mb:${k}:${g}:1">ซื้อ ${costH({s:c})}</button><button class="sbtn" data-a="mb:${k}:${g}:5">×5</button><button class="sbtn" data-a="qty:mb:${k}:${g}">จำนวน…</button></div></div>`}
- h+=`</div>`;const held=[];for(const k of["o","h"])for(let g=1;g<=15;g++)if(S.mat[k][g]>0)held.push([k,g]);
+ h+=`</div>`;const held=[];for(const k of["o","h"])for(let g=1;g<=22;g++)if(S.mat[k][g]>0)held.push([k,g]);
  if(held.length)h+=`<h3>ขายวัตถุดิบ (ราคา 40%)</h3><div class="shop">${held.map(([k,g])=>`<div class="it"><span class="g" style="color:${GRD[g].c}">${k==='o'?'鐵':'藥'}</span><div><b style="color:${GRD[g].c}">${matName(k,g)} ×${nf(S.mat[k][g])}</b><small>ชิ้นละ ${nf(Math.round(matPrice(g)*.4))} หินวิญญาณ</small></div><div class="bs"><button class="sbtn" data-a="ms:${k}:${g}:1">ขาย 1</button><button class="sbtn" data-a="ms:${k}:${g}:0">ขายหมด</button></div></div>`).join('')}</div>`;
  return h}
 function tierSel(cur,cap,key){let h='<div class="tsel">';for(let g=1;g<=10;g++)h+=`<button class="sbtn ${g===cur?'hot':''} ${g>cap?'dis':''}" data-a="${key}:${g}" style="color:${g===cur?'':GRD[g].c}">${g}</button>`;return h+'</div>'}

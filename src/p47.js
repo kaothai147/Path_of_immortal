@@ -250,7 +250,7 @@ setTimeout(()=>{if(window.__G)Object.assign(window.__G,{mkFoeD:(...a)=>mkFoe(...
 let MXFGM=0;
 {const _fh=forgeH;forgeH=function(st){let h=_fh.apply(this,arguments);try{if(!st||st.w!=='MX')return h;const i=h.indexOf('<h3>หลอมศาสตราขั้นใหม่</h3>');if(i<0)return h;
  let base=h.slice(0,i);const nx=h.slice(i),cap=mxFgCap(st),on=MXFGM&&cap;
- let bt='';for(let k=11;k<=15;k++)bt+=`<button class="sbtn ${on&&k===MXFG?'hot':''} ${!cap||k>cap?'dis':''}" data-a="mxfgs:${k}" title="${MXGN[k-11]}" style="color:${on&&k===MXFG?'':'rgb('+mxCol(k)+')'}">${k}</button>`;
+ let bt='';for(let k=11;k<=Math.max(15,cap||0);k++)bt+=`<button class="sbtn ${on&&k===MXFG?'hot':''} ${!cap||k>cap?'dis':''}" data-a="mxfgs:${k}" title="${MXGN[k-11]}" style="color:${on&&k===MXFG?'':'rgb('+mxCol(k)+')'}">${k}</button>`;
  const t0=base.indexOf('<div class="tsel">'),t1=t0<0?-1:base.indexOf('</div>',t0);if(t1<0)return h;
  let row=base.slice(t0,t1);if(on)row=row.replace(/class="sbtn hot /g,'class="sbtn ');base=base.slice(0,t0)+row+bt+base.slice(t1);if(cap)base=base.replace(/ระดับ 10( · )/,`ระดับ ${cap} (${MXGN[cap-11]})$1`);
  if(!on){if(!cap){const n=nx.match(/<p class="note">[\s\S]*?<\/p>/);base+=n?n[0]:''}return base}
@@ -276,7 +276,7 @@ const MXFB={ss:{wpn:1},n:10,keep:-1,mw:0};
 function mxFgNeed(g){const c=mxFgCost(g);return{osh:c.osh,s:c.s,o:MXFO}}
 function mxFgCan(g){const c=mxFgNeed(g),D=dkS();return(D.osh|0)>=c.osh&&S.res.s>=c.s&&(S.mat.o[g]||0)>=c.o}
 function mxForgeOne(g,sl,quiet){const c=mxFgNeed(g),D=dkS();if(!mxFgCan(g))return null;D.osh-=c.osh;S.res.s-=c.s;S.mat.o[g]-=c.o;
- const F=gsS().f,G=F?F.g:0,upC=.1+(G>11?.01*G:0);const mw=R()<upC,gg=mw?Math.min(15,g+1):g;
+ const F=gsS().f,G=F?F.g:0,upC=.1+(G>11?.01*G:0);const mw=R()<upC,gg=mw?Math.min(Math.max(15,mxFgCap(here())||15),g+1):g;
  MXFW=1;let it;try{it=mkItem(gg,sl)}finally{MXFW=0}if(mw){it.mw=1;if(!/^สุดยอด/.test(it.n))it.n='สุดยอด'+it.n;if(gg===g)for(const k of['pw','gd','hp','sp'])if(it[k])it[k]=+(it[k]*1.25).toFixed(3)}it.val=itVal(10,S.p.r)*Math.pow(3,gg-10);
  const P=S.prof.forge,over=Math.max(0,P.lv-profReq(10)),up=.3+.03*over;let p=/^สุดยอด/.test(it.n)?1:0;while(p<5&&R()<up)p++;if(F){const q=gsRoll(gsPOdds(G));if(q>p)p=q}
  it.pot=p;it.val=Math.round(it.val*POT[p].m);if(F){const m=(1+.03*G)*(G>11?1+.08*(G-11):1);for(const k of['pw','gd','hp','sp','bk','cr'])if(it[k])it[k]=+(it[k]*m).toFixed(3);gsXp('f',Math.pow(gg,1.6)*POT[p].m)}

@@ -52,7 +52,7 @@ function mtwTick(dt){if(!SC||!SC.mtw||!S||S.p.hp<=0)return;const n=SC.mtw,s=mtwS
 {const _bd=bossDown;bossDown=function(e){if(!(SC&&SC.mtw&&e&&(e.mtwB||e.mtwG)))return _bd.apply(this,arguments);const s=mtwS();
  if(e.mtwG){s.gd[e.mtwG]=S.day+3;const c=nearWalk(SC,e.x,e.y+1.5);SC.items.push({k:'chest',x:c.x,y:c.y});banner('ปราบ'+e.name,'บ่อจันทราถูกปลดผนึก',' #d8e4ff'.trim(),2.6,1);save();return}
  s.bu=S.day+3;for(let k=0;k<4;k++){const c=nearWalk(SC,e.x+(k-1.5)*1.8,e.y+2);SC.items.push({k:'chest',x:c.x,y:c.y})}const got=[];
- try{const g=clamp(gOf(e.r)+1,1,15),it=mkItem(g,pick(['wpn','arm','acc']));it.pot=Math.max(it.pot||0,4);S.inv.push(it);got.push(it.n)}catch(x){}try{const n=ri(6,10);addMat('h',15,n);got.push(`${matName('h',15)} ×${n}`)}catch(x){}
+ try{const g=clamp(Math.max(gOf(e.r)+1,gOf(S.p.r)),1,22),it=mkItem(g,pick(['wpn','arm','acc']));it.pot=Math.max(it.pot||0,4);S.inv.push(it);got.push(it.n)}catch(x){}try{const n=ri(6,10);addMat('h',szMT(),n);got.push(`${matName('h',szMT())} ×${n}`)}catch(x){}
  banner('ปราบ'+MTWB.n,'แสงจันทร์สงบลง · เทพอสูรจะกลับมาในอีก 3 วัน','#e8f0ff',4,1);log(`ปราบ${MTWB.n} ได้รับ ${got.join(', ')}`,'gold');pillar(e.x,e.y,'#e8f0ff',3,2);sparks(e.x,e.y-6,'#e8f0ff',120,1,10);shake(20);dirty=1;save()}}
 {const _oc=openChest;openChest=function(it){if(!(SC&&SC.mtw))return _oc.apply(this,arguments);const r0=SC.ref;SC.ref={L:Lof(31,9),kind:'rift',w:'SKY'};try{return _oc.apply(this,arguments)}finally{SC.ref=r0}}}
 // ── the top boss's skills
