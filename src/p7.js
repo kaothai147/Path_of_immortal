@@ -17,7 +17,7 @@ function draw(now){const shx=SHAKE>.05?(R()-.5)*SHAKE:0,shy=SHAKE>.05?(R()-.5)*S
  // ground fx
  drawArrays(t);drawMedGround(t);for(const f of SC.fx)if(f.layer==='g'&&f.t>=0)f.draw(f,Math.min(1,f.t/f.T),t);
  for(const f of SC.fx){if(f.k==='zone'){ctx.globalAlpha=.25+.1*Math.sin(t*10);ctx.fillStyle=f.c;ctx.beginPath();ctx.ellipse(sx(f.x),sy(f.y),f.r*TS*z,f.r*TS*z*.6,0,0,6.28);ctx.fill();ctx.globalAlpha=1}
-  if(f.k==='tele'||f.k==='slam'){const p=f.t/f.T;ctx.strokeStyle=f.k==='tele'?'#c39bff':'#ff5a3a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(sx(f.x),sy(f.y),f.r*TS*z,f.r*TS*z*.6,0,0,6.28);ctx.stroke();ctx.fillStyle=f.k==='tele'?'rgba(195,155,255,.25)':'rgba(255,90,58,.25)';ctx.beginPath();ctx.ellipse(sx(f.x),sy(f.y),f.r*TS*z*p,f.r*TS*z*.6*p,0,0,6.28);ctx.fill()}}
+  if((f.k==='tele'||f.k==='slam')&&!f.draw){const p=f.t/f.T;ctx.strokeStyle=f.k==='tele'?'#c39bff':'#ff5a3a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(sx(f.x),sy(f.y),f.r*TS*z,f.r*TS*z*.6,0,0,6.28);ctx.stroke();ctx.fillStyle=f.k==='tele'?'rgba(195,155,255,.25)':'rgba(255,90,58,.25)';ctx.beginPath();ctx.ellipse(sx(f.x),sy(f.y),f.r*TS*z*p,f.r*TS*z*.6*p,0,0,6.28);ctx.fill()}}
  // objects
  const ds=[];
  for(const o of SC.objs){if(SC.lz&&(Math.abs(o.x-PL.x)>80||Math.abs(o.y-PL.y)>60))continue;if(o.k==='city')ds.push([o.y,()=>{const own=o.ref.own;drawSpr(cityIcon(own?'#3a9a6a':'#c0392b',own),o.x,o.y+1.2,.9);label(o.ref.name,o.x,o.y-2.2,own?'#7fe0a0':'#ffe8b0',12,1)}]);
