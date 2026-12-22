@@ -32,20 +32,47 @@ function tryBreak(){const p=S.p;if(p.r<1||p.s<STG||p.qi<qiNeed(p.r,p.s)){toast('
  const ch=brkChance(),used=S.pill.brk[p.r+1]>0;if(used)S.pill.brk[p.r+1]--;PL.med=false;
  if(R()>ch){p.qi*=.6;p.inj=S.t+DAY;PS=pst();p.hp=Math.min(p.hp,PS.mhp*.5);failFx();log(`ทะลวงสู่${REALM[p.r+1].n}ล้มเหลว (โอกาส ${Math.round(ch*100)}%) · เสียปราณ 40% และบาดเจ็บ 1 วัน`,'war');dirty=1;return}
  PL.lock=1.5;toast('รวบรวมปราณทั่วร่าง กระแทกคอขวดแห่งขอบเขต...','gold');fxAdd({layer:'s',T:1.5,draw(f,q){ctx.globalAlpha=.45*q;ctx.fillStyle='#05030c';ctx.fillRect(0,0,cw,ch);ctx.globalAlpha=1},end(){shake(4);
- if(p.r+1>=3){TRIB={t:0,next:1.6,n:0,r:p.r+1,eye:typeof eyeRoll==='function'?eyeRoll(p.r+1):0};if(TRIB.eye){eyeIntro();return}banner('ทัณฑ์สวรรค์','รับสายฟ้าให้รอดครบ 9 ครั้ง · นั่งสมาธิฟื้นพลังไม่ได้ ต้องพึ่งพลังป้องกันและยา','#c39bff',2.6,1,1);log(`ฟ้าดินสะเทือน ทัณฑ์สวรรค์แห่งขอบเขต${REALM[p.r+1].n}ลงมา`,'war');return}
+ if(p.r+1>=3){TRIB={t:0,next:1.6,n:0,r:p.r+1,eye:typeof eyeRoll==='function'?eyeRoll(p.r+1):0};if(TRIB.eye){eyeIntro();return}banner('ทัณฑ์สวรรค์',cw<520?'วงแดงพุ่งหลบ · วงม่วงกดกันให้ตรงจังหวะ':'สายฟ้า 9 ครั้ง · วงแดงให้พุ่งหลบ วงม่วงให้กดกันตรงจังหวะ · ฟื้นได้ด้วยยาเท่านั้น','#c39bff',2.6,1,1);log(`ฟ้าดินสะเทือน ทัณฑ์สวรรค์แห่งขอบเขต${REALM[p.r+1].n}ลงมา`,'war');return}
  breakDone()}})}
 function breakDone(){const p=S.p;p.r++;p.s=1;p.qi=0;p.full=0;PS=pst();p.hp=PS.mhp;p.sp=PS.msp;stageFx(true);
  toast(`ทะลวงสำเร็จ! ก้าวสู่ขอบเขต${REALM[p.r].n}`,'gold');log(`ทะลวงขอบเขตใหญ่สำเร็จ · บัดนี้คือ${rName(p.r,p.s)} พลังเพิ่มขึ้นมหาศาล`,'gold');
  if(p.r===ASC_I||p.r===ASC_G){const w=p.r===ASC_I?'i':'g';S.unlocked[w]=1;log(`ร่างกายเบาหวิว ประตูสู่${WD[w].n}เปิดออก`,'gold');setTimeout(()=>goWorld(w,null,`เหินสู่${WD[w].n}`),900)}
  dirty=1;save()}
+// Nine strikes of two kinds. 'd' = locked bolt: the circle follows the cultivator, then stops for a moment, leave it before the strike to take nothing.
+// 'g' = guided bolt: it cannot be outrun, press guard just before it lands to soften it. A strike that is neither dodged nor guarded does the full tribHit damage.
+const TRB={r:2.3,lock:.62,lockHi:.54,track:.6,minG:1.15,walk:3.3,perf:.22,ok:.46,perfM:.15,okM:.5};
+function tribKind(T,n){if(!T.ks){const a=['d','g'];while(a.length<8){const c=R()<.5?'d':'g',L=a.length;a.push(a[L-1]===c&&a[L-2]===c?(c==='d'?'g':'d'):c)}a.push('g');T.ks=a}return T.ks[n-1]}
+const tribTele=()=>TRIB&&SC?SC.fx.find(f=>f.k==='tele'&&f.trib&&!f.done):null;
+function tribGuard(){const f=tribTele();if(!f)return false;
+ if(f.kind==='d'){if(!f.wrong){f.wrong=1;floatTxt(PL.x,PL.y-1.6,'ลูกนี้ต้องพุ่งหลบ!','#ffb35c')}return false}
+ if(f.gT!=null)return false; // one attempt per strike, so mashing the button does not work
+ f.gT=f.T-f.t;shock(PL.x,PL.y,'#9fe0ff',1.5,.3,0,5);if(f.gT>TRB.ok)floatTxt(PL.x,PL.y-1.6,'กันเร็วไป!','#ffb35c');return true}
 function tribStep(dt){const T=TRIB;T.t+=dt;T.next-=dt;
+ if(T.ax==null){T.ax=PL.x;T.ay=PL.y;T.dod=0;T.grd=0}
  if(T.pending&&!SC.fx.some(f=>f.k==='tele'&&f.trib))T.pending=0;
- if(T.n<9&&!T.pending&&T.next<=0){T.n++;T.pending=1;const n=T.n;SC.fx.push({k:'tele',trib:1,x:PL.x,y:PL.y,r:1.3,t:0,T:(n===9?1.3:.9)*(typeof tribTeleMul==='function'?tribTeleMul():1),upd(f){f.x=PL.x;f.y=PL.y},hit:()=>{if(TRIB!==T)return;T.pending=0;T.next=2.1;const x=PL.x,y=PL.y;tribBolt(x,y,n,T.r);shake(n===9?16:7);
-  // heaven strikes like a cultivator of the target realm: weak defence or thin gear can be one-shot
-  let d=tribHit(T,n);if(S.p.buff.guard>S.t)d*=.4;
-  if(S.p.shield>0){const ab=Math.min(S.p.shield,d);S.p.shield-=ab;d-=ab;if(S.p.shield<=0)bellBreak()}
-  S.p.hp-=d;num(PL.x,PL.y,d,T.eye?'#ff4a60':'#c39bff',1);floatTxt(PL.x,PL.y-1.8,`${T.eye?'ลำแสงเนตรโลหิต':'สายฟ้า'}ที่ ${n}/9`,T.eye?'#ffb0b8':'#e8d8ff');if(S.p.hp<=0)tribFail()}})}
- if(TRIB===T&&T.n>=9&&!T.pending){TRIB=null;breakDone();if(T.eye)eyeReward()}}
+ {const f=tribTele(),k=f&&f.lk?1:Math.min(1,dt*9),X=f&&f.lk?f.x:PL.x,Y=f&&f.lk?f.y:PL.y;T.ax+=(X-T.ax)*k;T.ay+=(Y-T.ay)*k} // where heaven is aiming
+ if(T.n<9&&!T.pending&&T.next<=0){T.n++;T.pending=1;const n=T.n,kind=tribKind(T,n),lock=n<5?TRB.lock:TRB.lockHi,base=(n===9?1.3:.9)*(typeof tribTeleMul==='function'?tribTeleMul():1);
+  SC.fx.push({k:'tele',trib:1,layer:'tb',kind,x:PL.x,y:PL.y,r:TRB.r,t:0,T:kind==='d'?Math.max(base,TRB.track+lock):Math.max(base,TRB.minG),draw:tribMark,
+   upd(f){if(f.lk)return;f.x=PL.x;f.y=PL.y;if(kind==='d'&&f.t>=f.T-lock)f.lk=1},
+   hit(){if(TRIB!==T)return;T.pending=0;T.next=2.1;const x=this.x,y=this.y,big=n===9;T.ax=x;T.ay=y;tribBolt(x,y,n,T.r);shake(big?16:7);
+    if(kind==='d'&&hyp(PL.x-x,PL.y-y)>this.r){T.dod++;floatTxt(PL.x,PL.y-1.8,`หลบพ้น! ${n}/9`,'#9fe0ff');shock(PL.x,PL.y,'#9fe0ff',1.8,.35,0,5);return}
+    // heaven strikes like a cultivator of the target realm: weak defence or thin gear can be one-shot
+    let d=tribHit(T,n),res='';if(S.p.buff.guard>S.t)d*=.4;
+    if(kind==='g'&&this.gT!=null&&this.gT<=TRB.ok){const pf=this.gT<=TRB.perf;d*=pf?TRB.perfM:TRB.okM;T.grd++;res=pf?' · กันสมบูรณ์!':' · กันได้';shock(PL.x,PL.y,pf?'#fff7a8':'#9fe0ff',pf?3:2,.45,0,8);sparks(PL.x,PL.y-.4,pf?'#fff7a8':'#9fe0ff',pf?26:12,0,5)}
+    if(S.p.shield>0){const ab=Math.min(S.p.shield,d);S.p.shield-=ab;d-=ab;if(S.p.shield<=0)bellBreak()}
+    S.p.hp-=d;num(PL.x,PL.y,d,T.eye?'#ff4a60':'#c39bff',1);floatTxt(PL.x,PL.y-1.8,`${T.eye?'ลำแสงเนตรโลหิต':'สายฟ้า'}ที่ ${n}/9${res}`,T.eye?'#ffb0b8':'#e8d8ff');if(S.p.hp<=0)tribFail()}})}
+ if(TRIB===T&&T.n>=9&&!T.pending){log(`ฝ่าทัณฑ์สวรรค์ครบ 9 ครั้ง · หลบพ้น ${T.dod} · กันได้ ${T.grd}`,'gold');TRIB=null;breakDone();if(T.eye)eyeReward()}}
+// ground mark of the coming strike, drawn above the storm. Gold dashed = still tracking, red = locked, get out. Violet = guard when the closing ring meets the inner one
+function tribMark(f){const X=sx(f.x),Y=sy(f.y),z=TZ(),left=f.T-f.t,mob=document.body.classList.contains('mob');let txt,c;ctx.save();
+ if(f.kind==='d'){const Rr=f.r*z;c=f.lk?'#ff5a3a':'#ffd27a';txt=f.lk?`หลบ! ${mob?'กด 閃':'กด Shift'}`:'ล็อกเป้า...';
+  ctx.fillStyle=f.lk?'rgba(255,70,40,.16)':'rgba(255,210,122,.08)';ctx.beginPath();ctx.arc(X,Y,Rr,0,6.283);ctx.fill();
+  if(f.lk){const L=f.lkT||(f.lkT=left);ctx.fillStyle='rgba(255,90,50,.34)';ctx.beginPath();ctx.arc(X,Y,Rr*Math.min(1,1-left/L),0,6.283);ctx.fill()}else ctx.setLineDash([10,8]);
+  ctx.lineDashOffset=-f.t*40;ctx.strokeStyle=c;ctx.lineWidth=f.lk?4:2.5;ctx.beginPath();ctx.arc(X,Y,Rr,0,6.283);ctx.stroke();ctx.setLineDash([])}
+ else{const r0=.8*z,now=f.gT==null&&left<=TRB.perf,Rr=r0*(1+Math.max(0,left-TRB.perf/2)*2.6),ok=f.gT!=null&&f.gT<=TRB.ok;c=now||ok?'#ffffff':'#c39bff';txt=f.gT!=null?(ok?'ตั้งรับ!':'เร็วไป'):now?'กัน!':`รอจังหวะ ${mob?'กด 擋':'กด J / คลิก'}`;
+  ctx.fillStyle=now?'rgba(255,255,255,.3)':'rgba(195,155,255,.14)';ctx.beginPath();ctx.arc(X,Y,r0,0,6.283);ctx.fill();ctx.strokeStyle=c;ctx.lineWidth=now?5:2.5;ctx.beginPath();ctx.arc(X,Y,r0,0,6.283);ctx.stroke();
+  if(f.gT==null){ctx.strokeStyle=now?'#fff7a8':'#e0c8ff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(X,Y,Rr,0,6.283);ctx.stroke()}}
+ ctx.font='700 15px Anuphan, sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.85)';let ty=Y+(f.kind==='d'?f.r:1.1)*z+6;if(ty>ch-(mob?24:100))ty=Y-3.7*z; // near the bottom edge the label moves above the head
+ ctx.strokeText(txt,X,ty);ctx.fillStyle=c;ctx.fillText(txt,X,ty);ctx.restore()}
 function tribFail(){const p=S.p;TRIB=null;failFx();SC.fx=SC.fx.filter(f=>f.k!=='tele');p.hp=PS.mhp*.15;p.qi*=.5;p.inj=S.t+DAY*2;PS=pst();toast('ทัณฑ์สวรรค์พิฆาต! ทะลวงล้มเหลว','war');log('ร่างแหลกเหลวใต้ทัณฑ์สวรรค์ เสียปราณครึ่งหนึ่งและบาดเจ็บ 2 วัน','war');dirty=1}
 
 // ═════════════ combat

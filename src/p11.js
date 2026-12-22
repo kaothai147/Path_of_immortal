@@ -256,7 +256,7 @@ function drawBoltSegs(segs,X,Y,al,sc){ctx.save();ctx.globalCompositeOperation='l
  for(const[col,wm,a]of tst().b){ctx.strokeStyle=`rgba(${col},${a*al})`;for(const s of segs){ctx.lineWidth=Math.max(.6,s.w*wm*sc);ctx.beginPath();ctx.moveTo(X+s.a[0],Y+s.a[1]);ctx.lineTo(X+s.b[0],Y+s.b[1]);ctx.stroke()}}ctx.restore()}
 let TFL=[];
 // where bolts come from (screen): the vortex eye for 'blood', otherwise anywhere above
-const tribSrc=()=>({x:sx(PL.x),y:ch*.42*.45});
+const tribSrc=()=>({x:sx(TRIB&&TRIB.ax!=null?TRIB.ax:PL.x),y:ch*.42*.45});
 function tribSky(t){const T=TRIB,st=tst(),cl=tribClouds(),band=ch*.42,now=T.t;
  ctx.save();ctx.fillStyle=`rgba(${st.dark},.38)`;ctx.fillRect(0,0,cw,ch);const vg=ctx.createLinearGradient(0,0,0,band*1.3);vg.addColorStop(0,`rgba(${st.sky},.96)`);vg.addColorStop(.55,`rgba(${st.sky},.45)`);vg.addColorStop(1,`rgba(${st.sky},0)`);ctx.fillStyle=vg;ctx.fillRect(0,0,cw,band*1.3);
  if(R()<.07)TFL.push({x:R()*cw,y:R()*band*.9,t:now,r:90+R()*180});TFL=TFL.filter(f=>now-f.t<.35);const hit=T.hitT!=null?Math.max(0,1-(now-T.hitT)/.5):0;

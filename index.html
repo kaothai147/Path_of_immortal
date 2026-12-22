@@ -173,28 +173,29 @@ body.mob #iwx{left:8px;top:62px;font-size:14px;padding:10px 14px}
 body.mob #toast{top:132px;bottom:auto;gap:4px;width:min(360px,calc(100% - 24px))}
 body.mob .tst{font-size:12px;padding:5px 10px}
 body.mob #toast .tst:nth-child(n+3){display:none}
-/* action cluster around a big attack button, bottom-right */
-body.mob #skbar{z-index:3;left:auto;right:0;bottom:0;transform:none;width:280px;height:280px;display:block;pointer-events:none;transform-origin:100% 100%}
-body.mob .sk{position:absolute;pointer-events:auto;width:58px;height:58px;border-radius:50%;font-size:25px;background:rgba(16,26,28,.86);border:1.5px solid var(--line);box-shadow:0 3px 10px rgba(0,0,0,.45);touch-action:none}
+/* action cluster around a big attack button; everything stays within 180px of the right edge so it never meets the joystick or the character */
+body.mob #skbar{z-index:3;left:auto;right:0;bottom:0;transform:none;width:180px;height:296px;display:block;pointer-events:none;transform-origin:100% 100%}
+body.mob .sk{position:absolute;pointer-events:auto;width:52px;height:52px;border-radius:50%;font-size:25px;background:rgba(16,26,28,.86);border:1.5px solid var(--line);box-shadow:0 3px 10px rgba(0,0,0,.45);touch-action:none}
 body.mob .sk kbd{display:none}
 body.mob .sk small{right:50%;transform:translateX(50%);bottom:3px;font-size:9px}
 body.mob .sk.empty{opacity:.25}
 body.mob .sk:active,body.mob .sk.press{transform:scale(.92);border-color:var(--gold)}
-body.mob .sk[data-k=atk]{width:84px;height:84px;right:16px;bottom:16px;font-size:38px;border:2px solid var(--accent);background:rgba(20,44,40,.9)}
-body.mob .sk[data-k=s0]{right:151px;bottom:29px}
-body.mob .sk[data-k=s1]{right:135px;bottom:90px}
-body.mob .sk[data-k=s2]{right:90px;bottom:135px}
-body.mob .sk[data-k=s3]{right:29px;bottom:151px}
-body.mob .sk[data-k=med]{right:187px;bottom:122px;width:50px;height:50px;font-size:22px}
-body.mob .sk[data-k=heal]{right:122px;bottom:187px;width:50px;height:50px;font-size:22px}
-body.mob .sk[data-k=ride]{right:33px;bottom:211px;width:50px;height:50px;font-size:22px}
+body.mob .sk[data-k=atk]{width:84px;height:84px;right:12px;bottom:14px;font-size:38px;border:2px solid var(--accent);background:rgba(20,44,40,.9)}
+body.mob .sk[data-k=s0]{right:109px;bottom:82px}
+body.mob .sk[data-k=s1]{right:66px;bottom:118px}
+body.mob .sk[data-k=s2]{right:11px;bottom:125px}
+body.mob .sk[data-k=s3]{right:124px;bottom:152px;width:50px;height:50px}
+body.mob .sk[data-k=med]{right:8px;bottom:184px;width:50px;height:50px;font-size:22px}
+body.mob .sk[data-k=heal]{right:69px;bottom:180px;width:50px;height:50px;font-size:22px}
+body.mob .sk[data-k=ride]{right:7px;bottom:242px;width:50px;height:50px;font-size:22px}
 body.mob .sk[data-k=use]{display:none}
-body.mob .sk[data-k=hbody]{right:28px;bottom:300px;width:50px;height:50px;font-size:22px}
-body.mob .sk[data-k=dash]{right:250px;bottom:92px;width:52px;height:52px;font-size:22px}
+body.mob .sk[data-k=hbody]{right:66px;bottom:240px;width:50px;height:50px;font-size:22px}
+body.mob .sk[data-k=dash]{right:124px;bottom:30px;width:52px;height:52px;font-size:22px}
 .sk[data-k=hbody].on{border-color:#ffe27a;box-shadow:0 0 14px #ffe27a}
 body.mob .sk .cd{border-radius:0}
+.sk[data-k=atk].grd{border-color:#c39bff;color:#e8d8ff;box-shadow:0 0 14px #c39bff}
 /* contextual interact button above the joystick */
-body.mob #prompt{left:auto;right:12px;bottom:292px;top:auto;transform:none;font-size:15px;padding:11px 16px;border-radius:12px;border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.5);max-width:min(280px,calc(100% - 24px));white-space:normal;line-height:1.3;animation:pp 1.4s ease-in-out infinite}
+body.mob #prompt{left:auto;right:12px;bottom:304px;top:auto;transform:none;font-size:15px;padding:11px 16px;border-radius:12px;border-width:2px;box-shadow:0 4px 14px rgba(0,0,0,.5);max-width:min(280px,calc(100% - 24px));white-space:normal;line-height:1.3;animation:pp 1.4s ease-in-out infinite}
 body.mob #prompt kbd{display:none}
 body.mob #prompt::before{content:'👆 ';}
 @keyframes pp{50%{box-shadow:0 0 0 4px rgba(230,189,99,.25),0 4px 14px rgba(0,0,0,.5)}}
@@ -215,7 +216,8 @@ body.mob.land .res{grid-column:2;grid-row:1}
 body.mob.land .time{grid-column:3}
 body.mob.land #skbar{transform:scale(.8)}
 body.mob.land #joy{transform:scale(.85);transform-origin:0 100%}
-body.mob.land #prompt{bottom:236px}
+body.mob.land #prompt{right:160px;bottom:14px}
+body.mob.land .zbtn{top:8px;right:132px}
 body.mob.land #toast{bottom:auto;top:8px}
 body.mob.land .me .rl{display:none}body.mob.land .mb{font-size:9px;grid-template-columns:28px 1fr 60px}body.mob.land .mb .t{height:5px}body.mob.land #top{padding:3px 8px}body.mob.land .time .btn,body.mob.land #b-panel{height:32px}
 body.mob.land #panel{height:86vh;left:auto;width:min(430px,60vw);border-radius:16px 0 0 0}
@@ -842,20 +844,47 @@ function tryBreak(){const p=S.p;if(p.r<1||p.s<STG||p.qi<qiNeed(p.r,p.s)){toast('
  const ch=brkChance(),used=S.pill.brk[p.r+1]>0;if(used)S.pill.brk[p.r+1]--;PL.med=false;
  if(R()>ch){p.qi*=.6;p.inj=S.t+DAY;PS=pst();p.hp=Math.min(p.hp,PS.mhp*.5);failFx();log(`ทะลวงสู่${REALM[p.r+1].n}ล้มเหลว (โอกาส ${Math.round(ch*100)}%) · เสียปราณ 40% และบาดเจ็บ 1 วัน`,'war');dirty=1;return}
  PL.lock=1.5;toast('รวบรวมปราณทั่วร่าง กระแทกคอขวดแห่งขอบเขต...','gold');fxAdd({layer:'s',T:1.5,draw(f,q){ctx.globalAlpha=.45*q;ctx.fillStyle='#05030c';ctx.fillRect(0,0,cw,ch);ctx.globalAlpha=1},end(){shake(4);
- if(p.r+1>=3){TRIB={t:0,next:1.6,n:0,r:p.r+1,eye:typeof eyeRoll==='function'?eyeRoll(p.r+1):0};if(TRIB.eye){eyeIntro();return}banner('ทัณฑ์สวรรค์','รับสายฟ้าให้รอดครบ 9 ครั้ง · นั่งสมาธิฟื้นพลังไม่ได้ ต้องพึ่งพลังป้องกันและยา','#c39bff',2.6,1,1);log(`ฟ้าดินสะเทือน ทัณฑ์สวรรค์แห่งขอบเขต${REALM[p.r+1].n}ลงมา`,'war');return}
+ if(p.r+1>=3){TRIB={t:0,next:1.6,n:0,r:p.r+1,eye:typeof eyeRoll==='function'?eyeRoll(p.r+1):0};if(TRIB.eye){eyeIntro();return}banner('ทัณฑ์สวรรค์',cw<520?'วงแดงพุ่งหลบ · วงม่วงกดกันให้ตรงจังหวะ':'สายฟ้า 9 ครั้ง · วงแดงให้พุ่งหลบ วงม่วงให้กดกันตรงจังหวะ · ฟื้นได้ด้วยยาเท่านั้น','#c39bff',2.6,1,1);log(`ฟ้าดินสะเทือน ทัณฑ์สวรรค์แห่งขอบเขต${REALM[p.r+1].n}ลงมา`,'war');return}
  breakDone()}})}
 function breakDone(){const p=S.p;p.r++;p.s=1;p.qi=0;p.full=0;PS=pst();p.hp=PS.mhp;p.sp=PS.msp;stageFx(true);
  toast(`ทะลวงสำเร็จ! ก้าวสู่ขอบเขต${REALM[p.r].n}`,'gold');log(`ทะลวงขอบเขตใหญ่สำเร็จ · บัดนี้คือ${rName(p.r,p.s)} พลังเพิ่มขึ้นมหาศาล`,'gold');
  if(p.r===ASC_I||p.r===ASC_G){const w=p.r===ASC_I?'i':'g';S.unlocked[w]=1;log(`ร่างกายเบาหวิว ประตูสู่${WD[w].n}เปิดออก`,'gold');setTimeout(()=>goWorld(w,null,`เหินสู่${WD[w].n}`),900)}
  dirty=1;save()}
+// Nine strikes of two kinds. 'd' = locked bolt: the circle follows the cultivator, then stops for a moment, leave it before the strike to take nothing.
+// 'g' = guided bolt: it cannot be outrun, press guard just before it lands to soften it. A strike that is neither dodged nor guarded does the full tribHit damage.
+const TRB={r:2.3,lock:.62,lockHi:.54,track:.6,minG:1.15,walk:3.3,perf:.22,ok:.46,perfM:.15,okM:.5};
+function tribKind(T,n){if(!T.ks){const a=['d','g'];while(a.length<8){const c=R()<.5?'d':'g',L=a.length;a.push(a[L-1]===c&&a[L-2]===c?(c==='d'?'g':'d'):c)}a.push('g');T.ks=a}return T.ks[n-1]}
+const tribTele=()=>TRIB&&SC?SC.fx.find(f=>f.k==='tele'&&f.trib&&!f.done):null;
+function tribGuard(){const f=tribTele();if(!f)return false;
+ if(f.kind==='d'){if(!f.wrong){f.wrong=1;floatTxt(PL.x,PL.y-1.6,'ลูกนี้ต้องพุ่งหลบ!','#ffb35c')}return false}
+ if(f.gT!=null)return false; // one attempt per strike, so mashing the button does not work
+ f.gT=f.T-f.t;shock(PL.x,PL.y,'#9fe0ff',1.5,.3,0,5);if(f.gT>TRB.ok)floatTxt(PL.x,PL.y-1.6,'กันเร็วไป!','#ffb35c');return true}
 function tribStep(dt){const T=TRIB;T.t+=dt;T.next-=dt;
+ if(T.ax==null){T.ax=PL.x;T.ay=PL.y;T.dod=0;T.grd=0}
  if(T.pending&&!SC.fx.some(f=>f.k==='tele'&&f.trib))T.pending=0;
- if(T.n<9&&!T.pending&&T.next<=0){T.n++;T.pending=1;const n=T.n;SC.fx.push({k:'tele',trib:1,x:PL.x,y:PL.y,r:1.3,t:0,T:(n===9?1.3:.9)*(typeof tribTeleMul==='function'?tribTeleMul():1),upd(f){f.x=PL.x;f.y=PL.y},hit:()=>{if(TRIB!==T)return;T.pending=0;T.next=2.1;const x=PL.x,y=PL.y;tribBolt(x,y,n,T.r);shake(n===9?16:7);
-  // heaven strikes like a cultivator of the target realm: weak defence or thin gear can be one-shot
-  let d=tribHit(T,n);if(S.p.buff.guard>S.t)d*=.4;
-  if(S.p.shield>0){const ab=Math.min(S.p.shield,d);S.p.shield-=ab;d-=ab;if(S.p.shield<=0)bellBreak()}
-  S.p.hp-=d;num(PL.x,PL.y,d,T.eye?'#ff4a60':'#c39bff',1);floatTxt(PL.x,PL.y-1.8,`${T.eye?'ลำแสงเนตรโลหิต':'สายฟ้า'}ที่ ${n}/9`,T.eye?'#ffb0b8':'#e8d8ff');if(S.p.hp<=0)tribFail()}})}
- if(TRIB===T&&T.n>=9&&!T.pending){TRIB=null;breakDone();if(T.eye)eyeReward()}}
+ {const f=tribTele(),k=f&&f.lk?1:Math.min(1,dt*9),X=f&&f.lk?f.x:PL.x,Y=f&&f.lk?f.y:PL.y;T.ax+=(X-T.ax)*k;T.ay+=(Y-T.ay)*k} // where heaven is aiming
+ if(T.n<9&&!T.pending&&T.next<=0){T.n++;T.pending=1;const n=T.n,kind=tribKind(T,n),lock=n<5?TRB.lock:TRB.lockHi,base=(n===9?1.3:.9)*(typeof tribTeleMul==='function'?tribTeleMul():1);
+  SC.fx.push({k:'tele',trib:1,layer:'tb',kind,x:PL.x,y:PL.y,r:TRB.r,t:0,T:kind==='d'?Math.max(base,TRB.track+lock):Math.max(base,TRB.minG),draw:tribMark,
+   upd(f){if(f.lk)return;f.x=PL.x;f.y=PL.y;if(kind==='d'&&f.t>=f.T-lock)f.lk=1},
+   hit(){if(TRIB!==T)return;T.pending=0;T.next=2.1;const x=this.x,y=this.y,big=n===9;T.ax=x;T.ay=y;tribBolt(x,y,n,T.r);shake(big?16:7);
+    if(kind==='d'&&hyp(PL.x-x,PL.y-y)>this.r){T.dod++;floatTxt(PL.x,PL.y-1.8,`หลบพ้น! ${n}/9`,'#9fe0ff');shock(PL.x,PL.y,'#9fe0ff',1.8,.35,0,5);return}
+    // heaven strikes like a cultivator of the target realm: weak defence or thin gear can be one-shot
+    let d=tribHit(T,n),res='';if(S.p.buff.guard>S.t)d*=.4;
+    if(kind==='g'&&this.gT!=null&&this.gT<=TRB.ok){const pf=this.gT<=TRB.perf;d*=pf?TRB.perfM:TRB.okM;T.grd++;res=pf?' · กันสมบูรณ์!':' · กันได้';shock(PL.x,PL.y,pf?'#fff7a8':'#9fe0ff',pf?3:2,.45,0,8);sparks(PL.x,PL.y-.4,pf?'#fff7a8':'#9fe0ff',pf?26:12,0,5)}
+    if(S.p.shield>0){const ab=Math.min(S.p.shield,d);S.p.shield-=ab;d-=ab;if(S.p.shield<=0)bellBreak()}
+    S.p.hp-=d;num(PL.x,PL.y,d,T.eye?'#ff4a60':'#c39bff',1);floatTxt(PL.x,PL.y-1.8,`${T.eye?'ลำแสงเนตรโลหิต':'สายฟ้า'}ที่ ${n}/9${res}`,T.eye?'#ffb0b8':'#e8d8ff');if(S.p.hp<=0)tribFail()}})}
+ if(TRIB===T&&T.n>=9&&!T.pending){log(`ฝ่าทัณฑ์สวรรค์ครบ 9 ครั้ง · หลบพ้น ${T.dod} · กันได้ ${T.grd}`,'gold');TRIB=null;breakDone();if(T.eye)eyeReward()}}
+// ground mark of the coming strike, drawn above the storm. Gold dashed = still tracking, red = locked, get out. Violet = guard when the closing ring meets the inner one
+function tribMark(f){const X=sx(f.x),Y=sy(f.y),z=TZ(),left=f.T-f.t,mob=document.body.classList.contains('mob');let txt,c;ctx.save();
+ if(f.kind==='d'){const Rr=f.r*z;c=f.lk?'#ff5a3a':'#ffd27a';txt=f.lk?`หลบ! ${mob?'กด 閃':'กด Shift'}`:'ล็อกเป้า...';
+  ctx.fillStyle=f.lk?'rgba(255,70,40,.16)':'rgba(255,210,122,.08)';ctx.beginPath();ctx.arc(X,Y,Rr,0,6.283);ctx.fill();
+  if(f.lk){const L=f.lkT||(f.lkT=left);ctx.fillStyle='rgba(255,90,50,.34)';ctx.beginPath();ctx.arc(X,Y,Rr*Math.min(1,1-left/L),0,6.283);ctx.fill()}else ctx.setLineDash([10,8]);
+  ctx.lineDashOffset=-f.t*40;ctx.strokeStyle=c;ctx.lineWidth=f.lk?4:2.5;ctx.beginPath();ctx.arc(X,Y,Rr,0,6.283);ctx.stroke();ctx.setLineDash([])}
+ else{const r0=.8*z,now=f.gT==null&&left<=TRB.perf,Rr=r0*(1+Math.max(0,left-TRB.perf/2)*2.6),ok=f.gT!=null&&f.gT<=TRB.ok;c=now||ok?'#ffffff':'#c39bff';txt=f.gT!=null?(ok?'ตั้งรับ!':'เร็วไป'):now?'กัน!':`รอจังหวะ ${mob?'กด 擋':'กด J / คลิก'}`;
+  ctx.fillStyle=now?'rgba(255,255,255,.3)':'rgba(195,155,255,.14)';ctx.beginPath();ctx.arc(X,Y,r0,0,6.283);ctx.fill();ctx.strokeStyle=c;ctx.lineWidth=now?5:2.5;ctx.beginPath();ctx.arc(X,Y,r0,0,6.283);ctx.stroke();
+  if(f.gT==null){ctx.strokeStyle=now?'#fff7a8':'#e0c8ff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(X,Y,Rr,0,6.283);ctx.stroke()}}
+ ctx.font='700 15px Anuphan, sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.85)';let ty=Y+(f.kind==='d'?f.r:1.1)*z+6;if(ty>ch-(mob?24:100))ty=Y-3.7*z; // near the bottom edge the label moves above the head
+ ctx.strokeText(txt,X,ty);ctx.fillStyle=c;ctx.fillText(txt,X,ty);ctx.restore()}
 function tribFail(){const p=S.p;TRIB=null;failFx();SC.fx=SC.fx.filter(f=>f.k!=='tele');p.hp=PS.mhp*.15;p.qi*=.5;p.inj=S.t+DAY*2;PS=pst();toast('ทัณฑ์สวรรค์พิฆาต! ทะลวงล้มเหลว','war');log('ร่างแหลกเหลวใต้ทัณฑ์สวรรค์ เสียปราณครึ่งหนึ่งและบาดเจ็บ 2 วัน','war');dirty=1}
 
 // ═════════════ combat
@@ -1049,7 +1078,7 @@ let dirty=1;const WSC={};
 function allSt(){const o=[];for(const w of Object.keys(S.W))if(S.W[w]&&S.W[w].cities)o.push(...S.W[w].cities,...S.W[w].sects);return o}
 function findSt(id){return allSt().find(s=>s.id===id)}
 function here(){return SC&&(SC.kind==='city'||SC.kind==='sect')?SC.ref:null}
-const TIPS=['ยิ่งขอบเขตต่างกัน พลังยิ่งห่างกันลิบลับ ผู้ที่ต่ำกว่าหนึ่งขอบเขตทำความเสียหายได้เพียงเสี้ยวเดียว','นั่งสมาธิบนเส้นชีพจรวิญญาณ (พื้นสีฟ้าเรือง) ได้ปราณเร็วขึ้น 2.5 เท่า','ยาทะลวงขอบเขตเพิ่มโอกาสทะลวงสำเร็จ 30%','ตั้งแต่แก่นทองขึ้นไป การทะลวงต้องฝ่าทัณฑ์สวรรค์ ต้องรับสายฟ้าให้รอดครบ 9 ครั้ง','อสูรที่อ่อนกว่าท่านสองขอบเขตจะหวาดกลัวและหนีไป','รากวิญญาณที่ตรงกับธาตุของวิชาและของวิเศษ เพิ่มพลังอีกมาก','เป็นเจ้าเมืองได้ด้วยการท้าประลองเจ้าเมือง หรือสร้างชื่อเสียงจนได้รับการแต่งตั้ง','ขอบเขตสร้างรากฐานขึ้นไปสามารถสถาปนาสำนักของตนเองบนแผนที่โลก'];
+const TIPS=['ยิ่งขอบเขตต่างกัน พลังยิ่งห่างกันลิบลับ ผู้ที่ต่ำกว่าหนึ่งขอบเขตทำความเสียหายได้เพียงเสี้ยวเดียว','นั่งสมาธิบนเส้นชีพจรวิญญาณ (พื้นสีฟ้าเรือง) ได้ปราณเร็วขึ้น 2.5 เท่า','ยาทะลวงขอบเขตเพิ่มโอกาสทะลวงสำเร็จ 30%','ตั้งแต่แก่นทองขึ้นไป การทะลวงต้องฝ่าทัณฑ์สวรรค์ ต้องรับสายฟ้าให้รอดครบ 9 ครั้ง วงแดงพุ่งหลบได้ วงม่วงกดกันให้ตรงจังหวะ','อสูรที่อ่อนกว่าท่านสองขอบเขตจะหวาดกลัวและหนีไป','รากวิญญาณที่ตรงกับธาตุของวิชาและของวิเศษ เพิ่มพลังอีกมาก','เป็นเจ้าเมืองได้ด้วยการท้าประลองเจ้าเมือง หรือสร้างชื่อเสียงจนได้รับการแต่งตั้ง','ขอบเขตสร้างรากฐานขึ้นไปสามารถสถาปนาสำนักของตนเองบนแผนที่โลก'];
 let loadT=null;
 function loading(title,sub,fn){const L=$('#load');$('#ld-t').textContent=title;$('#ld-p').textContent=sub||pick(TIPS);$('#ld-b').style.width='0';L.classList.remove('hide');PL.path=null;PL.target=null;
  paused=true;requestAnimationFrame(()=>{$('#ld-b').style.width='45%';setTimeout(()=>{try{fn()}catch(e){console.error(e)}$('#ld-b').style.width='100%';clearTimeout(loadT);loadT=setTimeout(()=>{L.classList.add('hide');paused=false;lastT=performance.now()},420)},140)})}
@@ -1149,7 +1178,7 @@ function update(dt){S.t+=dt;PS=pst();const p=S.p;
  if(PL.target&&PL.target.dead)PL.target=null;
  if(!(mx||my)&&PL.path&&PL.path.length){const n=PL.path[0],dx=n.x-PL.x,dy=n.y-PL.y,d=hyp(dx,dy);if(d<.18+PS.spd*dt*mvMul()*(SC.lz?2.6:1.2)){PL.path.shift();if(!PL.path.length){PL.path=null;contTrip();if(!PL.path&&PL.pend){const o=PL.pend;PL.pend=null;if(hyp(o.x-PL.x,o.y-PL.y)<(o.r||1.3)+1)interact(o)}}}else{mx=dx/d;my=dy/d}}
  const ml=hyp(mx,my);PL.moving=false;PL.vx=0;PL.vy=0;
- if(ml>0&&p.hp>0){const k=Math.min(1,ml)/ml,sp=PS.spd*tileSpd(SC,PL.x,PL.y)*(p.inj>S.t?.85:1)*mvMul()*dt;PL.vx=mx*k*PS.spd;PL.vy=my*k*PS.spd;PL.face=[mx/ml,my/ml];const ns=Math.max(1,Math.ceil(sp/.35));PL.moving=false;for(let i=0;i<ns;i++)if(moveEnt(PL,mx*k*sp/ns,my*k*sp/ns))PL.moving=true;else break;if(PL.moving)PL.anim+=dt*8}
+ if(ml>0&&p.hp>0){const k=Math.min(1,ml)/ml,sp=PS.spd*tileSpd(SC,PL.x,PL.y)*(p.inj>S.t?.85:1)*mvMul()*dt*tribDrag();PL.vx=mx*k*PS.spd;PL.vy=my*k*PS.spd;PL.face=[mx/ml,my/ml];const ns=Math.max(1,Math.ceil(sp/.35));PL.moving=false;for(let i=0;i<ns;i++)if(moveEnt(PL,mx*k*sp/ns,my*k*sp/ns))PL.moving=true;else break;if(PL.moving)PL.anim+=dt*8}
  PL.atkCd-=dt;PL.invul-=dt;PL.swing-=dt;PL.hurtT-=dt;for(const k in PL.cds)PL.cds[k]-=dt;
  // regen & cultivation
  const fight=SC.foes.some(e=>!e.dead&&e.aggro&&hyp(e.x-PL.x,e.y-PL.y)<9);
@@ -1176,7 +1205,7 @@ function update(dt){S.t+=dt;PS=pst();const p=S.p;
  if(SC.kind==='world')worldSpawn(dt);
  for(const n of SC.npcs)npcStep(n,dt);
  // auto exits & pickups
- if(SC.kind==='city'||SC.kind==='sect'){if(SC.t[(PL.y|0)*SC.W+(PL.x|0)]===8&&!SC.foes.some(e=>e.raid&&!e.dead)){if(SC.massacre){SC.ref.rep=0;log(`ท่านหนีออกจาก${SC.ref.name}ทิ้งไว้แต่ซากศพ`,'war')}leaveSettle();return}}
+ if(SC.kind==='city'||SC.kind==='sect'){if(!TRIB&&SC.t[(PL.y|0)*SC.W+(PL.x|0)]===8&&!SC.foes.some(e=>e.raid&&!e.dead)){if(SC.massacre){SC.ref.rep=0;log(`ท่านหนีออกจาก${SC.ref.name}ทิ้งไว้แต่ซากศพ`,'war')}leaveSettle();return}}
  for(const it of SC.items.slice())if((it.k==='herb'||it.k==='ore')&&hyp(it.x-PL.x,it.y-PL.y)<.8){if(it.site)siteGather(it);else gather(it)}
  interT=nearInter()}
 function foeAI(e,dt){e.cd-=dt;e.flash-=dt;e.f+=dt*(e.moving?8:2);e.sk-=dt;const dx=PL.x-e.x,dy=PL.y-e.y,d=hyp(dx,dy),gap=PS.r-e.r;let mx=0,my=0;
@@ -1373,7 +1402,7 @@ function draw(now){const shx=SHAKE>.05?(R()-.5)*SHAKE:0,shy=SHAKE>.05?(R()-.5)*S
  // ground fx
  drawArrays(t);drawMedGround(t);for(const f of SC.fx)if(f.layer==='g'&&f.t>=0)f.draw(f,Math.min(1,f.t/f.T),t);
  for(const f of SC.fx){if(f.k==='zone'){ctx.globalAlpha=.25+.1*Math.sin(t*10);ctx.fillStyle=f.c;ctx.beginPath();ctx.ellipse(sx(f.x),sy(f.y),f.r*TS*z,f.r*TS*z*.6,0,0,6.28);ctx.fill();ctx.globalAlpha=1}
-  if(f.k==='tele'||f.k==='slam'){const p=f.t/f.T;ctx.strokeStyle=f.k==='tele'?'#c39bff':'#ff5a3a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(sx(f.x),sy(f.y),f.r*TS*z,f.r*TS*z*.6,0,0,6.28);ctx.stroke();ctx.fillStyle=f.k==='tele'?'rgba(195,155,255,.25)':'rgba(255,90,58,.25)';ctx.beginPath();ctx.ellipse(sx(f.x),sy(f.y),f.r*TS*z*p,f.r*TS*z*.6*p,0,0,6.28);ctx.fill()}}
+  if((f.k==='tele'||f.k==='slam')&&!f.draw){const p=f.t/f.T;ctx.strokeStyle=f.k==='tele'?'#c39bff':'#ff5a3a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(sx(f.x),sy(f.y),f.r*TS*z,f.r*TS*z*.6,0,0,6.28);ctx.stroke();ctx.fillStyle=f.k==='tele'?'rgba(195,155,255,.25)':'rgba(255,90,58,.25)';ctx.beginPath();ctx.ellipse(sx(f.x),sy(f.y),f.r*TS*z*p,f.r*TS*z*.6*p,0,0,6.28);ctx.fill()}}
  // objects
  const ds=[];
  for(const o of SC.objs){if(SC.lz&&(Math.abs(o.x-PL.x)>80||Math.abs(o.y-PL.y)>60))continue;if(o.k==='city')ds.push([o.y,()=>{const own=o.ref.own;drawSpr(cityIcon(own?'#3a9a6a':'#c0392b',own),o.x,o.y+1.2,.9);label(o.ref.name,o.x,o.y-2.2,own?'#7fe0a0':'#ffe8b0',12,1)}]);
@@ -2465,7 +2494,7 @@ function drawBoltSegs(segs,X,Y,al,sc){ctx.save();ctx.globalCompositeOperation='l
  for(const[col,wm,a]of tst().b){ctx.strokeStyle=`rgba(${col},${a*al})`;for(const s of segs){ctx.lineWidth=Math.max(.6,s.w*wm*sc);ctx.beginPath();ctx.moveTo(X+s.a[0],Y+s.a[1]);ctx.lineTo(X+s.b[0],Y+s.b[1]);ctx.stroke()}}ctx.restore()}
 let TFL=[];
 // where bolts come from (screen): the vortex eye for 'blood', otherwise anywhere above
-const tribSrc=()=>({x:sx(PL.x),y:ch*.42*.45});
+const tribSrc=()=>({x:sx(TRIB&&TRIB.ax!=null?TRIB.ax:PL.x),y:ch*.42*.45});
 function tribSky(t){const T=TRIB,st=tst(),cl=tribClouds(),band=ch*.42,now=T.t;
  ctx.save();ctx.fillStyle=`rgba(${st.dark},.38)`;ctx.fillRect(0,0,cw,ch);const vg=ctx.createLinearGradient(0,0,0,band*1.3);vg.addColorStop(0,`rgba(${st.sky},.96)`);vg.addColorStop(.55,`rgba(${st.sky},.45)`);vg.addColorStop(1,`rgba(${st.sky},0)`);ctx.fillStyle=vg;ctx.fillRect(0,0,cw,band*1.3);
  if(R()<.07)TFL.push({x:R()*cw,y:R()*band*.9,t:now,r:90+R()*180});TFL=TFL.filter(f=>now-f.t<.35);const hit=T.hitT!=null?Math.max(0,1-(now-T.hitT)/.5):0;
@@ -12527,6 +12556,99 @@ setTimeout(()=>{if(window.__G)Object.assign(window.__G,{furLeave,openFurShop})},
 {const _ah=alchH;alchH=function(st,lv){let h=_ah.apply(this,arguments);try{if(st&&st.w!=='MX'&&mxFgW(st)){const c=pcCap(st);
  h=h.replace('<h3>ปรุงยาโอสถ</h3>',`<h3>ปรุงยาโอสถ</h3><p class="note" style="color:#b8f0ff">ทะเลดารา: ${S.prof.alch.lv>=20?`ปรุงด้วยสมุนไพรขั้นใหม่ได้ทุกขั้นถึงระดับ ${c} (${GRD[c].n}) · ${PK.orig.n}ปรุงได้เฉพาะสมุนไพรระดับ 11 ขึ้นไป`:'ต้องเป็นนักปรุงยาระดับ 20 จึงจะใช้สมุนไพรขั้นใหม่'}</p>`)
  .replace(/(เตาที่นี่รับได้ถึงระดับ )\d+/,'$1'+c).replace(/(เตาโอสถที่นี่รับสมุนไพรได้ถึงระดับ )\d+/,'$1'+c)}}catch(e){console.error(e)}return h}}
+// ── tribulation by skill: controls and aim. The strikes themselves (dodge / guard) live in tribStep, p4
+// heaven's pressure: walking alone cannot leave a locked circle at any realm or travel speed, so the dash is what saves you
+function tribDrag(){if(!TRIB)return 1;const v=PS.spd*tileSpd(SC,PL.x,PL.y)*mvMul();return v>TRB.walk?TRB.walk/v:1}
+// the attack button becomes the guard button while heaven strikes; it still attacks when a foe is close
+const tribCalm=()=>!!TRIB&&!nearestFoe(3.5);
+{const _b=basicAttack;basicAttack=function(){if(tribCalm())return;return _b.apply(this,arguments)}}
+{const _c=chgStart;chgStart=function(){if(TRIB)return;return _c.apply(this,arguments)}}
+const tribPress=()=>{if(S&&SC&&TRIB&&!ovlOpen&&!paused&&!drawerOpen)tribGuard()};
+addEventListener('keydown',e=>{if(!e.repeat&&(e.code==='KeyJ'||e.code==='Space'))tribPress()});
+$('#skbar').addEventListener('pointerdown',e=>{const b=e.target.closest('.sk');if(b&&b.dataset.k==='atk')tribPress()});
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)tribPress()});
+{const _s=updSkbar;updSkbar=function(){_s.apply(this,arguments);const b=document.querySelector('#skbar [data-k=atk]'),on=!!TRIB;if(!b||b.classList.contains('grd')===on)return;b.classList.toggle('grd',on);b.lastChild.nodeValue=on?'擋':'剑'}}
+// sky, beams and forms aim at the locked spot instead of chasing the cultivator who has already left it
+{const _s=tribSky;tribSky=function(){const T=TRIB;if(!T||T.ax==null)return _s.apply(this,arguments);const x=PL.x,y=PL.y;PL.x=T.ax;PL.y=T.ay;try{return _s.apply(this,arguments)}finally{PL.x=x;PL.y=y}}}
+// no travel / enter button over the strike marks
+{const _t=updTop;updTop=function(){_t.apply(this,arguments);if(TRIB)$('#prompt').hidden=true}}
+// heaven does not let its target walk away: no gates, portals or travel until the nine strikes are over
+{const _i=interact;interact=function(o){if(TRIB&&o&&o.k!=='chest'){toast('ทัณฑ์สวรรค์ตรึงท่านไว้ ออกจากที่นี่ไม่ได้จนกว่าจะครบ 9 ครั้ง','war');return}return _i.apply(this,arguments)}}
+// dashing with no direction held normally goes where the cultivator faces; under heaven's strikes a wall there would waste the dodge, so take the most open way
+{const _d=dashDir;dashDir=function(){const v=_d.apply(this,arguments);if(!TRIB||hyp(joyV[0],joyV[1])>.2||['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys.has(k)))return v;
+ const free=(x,y)=>{let d=0;while(d<DASH.dist&&canAt(SC,PL.x+x*(d+.3),PL.y+y*(d+.3),.28))d+=.3;return d};let best=v,bd=free(v[0],v[1]);if(bd>TRB.r+.4)return v;
+ for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a),y=Math.sin(a),d=free(x,y);if(d>bd+.1){bd=d;best=[x,y]}}return best}}
+// ── sound: every effect is synthesised with WebAudio, so there are no audio files to load. Starts on the first touch or key (browsers require it)
+const SND_K='ptp-snd',SND_L=[1,.6,.3,0];let SNDV=1;try{const v=parseFloat(localStorage.getItem(SND_K));if(SND_L.includes(v))SNDV=v}catch(e){}
+let AC=null,AOUT=null,ANOISE=null;const SNDT={};let SNDN=0;
+function sndSetup(c){const cp=c.createDynamicsCompressor(),g=c.createGain();cp.threshold.value=-16;cp.ratio.value=6;cp.attack.value=.002;cp.release.value=.18;g.connect(cp);cp.connect(c.destination);
+ const n=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return{out:g,noise:n}}
+function sndWake(){const X=window.AudioContext||window.webkitAudioContext;if(!X||!SNDV)return;try{if(!AC){AC=new X();const s=sndSetup(AC);AOUT=s.out;ANOISE=s.noise;AOUT.gain.value=SNDV*.8}if(AC.state!=='running'&&!document.hidden)AC.resume().catch(()=>{})}catch(e){AC=null}}
+for(const ev of['pointerdown','touchend','keydown'])addEventListener(ev,sndWake,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(!AC)return;(document.hidden?AC.suspend():AC.resume()).catch(()=>{})});
+function setSnd(v){SNDV=v;try{localStorage.setItem(SND_K,v)}catch(e){}sndWake();if(AOUT)AOUT.gain.value=v*.8;if(v)snd('coin')}
+// building blocks: k = {c: context, o: output, n: noise buffer, t: start time}
+const sEnv=(k,t,v,a,d)=>{const g=k.c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);g.connect(k.o);return g};
+// tone sliding f0 → f1
+function sTone(k,ty,f0,f1,v,a,d,dl){const t=k.t+(dl||0),o=k.c.createOscillator();o.type=ty;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+a+d);o.connect(sEnv(k,t,v,a,d));o.start(t);o.stop(t+a+d+.02);return o}
+// filtered noise sweeping f0 → f1
+function sNoise(k,ty,f0,f1,q,v,a,d,dl){const t=k.t+(dl||0),s=k.c.createBufferSource(),f=k.c.createBiquadFilter();s.buffer=k.n;s.loop=true;f.type=ty;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+a+d);s.connect(f);f.connect(sEnv(k,t,v,a,d));s.start(t,Math.random()*1.5);s.stop(t+a+d+.02)}
+const sBell=(k,f,v,d,dl)=>{for(const[m,w]of[[1,1],[2.01,.45],[2.99,.22],[4.2,.1]])sTone(k,'sine',f*m,f*m,v*w,.004,d/Math.sqrt(m),dl)};
+const PENTA=[523.25,587.33,659.25,783.99,880,1046.5,1174.7,1318.5];
+// name: [min gap in seconds, voices, loudness trim (default 1)]
+const sndPlay=(d,k)=>{if(d[2]){const g=k.c.createGain();g.gain.value=d[2];g.connect(k.o);k.o=g}d[1](k)};
+const SND={
+ slash:[.07,k=>{const r=.9+Math.random()*.25;sNoise(k,'bandpass',900*r,4200*r,1.1,.32,.03,.12)},3.2],
+ heavy:[.1,k=>{sNoise(k,'bandpass',400,3000,.8,.55,.05,.25);sTone(k,'sine',160,45,.6,.01,.3)},1.8],
+ charge:[.3,k=>{sBell(k,1174.7,.12,.35)},2],
+ hit:[.06,k=>{const r=.85+Math.random()*.3;sTone(k,'sine',190*r,60,.5,.003,.11);sNoise(k,'lowpass',2600*r,500,.7,.32,.002,.07)},3],
+ crit:[.08,k=>{sTone(k,'sine',240,50,.7,.003,.18);sNoise(k,'highpass',3000,1800,.7,.35,.002,.11);sTone(k,'triangle',1500,900,.16,.002,.14)},2.2],
+ kill:[.09,k=>{sTone(k,'triangle',320,55,.4,.004,.28);sNoise(k,'lowpass',1800,200,.7,.3,.004,.25)},2.2],
+ bigkill:[.5,k=>{sTone(k,'sine',120,32,.9,.005,.9);sNoise(k,'lowpass',2400,120,.7,.6,.005,.9);PENTA.slice(1,5).forEach((f,i)=>sBell(k,f/2,.14,.8,.18+i*.09))}],
+ hurt:[.12,k=>{sTone(k,'sawtooth',150,55,.34,.004,.17);sNoise(k,'lowpass',900,250,.8,.5,.003,.13)},3.2],
+ dash:[.12,k=>{sNoise(k,'bandpass',600,2600,.9,.36,.05,.16)},2.8],
+ dodge:[.2,k=>{sBell(k,1318.5,.18,.4);sBell(k,1760,.13,.5,.06)}],
+ cast:[.09,k=>{const f=PENTA[Math.random()*5|0]/2;sTone(k,'triangle',f,f*2,.26,.02,.26);sNoise(k,'bandpass',1200,3600,1.4,.16,.03,.24)},1.8],
+ warn:[.25,k=>{sTone(k,'triangle',880,880,.2,.004,.08);sTone(k,'triangle',1108,1108,.2,.004,.1,.1)}],
+ guard:[.1,k=>{sTone(k,'square',620,420,.13,.002,.12);sBell(k,740,.22,.3)},2.2],
+ parry:[.1,k=>{sNoise(k,'highpass',5000,3000,.7,.3,.001,.08);sBell(k,1046.5,.34,.9);sBell(k,1568,.2,.8,.02)}],
+ bolt:[.12,k=>{sNoise(k,'highpass',5200,1200,.6,.55,.001,.12);sNoise(k,'lowpass',3200,140,.6,.95,.004,.85,.02);sTone(k,'sine',95,30,.75,.004,.7,.02)}],
+ boltBig:[.3,k=>{for(const d of[0,.09,.2])sNoise(k,'highpass',5600,1000,.6,.5,.001,.13,d);sNoise(k,'lowpass',3800,70,.6,1,.004,2.1,.03);sTone(k,'sine',80,24,.95,.005,1.7,.03)},0.8],
+ rumble:[1,k=>{sNoise(k,'lowpass',260,70,.6,.75,.35,1.9);sTone(k,'sine',48,34,.4,.3,1.8)}],
+ stage:[.25,k=>{[0,2,4].forEach((i,n)=>sBell(k,PENTA[i],.2,.6,n*.08))},0.7],
+ breakthru:[1,k=>{sTone(k,'sine',98,96,.6,.006,2.6);sTone(k,'sine',147,146,.28,.006,2.2);sNoise(k,'bandpass',300,5000,.7,.3,.5,.7);[0,2,3,4,5,7].forEach((i,n)=>sBell(k,PENTA[i],.22,1.3,.25+n*.12))}],
+ fail:[.6,k=>{sTone(k,'sawtooth',220,52,.26,.01,.9);sTone(k,'sawtooth',208,48,.22,.01,1);sNoise(k,'lowpass',1400,120,.7,.5,.005,.8)},1.5],
+ death:[1,k=>{[392,329.6,261.6,196].forEach((f,i)=>sTone(k,'triangle',f,f*.97,.3,.01,.55,i*.2))}],
+ heal:[.2,k=>{sTone(k,'sine',392,784,.24,.03,.3);sBell(k,1046.5,.13,.5,.14)},1.3],
+ coin:[.08,k=>{sBell(k,1318.5,.15,.22);sBell(k,1760,.13,.3,.06)},1.3],
+ tick:[.05,k=>{sTone(k,'triangle',900,620,.13,.002,.045)},2.5]};
+function snd(n){const d=SND[n];if(!d||!AC||AC.state!=='running'||!SNDV||document.hidden)return;const t=AC.currentTime;if(t-(SNDT[n]??-9)<d[0])return;
+ // at most 10 effects per quarter second, so screen-wide skills stay clear
+ if(t-(SNDT.$||0)>.25){SNDT.$=t;SNDN=0}if(++SNDN>10&&d[0]<.2)return;SNDT[n]=t;try{sndPlay(d,{c:AC,o:AOUT,n:ANOISE,t:t+.001})}catch(e){}}
+// hooks
+{const _b=basicAttack;basicAttack=function(){const h=PL.hitN;const r=_b.apply(this,arguments);if(PL.hitN!==h)snd('slash');return r}}
+{const _h=heavyStrike;heavyStrike=function(){snd('heavy');return _h.apply(this,arguments)}}
+{const _h=hurtFoe;hurtFoe=function(e){const h=e&&e.hp,dead=!e||e.dead;const r=_h.apply(this,arguments);if(!dead&&!e.dead&&e.hp<h)snd(LASTCR?'crit':'hit');return r}}
+{const _k=killFoe;killFoe=function(e){const live=e&&!e.dead;const r=_k.apply(this,arguments);if(live&&e.dead)snd(e.boss||e.lord||e.king?'bigkill':'kill');return r}}
+{const _m=hurtMe;hurtMe=function(){const h=S.p.hp,pd=PL.pdg;const r=_m.apply(this,arguments);if(S.p.hp<h)snd('hurt');else if(PL.pdg&&!pd)snd('dodge');return r}}
+{const _d=doDash;doDash=function(){const d=PL.dash;const r=_d.apply(this,arguments);if(PL.dash&&PL.dash!==d)snd('dash');return r}}
+{const _c=cast;cast=function(slot){const id=S&&S.p.on[slot],c0=PL.cds[id]||0;const r=_c.apply(this,arguments);if(id&&(PL.cds[id]||0)>c0)snd('cast');return r}}
+{const _t=tribBolt;tribBolt=function(x,y,n){snd(n===9?'boltBig':'bolt');return _t.apply(this,arguments)}}
+{const _t=tribStep;tribStep=function(){const T=TRIB,n=T.n,g=T.grd||0,d=T.dod||0;if(T.t===0)snd('rumble');const f0=tribTele(),lk=f0&&f0.lk;const r=_t.apply(this,arguments);if((T.grd||0)>g)snd('parry');else if((T.dod||0)>d)snd('dodge');const f=tribTele();if(f&&f.lk&&!(lk&&f===f0))snd('warn');return r}}
+{const _g=tribGuard;tribGuard=function(){const r=_g.apply(this,arguments);if(r)snd('guard');return r}}
+{const _s=stageFx;stageFx=function(big){snd(big?'breakthru':'stage');return _s.apply(this,arguments)}}
+{const _f=failFx;failFx=function(){snd('fail');return _f.apply(this,arguments)}}
+{const _m=meDown;meDown=function(){const n=S.p.deaths;const r=_m.apply(this,arguments);if(S.p.deaths>n)snd('death');return r}}
+{const _u=plUse;plUse=function(){const h=S&&S.p.hp,rg=PL.rg&&PL.rg.t,q=S&&S.p.qi;const r=_u.apply(this,arguments);if(S&&(S.p.hp>h||S.p.qi!==q||(PL.rg&&PL.rg.t)!==rg))snd('heal');return r}}
+{const _g=gather;gather=function(){snd('coin');return _g.apply(this,arguments)}}
+{const _q=qDone;qDone=function(){snd('stage');return _q.apply(this,arguments)}}
+{const _u=update;update=function(){const full=CHG&&CHG.full;const r=_u.apply(this,arguments);if(CHG&&CHG.full&&!full)snd('charge');return r}}
+document.addEventListener('click',e=>{if(e.target.closest('button'))snd('tick')},true);
+// menu switch
+const sndName=()=>SNDV===1?'ดัง':SNDV===.6?'กลาง':SNDV===.3?'เบา':'ปิด';
+{const _om=openMenu;openMenu=function(){_om.apply(this,arguments);const a=document.querySelector('#ovl [data-a="save"]');if(a)a.insertAdjacentHTML('beforebegin',`<button class="act ${SNDV?'hot':''}" data-a="snd"><span class="g">音</span><span><b>เสียง: ${sndName()}</b><small>แตะเพื่อสลับ ดัง / กลาง / เบา / ปิด</small></span></button>`)}}
+{const _ax=actX;actX=function(k){if(k==='snd'){setSnd(SND_L[(SND_L.indexOf(SNDV)+1)%SND_L.length]);openMenu();return true}return _ax.apply(this,arguments)}}
+setTimeout(()=>{if(window.__G)Object.assign(window.__G,{SND,sndSetup,sndPlay,sndState:()=>({st:AC&&AC.state,last:SNDT,v:SNDV}),tribGuard:()=>tribGuard(),tribTele,doDash:()=>doDash(),TRBd:TRB,joy:v=>{joyV=v}})},0);
 // ═════════════ HUD & panel
 function updTop(){const p=S.p;$('#h-realm').innerHTML=`<span style="color:${rCol(p.r)}">${rName(p.r,p.s)}</span>${p.inj>S.t?' <small style="color:#ff8a78;font:11px var(--f-body)">บาดเจ็บ</small>':''}`;
  $('#h-hp').style.width=clamp(p.hp/PS.mhp*100,0,100)+'%';$('#h-hpt').textContent=`${nf(Math.max(0,p.hp))}/${nf(PS.mhp)}`;
@@ -12694,7 +12816,7 @@ function openHelp(){modal(headH('?','วิธีเล่น','Path of Immortal
  <li><b>เดิน</b> WASD / ลูกศร หรือคลิกที่พื้น · มือถือใช้จอยซ้ายล่าง</li><li><b>โจมตี</b> J หรือ Space หรือคลิกศัตรู · <b>วิชา</b> 1-4 · <b>โต้ตอบ/เข้าอาคาร</b> E · <b>นั่งสมาธิ</b> C · <b>ขี่กระบี่เหาะ</b> F (ตั้งแต่แก่นทอง: เร็วขึ้น บินข้ามภูเขาและทะเลได้) · <b>ยาฟื้นโลหิต</b> Q</li>
  <li><b>ขอบเขต</b> 15 ขั้นใหญ่ แต่ละขั้นมี 9 ขั้นย่อย ขั้นย่อยขึ้นเองเมื่อปราณเต็ม ขั้นใหญ่ต้องกดทะลวง (ยาทะลวงช่วยเพิ่มโอกาส)</li>
  <li><b>ช่องว่างขอบเขต</b> พลังต่างกัน ×30 ต่อขอบเขต และผู้ที่ต่ำกว่าโดนแรงกดดันทำความเสียหายเหลือ 15% ต่อขอบเขต · ชื่อศัตรูสีแดง ☠ คือสูงกว่าท่าน อย่าเข้าใกล้</li>
- <li><b>ทัณฑ์สวรรค์</b> ตั้งแต่แก่นทองขึ้นไป ต้องรับสายฟ้าให้รอดครบ 9 ครั้ง (นั่งสมาธิหรือกินยาฟื้นระหว่างนั้น) · ทะลวงสู่เซียนแท้และเทพแท้ต้องทำที่แท่นเหินฟ้า</li>
+ <li><b>ทัณฑ์สวรรค์</b> ตั้งแต่แก่นทองขึ้นไป ต้องรับสายฟ้าให้รอดครบ 9 ครั้ง · <b>วงแดง</b> พุ่งหลบออกจากวง (Shift / K หรือปุ่ม 閃) ไม่เสียโลหิต · <b>วงม่วง</b> กดกัน (J / Space / คลิก หรือปุ่ม 擋) ตอนวงแหวนหดมาทับกัน ลดความเสียหาย 50–85% กันได้ลูกละครั้ง · นั่งสมาธิฟื้นพลังไม่ได้ แต่กินยาได้ · ทะลวงสู่เซียนแท้และเทพแท้ต้องทำที่แท่นเหินฟ้า</li>
  <li><b>เมือง</b> เดินเข้าเมืองบนแผนที่โลก ภายในมีตลาด หอโอสถ หอคัมภีร์ หอศาสตรา โรงเตี๊ยม จวนเจ้าเมือง ป้ายภารกิจ และค่ายกลเคลื่อนย้าย</li>
  <li><b>เจ้าเมือง/เจ้าสำนัก</b> ท้าประลองที่จวนหรือตำหนักใหญ่ หรือสร้างชื่อเสียง 80+ แล้วขอรับตำแหน่ง · อาณาเขตส่งรายได้ทุกวันแต่จะถูกนิกายมารบุกเป็นระยะ</li>
  <li><b>สถาปนาสำนัก</b> เมื่อถึงสร้างรากฐาน ยืนบนที่โล่งในแผนที่โลกแล้วกดที่แท็บอาณาเขต</li>
