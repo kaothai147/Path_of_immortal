@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": "auth != null",
+        "$pid": {
+          ".write": "auth != null && $pid.beginsWith(auth.uid + '_')"
+        }
+      }
+    }
+  }
+}

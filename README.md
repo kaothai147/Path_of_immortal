@@ -4,6 +4,8 @@
 
 **เล่นเลย:** https://kaothai147.github.io/Path_of_immortal/
 
+**ภาคใหม่ วิถีสวรรค์ · Path of Heaven:** https://kaothai147.github.io/Path_of_immortal/heaven/ (อยู่ในโฟลเดอร์ `heaven/`)
+
 ## ไฟล์
 - `index.html` ตัวเกมพร้อมเล่น (ไฟล์เดียว ไม่ต้องติดตั้งอะไร)
 - `src/` ซอร์สแยกเป็นส่วน ๆ (`p1.html` คือหัวไฟล์และ CSS ส่วน `p*.js` คือระบบต่าง ๆ)
