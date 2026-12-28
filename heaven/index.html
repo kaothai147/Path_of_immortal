@@ -1923,7 +1923,7 @@ function calc(){beltSync();const g={sw:0,bd:0,hp:0,def:0,qi:0,crit:.05,regen:0,s
   ST={...g,fz,P,Pb,atkS:10*P*(1+g.sw),atkB:10*Pb*(1+g.bd),atkX:0,hp:round((62*P+44*Pb)*(1+g.hp)),mp:round(100*(1+g.qi)),dr:min(.6,g.def),cdr:1-wayV('calm'),pst:1+wayV('root')+(manOn('stagger')?.35:0),cr:min(.6,g.crit),sk:1+g.sk,reg:g.regen,power:0};if(S.im)ST.atkS*=pathEven(myLv());ST.atkB*=bodyEven(myLv());if(fz){const a=ST.atkS,b=ST.atkB;ST.atkS+=FZX*min(b,a*1.2);ST.atkB+=FZX*min(a,b*1.2)}ST.atkX=.55*(ST.atkS+ST.atkB)*(manOn('harmony')?1.2:1);
   ST.power=round((max(ST.atkS,ST.atkB)*6+min(ST.atkS,ST.atkB)*3+ST.hp*.5)*(1+ST.dr)*(1+ST.cr*.6));return ST}
 const DAO={mind:{n:'เต๋าแห่งจิต',c:'#8fe0ff',i:'orb',d:'หนึ่งความคิด ฟ้าดินขยับตาม',fx:{sw:.35,crit:.1}},sword:{n:'เต๋าแห่งศาสตรา',c:'#dfe8f4',i:'sword',d:'กระบี่เดียวตอบทุกคำถาม',fx:{bd:.28,crit:.18}},union:{n:'เต๋าจิตกายเป็นหนึ่ง',c:'#d8b0ff',i:'fan',d:'ไม่มีจิต ไม่มีกาย มีเพียงอาวุธเวทในมือ',fx:{sw:.2,bd:.2,sk:.08}},body:{n:'เต๋าแห่งกายา',c:'#ffb04a',i:'body',d:'กายคือฟ้าดินขนาดย่อม',fx:{bd:.35,def:.12}},five:{n:'เต๋าเบญจธาตุ',c:'#8fff9a',i:'flower',d:'หมุนเวียนไม่รู้จบ',fx:{sk:.3,qi:.3}},time:{n:'เต๋าแห่งกาลเวลา',c:'#d0a8ff',i:'clock',d:'หนึ่งลมหายใจยาวเท่าพันปี',fx:{hp:.25,regen:.012,crit:.06}},space:{n:'เต๋าแห่งมิติ',c:'#c8b8ff',i:'warp',d:'ก้าวเดียวถึงทุกที่ เดินทางจากแผนที่ได้ทุกแห่ง',fx:{sk:.18,crit:.08,hp:.08}}};
-const itVal=it=>GEAR[it.k].b*(it.k==='amu'?1:1.14**(it.g-1)*it.g*.66)*it.j*(1+.1*it.lv)*(it.k==='amu'?it.g*.8:1);
+const itVal=it=>GEAR[it.k].b*(it.k==='amu'?1:1.14**(it.g-1)*it.g*.66)*it.j*(it.w==='anc'?1.22/1.1:1)*(1+.1*it.lv)*(it.k==='amu'?it.g*.8:1);
 const itOf=id=>id?S.gear.find(q=>q.id===id):null,itIc=it=>it.w?it.w==='anc'?'wa:anc:'+(it.et?6:ancSt()):waK(it.w,it.g):GEAR[it.k].i,isEq=it=>Object.values(S.eq).includes(it.id)||S.wb.s.includes(it.id)||S.wb.b.includes(it.id);
 // the weapon of a path's hand; empty hands release qi for the mind and strike for the body
 const heldIt=st=>itOf(S.eq[(st||PL.st)==='s'?'hs':'hb']),held=st=>{const w=heldIt(st)?.w;return w&&WPN[w].pk?WPN[w][(st||PL.st)==='s'?'mk':'pk']:w||heldNo(st)},heldNo=st=>((st||PL.st)==='s'?'qi':'bare');
@@ -4963,7 +4963,7 @@ MNT.crane.o.S=1.7;MNT.crane.at=[72,62];MNT.turtle.at=[46,33];
 const FZG='#ffb84a',FZC='#7fdcff',FZP='#dcb8ff';
 const FZK=Object.keys(WPN).filter(k=>WPN[k].fz),fzN=t=>rkN(t);
 // a fused weapon: nothing at all below its tier, both sides of the hero above it
-const fzMet=g=>mindT()>=g&&bdT()>=g,fzFx=it=>{const v=itVal(it);return{sw:v*1.25+.5,bd:v*1.25+.5,hp:v*.55,def:.02+.004*it.g,crit:.03+.004*it.g,sk:.06+.012*it.g}};
+const fzMet=g=>mindT()>=g&&bdT()>=g,fzFx=it=>{const v=itVal(it),q=it.w==='anc'?1.1:1;return{sw:(v*1.25+.5)*q,bd:(v*1.25+.5)*q,hp:v*.55*q,def:(.02+.004*it.g)*q,crit:(.03+.004*it.g)*q+(q>1?.036+.005*min(it.g,12):0),sk:(.06+.012*it.g)*q}};
 const fzReq=g=>`<small class="${fzMet(g)?'gold':'war'}">ต้องถึงทั้งสองฝั่ง: <b class="${mindT()>=g?'ok':'no'}">จิตขั้น ${g} (ตอนนี้ ${mindT()})</b> · <b class="${bdT()>=g?'ok':'no'}">กายขั้น ${g} (ตอนนี้ ${bdT()})</b>${fzMet(g)?' · ตื่นแล้ว':' · ยังหลับอยู่ ไม่เพิ่มสเตตัสใดเลย'}</small>`;
 const fzPair=k=>[WPN[k].pk,WPN[k].mk],fzCost=t=>({c:1+ceil(t/2),st:round(110/1.9*costK(t))});
 const fzPick=(w,t)=>S.gear.filter(g=>g.w===w&&g.g===t).sort((a,b)=>(isEq(a)?1:0)-(isEq(b)?1:0)||b.lv*b.j-a.lv*a.j)[0];
@@ -10829,7 +10829,7 @@ function calc(){beltSync();const g={sw:0,bd:0,hp:0,def:0,qi:0,crit:.05,regen:0,s
   ST={...g,fz,P,Pb,atkS:10*P*(1+g.sw),atkB:10*Pb*(1+g.bd),atkX:0,hp:round((62*P+44*Pb)*(1+g.hp)),mp:round(100*(1+g.qi)),dr:min(.6,g.def),cdr:1-wayV('calm'),pst:1+wayV('root')+(manOn('stagger')?.35:0),cr:min(.6,g.crit),sk:1+g.sk,reg:g.regen,power:0};if(S.im)ST.atkS*=pathEven(myLv());ST.atkB*=bodyEven(myLv());if(fz){const a=ST.atkS,b=ST.atkB;ST.atkS+=FZX*min(b,a*1.2);ST.atkB+=FZX*min(a,b*1.2)}ST.atkX=.55*(ST.atkS+ST.atkB)*(manOn('harmony')?1.2:1);
   ST.power=round((max(ST.atkS,ST.atkB)*6+min(ST.atkS,ST.atkB)*3+ST.hp*.5)*(1+ST.dr)*(1+ST.cr*.6));return ST}
 const DAO={mind:{n:'เต๋าแห่งจิต',c:'#8fe0ff',i:'orb',d:'หนึ่งความคิด ฟ้าดินขยับตาม',fx:{sw:.35,crit:.1}},sword:{n:'เต๋าแห่งศาสตรา',c:'#dfe8f4',i:'sword',d:'กระบี่เดียวตอบทุกคำถาม',fx:{bd:.28,crit:.18}},union:{n:'เต๋าจิตกายเป็นหนึ่ง',c:'#d8b0ff',i:'fan',d:'ไม่มีจิต ไม่มีกาย มีเพียงอาวุธเวทในมือ',fx:{sw:.2,bd:.2,sk:.08}},body:{n:'เต๋าแห่งกายา',c:'#ffb04a',i:'body',d:'กายคือฟ้าดินขนาดย่อม',fx:{bd:.35,def:.12}},five:{n:'เต๋าเบญจธาตุ',c:'#8fff9a',i:'flower',d:'หมุนเวียนไม่รู้จบ',fx:{sk:.3,qi:.3}},time:{n:'เต๋าแห่งกาลเวลา',c:'#d0a8ff',i:'clock',d:'หนึ่งลมหายใจยาวเท่าพันปี',fx:{hp:.25,regen:.012,crit:.06}},space:{n:'เต๋าแห่งมิติ',c:'#c8b8ff',i:'warp',d:'ก้าวเดียวถึงทุกที่ เดินทางจากแผนที่ได้ทุกแห่ง',fx:{sk:.18,crit:.08,hp:.08}}};
-const itVal=it=>GEAR[it.k].b*(it.k==='amu'?1:1.14**(it.g-1)*it.g*.66)*it.j*(1+.1*it.lv)*(it.k==='amu'?it.g*.8:1);
+const itVal=it=>GEAR[it.k].b*(it.k==='amu'?1:1.14**(it.g-1)*it.g*.66)*it.j*(it.w==='anc'?1.22/1.1:1)*(1+.1*it.lv)*(it.k==='amu'?it.g*.8:1);
 const itOf=id=>id?S.gear.find(q=>q.id===id):null,itIc=it=>it.w?it.w==='anc'?'wa:anc:'+(it.et?6:ancSt()):waK(it.w,it.g):GEAR[it.k].i,isEq=it=>Object.values(S.eq).includes(it.id)||S.wb.s.includes(it.id)||S.wb.b.includes(it.id);
 // the weapon of a path's hand; empty hands release qi for the mind and strike for the body
 const heldIt=st=>itOf(S.eq[(st||PL.st)==='s'?'hs':'hb']),held=st=>{const w=heldIt(st)?.w;return w&&WPN[w].pk?WPN[w][(st||PL.st)==='s'?'mk':'pk']:w||heldNo(st)},heldNo=st=>((st||PL.st)==='s'?'qi':'bare');
@@ -13840,7 +13840,7 @@ MNT.crane.o.S=1.7;MNT.crane.at=[72,62];MNT.turtle.at=[46,33];
 const FZG='#ffb84a',FZC='#7fdcff',FZP='#dcb8ff';
 const FZK=Object.keys(WPN).filter(k=>WPN[k].fz),fzN=t=>rkN(t);
 // a fused weapon: nothing at all below its tier, both sides of the hero above it
-const fzMet=g=>mindT()>=g&&bdT()>=min(g,31),fzFx=it=>{const v=itVal(it);return{sw:v*1.25+.5,bd:v*1.25+.5,hp:v*.55,def:.02+.004*it.g,crit:.03+.004*it.g,sk:.06+.012*it.g}};
+const fzMet=g=>mindT()>=g&&bdT()>=min(g,31),fzFx=it=>{const v=itVal(it),q=it.w==='anc'?1.1:1;return{sw:(v*1.25+.5)*q,bd:(v*1.25+.5)*q,hp:v*.55*q,def:(.02+.004*it.g)*q,crit:(.03+.004*it.g)*q+(q>1?.036+.005*min(it.g,12):0),sk:(.06+.012*it.g)*q}};
 const fzReq=g=>`<small class="${fzMet(g)?'gold':'war'}">ต้องถึงทั้งสองฝั่ง: <b class="${mindT()>=g?'ok':'no'}">จิตขั้น ${g} (ตอนนี้ ${mindT()})</b> · <b class="${bdT()>=min(g,31)?'ok':'no'}">กายขั้น ${min(g,31)} (ตอนนี้ ${bdT()})</b>${fzMet(g)?' · ตื่นแล้ว':' · ยังหลับอยู่ ไม่เพิ่มสเตตัสใดเลย'}</small>`;
 const fzPair=k=>[WPN[k].pk,WPN[k].mk],fzCost=t=>({c:1+ceil(t/2),st:round(110/1.9*costK(t))});
 const fzPick=(w,t)=>S.gear.filter(g=>g.w===w&&g.g===t).sort((a,b)=>(isEq(a)?1:0)-(isEq(b)?1:0)||b.lv*b.j-a.lv*a.j)[0];
