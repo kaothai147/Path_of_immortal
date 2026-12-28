@@ -8997,6 +8997,34 @@ const rnLog=()=>!S||twHr()<2?'':`<h3>ซากแดนแรก</h3><div class=
 // the question at the gate says whose land it was
 {const a0=mzAsk;mzAsk=g=>{a0(g);const e=$('#mbody .law')||$('.law');if(!e||twWait(g)||!UI.open)return;const n=rnN(g.d),p=document.createElement('p');p.innerHTML=n?`ซากของ<b style="color:${MZD[g.d].c}">${RND[g.d].a}</b> ${rnDots(g.d)}`:'ซากแดนโบราณจากยุคแรก ยังไม่มีใครบอกท่านว่าที่นี่เคยเป็นอะไร';e.after(p)}}
 
+// ═══════════ every map can be brought closer: buttons, two fingers, or dragging with a mouse
+const IMZ={v:'',z:1,x:.5,y:.5,no:0},IMZX=6,imzE=()=>$('#imz'),imzKey=()=>IM()?'i'+viewNow():'s'+(SCN.sea||0);let WMP=0;
+const imzSave=()=>{const f=imzE();if(!f)return;const i=f.firstChild;IMZ.x=(f.scrollLeft+f.clientWidth/2)/i.offsetWidth;IMZ.y=(f.scrollTop+f.clientHeight/2)/i.offsetHeight};
+// set the size, then put the point (u,v) of the map under the point (px,py) of the frame
+const imzSet=(z,u=IMZ.x,v=IMZ.y,px,py)=>{const f=imzE();if(!f)return;z=clamp(z,1,IMZX);if(z<1.04)z=1;IMZ.z=z;const i=f.firstChild;i.style.width=z*100+'%';f.classList.toggle('on',z>1);f.classList.toggle('zn',z>=2.4);f.scrollLeft=u*i.offsetWidth-(px??f.clientWidth/2);f.scrollTop=v*i.offsetHeight-(py??f.clientHeight/2);imzSave();
+ const r=$('#imzr');if(r){r.children[0].disabled=z<=1;r.children[2].disabled=z>=IMZX;r.children[1].textContent='×'+z.toFixed(1)}};
+const imzAt=()=>{const i=imzE()?.firstChild,p=i&&(i.querySelector('.sel,.tp')||i.querySelector('.me'));return p?[parseFloat(p.style.left)/100,parseFloat(p.style.top)/100]:[.5,.5]};
+Object.assign(ACTN,{imz(k){const q=IMZ.z<=1?imzAt():[IMZ.x,IMZ.y];Snd.play('ui');imzSet(IMZ.z*(+k>0?1.6:1/1.6),...q)}});
+{const a0=ACTN.mz;ACTN.mz=k=>{WMP=0;a0(k)}}
+// the map of the mortal and the mundane world keeps its three steps, two fingers may stop anywhere between them
+const wmFit=w=>min(w.clientWidth,w.clientHeight),wmSet=(w,W)=>{const F=wmFit(w);W=clamp(W,F,MW[2]);WMP=W<=F*1.04?0:W;MZ=!WMP?0:W<2500?1:2;w.className='z'+MZ;w.firstChild.style.width=(WMP||F)+'px';const b=$$('#mbody [data-a="mz"]');if(b.length>1){b[0].disabled=MZ<1;b[1].disabled=MZ>1}};
+const pinchOn=(f,get,set)=>{let P=null;const m=e=>{const a=e.touches[0],b=e.touches[1],r=f.getBoundingClientRect();return[hypot(a.clientX-b.clientX,a.clientY-b.clientY),(a.clientX+b.clientX)/2-r.left,(a.clientY+b.clientY)/2-r.top]};
+ const dn=e=>{if(e.touches.length!==2){P=null;return}const[d,x,y]=m(e),q=f.firstChild.getBoundingClientRect(),r=f.getBoundingClientRect();P={d:max(d,20),z:get(),u:(x+r.left-q.left)/q.width,v:(y+r.top-q.top)/q.height}};
+ f.__on('touchstart',dn,{passive:true});f.__on('touchmove',e=>{if(!P||e.touches.length!==2)return;if(e.cancelable)e.preventDefault();const[d,x,y]=m(e);IMZ.no=performance.now();set(P.z*d/P.d,P.u,P.v,x,y)},{passive:false});
+ for(const n of['touchend','touchcancel'])f.__on(n,()=>{P=null},{passive:true});
+ // a mouse drags the map; letting go of a drag or a pinch is not a tap
+ let D=null;f.__on('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)D=[e.clientX,e.clientY,f.scrollLeft,f.scrollTop,0]});f.__on('pointermove',e=>{if(!D||e.pointerType!=='mouse')return;if(!(e.buttons&1)){D=null;return}const x=e.clientX-D[0],y=e.clientY-D[1];if(hypot(x,y)>6)D[4]=1;if(D[4]){f.scrollLeft=D[2]-x;f.scrollTop=D[3]-y;IMZ.no=performance.now()}});
+ f.__on('dragstart',e=>e.preventDefault());f.__on('click',e=>{D=null;if(performance.now()-IMZ.no<300){e.stopPropagation();e.preventDefault()}},true)};
+{const s0=UI.show;UI.show=function(t){IMZ.re=this.tabbed==='map'&&t==='map';return s0.call(this,t)}}
+{const d0=mapDraw;mapDraw=()=>{d0();const w=$('#wmap');if(w){if(WMP){const at=SCN.world?PL:S.pos||PL;wmSet(w,WMP);const z=w.firstChild.offsetWidth/WW/T;w.scrollLeft=at.x*z-w.clientWidth/2;w.scrollTop=at.y*z-w.clientHeight/2}
+  pinchOn(w,()=>w.firstChild.offsetWidth,(W,u,v,x,y)=>{wmSet(w,W);const i=w.firstChild,q=i.getBoundingClientRect(),r=w.getBoundingClientRect();w.scrollLeft+=q.left+u*q.width-r.left-x;w.scrollTop+=q.top+v*q.height-r.top-y});return}
+ const m=$('#imm')||$('#mbody .smap');if(!m)return;const o=document.createElement('div'),b=document.createElement('div'),f=document.createElement('div'),fr=document.createElement('div'),sm=m.id!=='imm',cs=m.style;
+ o.className='imzo';b.id='imzr';b.innerHTML='<button class="btn sm" data-a="imz" data-k="-1" aria-label="ย่อแผนที่">ย่อ</button><span></span><button class="btn sm" data-a="imz" data-k="1" aria-label="ขยายแผนที่">ขยาย</button>';f.id='imz';f.style.aspectRatio=cs.aspectRatio;
+ o.style.maxWidth=sm?'min(58vh,540px)':cs.maxWidth;cs.maxWidth='none';m.replaceWith(o);fr.className='imzf';fr.append(f);o.append(b,fr);f.append(m);
+ if(!sm)for(const p of m.querySelectorAll('.ipin.city,.ipin.sect,.ipin.lair,.ipin.mark'))if(!p.querySelector('span')){const s=document.createElement('span');s.className='zl';s.textContent=p.getAttribute('aria-label');p.append(s)}
+ const k=imzKey();if(IMZ.v!==k){IMZ.v=k;IMZ.z=1}if(!IMZ.re&&IMZ.z>1)[IMZ.x,IMZ.y]=imzAt();imzSet(IMZ.z);f.__on('scroll',imzSave,{passive:true});pinchOn(f,()=>IMZ.z,imzSet)}}
+{const st=document.createElement('style');st.textContent='.imzo{width:100%;min-width:0;margin:0 auto}.imzf{border:3px solid var(--ln);background:#0c1a26}#imz{width:100%;overflow:hidden;scrollbar-width:none;user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y}#imz::-webkit-scrollbar{display:none}#imz.on{overflow:auto;overscroll-behavior:contain;cursor:grab}#imz .imm,#imz .smap{border:0;margin:0}#imzr{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 6px}#imzr span{min-width:42px;text-align:center;font-weight:700}#imz .zl{display:none}#imz.zn .zl{display:block}';document.head.append(st)}
+
 // ═══════════ title: dawn over the prosperous age
 let TITLE=null;const NW={name:'เฟิงหยุน',sex:'m',robe:'#f0ece0',hair:'#2a2230'};
 const ROBES=['#f0ece0','#5a8ad0','#c85a4a','#4a9a7a','#8a6ab8','#3a3a52','#e0a040','#e08aa8'],HAIRS=['#2a2230','#5a3424','#8a8a9a','#e8e8f0','#a83a34','#3a4a7a'];
@@ -19973,6 +20001,34 @@ const rnLog=()=>!S||twHr()<2?'':`<h3>ซากแดนแรก</h3><div class=
 {const l0=logPanel;logPanel=()=>{const h=l0(),i=h.indexOf('<h3>ศึกกับเผ่ามาร</h3>'),j=i<0?h.indexOf('<h3>รอยเผ่ามาร</h3>'):i;return j<0?h+rnLog():h.slice(0,j)+rnLog()+h.slice(j)}}
 // the question at the gate says whose land it was
 {const a0=mzAsk;mzAsk=g=>{a0(g);const e=$('#mbody .law')||$('.law');if(!e||twWait(g)||!UI.open)return;const n=rnN(g.d),p=document.createElement('p');p.innerHTML=n?`ซากของ<b style="color:${MZD[g.d].c}">${RND[g.d].a}</b> ${rnDots(g.d)}`:'ซากแดนโบราณจากยุคแรก ยังไม่มีใครบอกท่านว่าที่นี่เคยเป็นอะไร';e.after(p)}}
+
+// ═══════════ every map can be brought closer: buttons, two fingers, or dragging with a mouse
+const IMZ={v:'',z:1,x:.5,y:.5,no:0},IMZX=6,imzE=()=>$('#imz'),imzKey=()=>IM()?'i'+viewNow():'s'+(SCN.sea||0);let WMP=0;
+const imzSave=()=>{const f=imzE();if(!f)return;const i=f.firstChild;IMZ.x=(f.scrollLeft+f.clientWidth/2)/i.offsetWidth;IMZ.y=(f.scrollTop+f.clientHeight/2)/i.offsetHeight};
+// set the size, then put the point (u,v) of the map under the point (px,py) of the frame
+const imzSet=(z,u=IMZ.x,v=IMZ.y,px,py)=>{const f=imzE();if(!f)return;z=clamp(z,1,IMZX);if(z<1.04)z=1;IMZ.z=z;const i=f.firstChild;i.style.width=z*100+'%';f.classList.toggle('on',z>1);f.classList.toggle('zn',z>=2.4);f.scrollLeft=u*i.offsetWidth-(px??f.clientWidth/2);f.scrollTop=v*i.offsetHeight-(py??f.clientHeight/2);imzSave();
+ const r=$('#imzr');if(r){r.children[0].disabled=z<=1;r.children[2].disabled=z>=IMZX;r.children[1].textContent='×'+z.toFixed(1)}};
+const imzAt=()=>{const i=imzE()?.firstChild,p=i&&(i.querySelector('.sel,.tp')||i.querySelector('.me'));return p?[parseFloat(p.style.left)/100,parseFloat(p.style.top)/100]:[.5,.5]};
+Object.assign(ACTN,{imz(k){const q=IMZ.z<=1?imzAt():[IMZ.x,IMZ.y];Snd.play('ui');imzSet(IMZ.z*(+k>0?1.6:1/1.6),...q)}});
+{const a0=ACTN.mz;ACTN.mz=k=>{WMP=0;a0(k)}}
+// the map of the mortal and the mundane world keeps its three steps, two fingers may stop anywhere between them
+const wmFit=w=>min(w.clientWidth,w.clientHeight),wmSet=(w,W)=>{const F=wmFit(w);W=clamp(W,F,MW[2]);WMP=W<=F*1.04?0:W;MZ=!WMP?0:W<2500?1:2;w.className='z'+MZ;w.firstChild.style.width=(WMP||F)+'px';const b=$$('#mbody [data-a="mz"]');if(b.length>1){b[0].disabled=MZ<1;b[1].disabled=MZ>1}};
+const pinchOn=(f,get,set)=>{let P=null;const m=e=>{const a=e.touches[0],b=e.touches[1],r=f.getBoundingClientRect();return[hypot(a.clientX-b.clientX,a.clientY-b.clientY),(a.clientX+b.clientX)/2-r.left,(a.clientY+b.clientY)/2-r.top]};
+ const dn=e=>{if(e.touches.length!==2){P=null;return}const[d,x,y]=m(e),q=f.firstChild.getBoundingClientRect(),r=f.getBoundingClientRect();P={d:max(d,20),z:get(),u:(x+r.left-q.left)/q.width,v:(y+r.top-q.top)/q.height}};
+ f.__on('touchstart',dn,{passive:true});f.__on('touchmove',e=>{if(!P||e.touches.length!==2)return;if(e.cancelable)e.preventDefault();const[d,x,y]=m(e);IMZ.no=performance.now();set(P.z*d/P.d,P.u,P.v,x,y)},{passive:false});
+ for(const n of['touchend','touchcancel'])f.__on(n,()=>{P=null},{passive:true});
+ // a mouse drags the map; letting go of a drag or a pinch is not a tap
+ let D=null;f.__on('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)D=[e.clientX,e.clientY,f.scrollLeft,f.scrollTop,0]});f.__on('pointermove',e=>{if(!D||e.pointerType!=='mouse')return;if(!(e.buttons&1)){D=null;return}const x=e.clientX-D[0],y=e.clientY-D[1];if(hypot(x,y)>6)D[4]=1;if(D[4]){f.scrollLeft=D[2]-x;f.scrollTop=D[3]-y;IMZ.no=performance.now()}});
+ f.__on('dragstart',e=>e.preventDefault());f.__on('click',e=>{D=null;if(performance.now()-IMZ.no<300){e.stopPropagation();e.preventDefault()}},true)};
+{const s0=UI.show;UI.show=function(t){IMZ.re=this.tabbed==='map'&&t==='map';return s0.call(this,t)}}
+{const d0=mapDraw;mapDraw=()=>{d0();const w=$('#wmap');if(w){if(WMP){const at=SCN.world?PL:S.pos||PL;wmSet(w,WMP);const z=w.firstChild.offsetWidth/WW/T;w.scrollLeft=at.x*z-w.clientWidth/2;w.scrollTop=at.y*z-w.clientHeight/2}
+  pinchOn(w,()=>w.firstChild.offsetWidth,(W,u,v,x,y)=>{wmSet(w,W);const i=w.firstChild,q=i.getBoundingClientRect(),r=w.getBoundingClientRect();w.scrollLeft+=q.left+u*q.width-r.left-x;w.scrollTop+=q.top+v*q.height-r.top-y});return}
+ const m=$('#imm')||$('#mbody .smap');if(!m)return;const o=document.createElement('div'),b=document.createElement('div'),f=document.createElement('div'),fr=document.createElement('div'),sm=m.id!=='imm',cs=m.style;
+ o.className='imzo';b.id='imzr';b.innerHTML='<button class="btn sm" data-a="imz" data-k="-1" aria-label="ย่อแผนที่">ย่อ</button><span></span><button class="btn sm" data-a="imz" data-k="1" aria-label="ขยายแผนที่">ขยาย</button>';f.id='imz';f.style.aspectRatio=cs.aspectRatio;
+ o.style.maxWidth=sm?'min(58vh,540px)':cs.maxWidth;cs.maxWidth='none';m.replaceWith(o);fr.className='imzf';fr.append(f);o.append(b,fr);f.append(m);
+ if(!sm)for(const p of m.querySelectorAll('.ipin.city,.ipin.sect,.ipin.lair,.ipin.mark'))if(!p.querySelector('span')){const s=document.createElement('span');s.className='zl';s.textContent=p.getAttribute('aria-label');p.append(s)}
+ const k=imzKey();if(IMZ.v!==k){IMZ.v=k;IMZ.z=1}if(!IMZ.re&&IMZ.z>1)[IMZ.x,IMZ.y]=imzAt();imzSet(IMZ.z);f.__on('scroll',imzSave,{passive:true});pinchOn(f,()=>IMZ.z,imzSet)}}
+{const st=document.createElement('style');st.textContent='.imzo{width:100%;min-width:0;margin:0 auto}.imzf{border:3px solid var(--ln);background:#0c1a26}#imz{width:100%;overflow:hidden;scrollbar-width:none;user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y}#imz::-webkit-scrollbar{display:none}#imz.on{overflow:auto;overscroll-behavior:contain;cursor:grab}#imz .imm,#imz .smap{border:0;margin:0}#imzr{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 6px}#imzr span{min-width:42px;text-align:center;font-weight:700}#imz .zl{display:none}#imz.zn .zl{display:block}';document.head.append(st)}
 
 // ═══════════ the six last levels, reached only in แดนวิถี: rites on paper, and what the hero sees when each is won
 while(RCOL.length<26)RCOL.push('#ffffff');RCOL.push('#ffc070','#c8a8ff','#ffd860','#a0e0ff','#fff0c0');
