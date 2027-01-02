@@ -11,7 +11,7 @@ function update(dt){S.t+=dt;PS=pst();const p=S.p;
  if(PL.target&&PL.target.dead)PL.target=null;
  if(!(mx||my)&&PL.path&&PL.path.length){const n=PL.path[0],dx=n.x-PL.x,dy=n.y-PL.y,d=hyp(dx,dy);if(d<.18+PS.spd*dt*mvMul()*(SC.lz?2.6:1.2)){PL.path.shift();if(!PL.path.length){PL.path=null;contTrip();if(!PL.path&&PL.pend){const o=PL.pend;PL.pend=null;if(hyp(o.x-PL.x,o.y-PL.y)<(o.r||1.3)+1)interact(o)}}}else{mx=dx/d;my=dy/d}}
  const ml=hyp(mx,my);PL.moving=false;PL.vx=0;PL.vy=0;
- if(ml>0&&p.hp>0){const k=Math.min(1,ml)/ml,sp=PS.spd*tileSpd(SC,PL.x,PL.y)*(p.inj>S.t?.85:1)*mvMul()*dt;PL.vx=mx*k*PS.spd;PL.vy=my*k*PS.spd;PL.face=[mx/ml,my/ml];const ns=Math.max(1,Math.ceil(sp/.35));PL.moving=false;for(let i=0;i<ns;i++)if(moveEnt(PL,mx*k*sp/ns,my*k*sp/ns))PL.moving=true;else break;if(PL.moving)PL.anim+=dt*8}
+ if(ml>0&&p.hp>0){const k=Math.min(1,ml)/ml,sp=PS.spd*tileSpd(SC,PL.x,PL.y)*(p.inj>S.t?.85:1)*mvMul()*dt*tribDrag();PL.vx=mx*k*PS.spd;PL.vy=my*k*PS.spd;PL.face=[mx/ml,my/ml];const ns=Math.max(1,Math.ceil(sp/.35));PL.moving=false;for(let i=0;i<ns;i++)if(moveEnt(PL,mx*k*sp/ns,my*k*sp/ns))PL.moving=true;else break;if(PL.moving)PL.anim+=dt*8}
  PL.atkCd-=dt;PL.invul-=dt;PL.swing-=dt;PL.hurtT-=dt;for(const k in PL.cds)PL.cds[k]-=dt;
  // regen & cultivation
  const fight=SC.foes.some(e=>!e.dead&&e.aggro&&hyp(e.x-PL.x,e.y-PL.y)<9);
@@ -38,7 +38,7 @@ function update(dt){S.t+=dt;PS=pst();const p=S.p;
  if(SC.kind==='world')worldSpawn(dt);
  for(const n of SC.npcs)npcStep(n,dt);
  // auto exits & pickups
- if(SC.kind==='city'||SC.kind==='sect'){if(SC.t[(PL.y|0)*SC.W+(PL.x|0)]===8&&!SC.foes.some(e=>e.raid&&!e.dead)){if(SC.massacre){SC.ref.rep=0;log(`ท่านหนีออกจาก${SC.ref.name}ทิ้งไว้แต่ซากศพ`,'war')}leaveSettle();return}}
+ if(SC.kind==='city'||SC.kind==='sect'){if(!TRIB&&SC.t[(PL.y|0)*SC.W+(PL.x|0)]===8&&!SC.foes.some(e=>e.raid&&!e.dead)){if(SC.massacre){SC.ref.rep=0;log(`ท่านหนีออกจาก${SC.ref.name}ทิ้งไว้แต่ซากศพ`,'war')}leaveSettle();return}}
  for(const it of SC.items.slice())if((it.k==='herb'||it.k==='ore')&&hyp(it.x-PL.x,it.y-PL.y)<.8){if(it.site)siteGather(it);else gather(it)}
  interT=nearInter()}
 function foeAI(e,dt){e.cd-=dt;e.flash-=dt;e.f+=dt*(e.moving?8:2);e.sk-=dt;const dx=PL.x-e.x,dy=PL.y-e.y,d=hyp(dx,dy),gap=PS.r-e.r;let mx=0,my=0;
